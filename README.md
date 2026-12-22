@@ -1,81 +1,53 @@
-# Virage FC
+<p align="center">
+  <img src="docs/images/logo.svg" alt="Virage FC" width="100%">
+</p>
 
-Compose a football tifo seat by seat, then watch it rise in a realistic 3D stadium.
+Virage FC is a new football game, where you can create football tifos, seat by seat, then watch it rise in a realistic 3D stadium.
 
-Walk on the pitch, look around, take a shot, sit in any seat, and build the display of the crowd
-with patterns, text, a banner or a brush. Everything runs in the browser from a single HTML file.
-The interface is in French.
+Available on the web and compatible on smartphones
 
-| Stadium   | Seats in the game | Published capacity |
-| --------- | ----------------: | -----------------: |
-| Lens      |            38,223 |             38,223 |
-| Lyon      |            59,270 |             59,186 |
-| Marseille |            67,206 |             67,394 |
-| Monaco    |            16,352 |             16,360 |
-| Munich    |            70,034 |             70,000 |
-| Nice      |            36,151 |             36,178 |
-| Paris     |            47,932 |             47,929 |
-| Paris 2   |            20,045 |             20,000 |
+![Virage FC menu, with the Lyon stadium in the background](docs/images/menu-lyon.jpg)
 
-## Getting started
+## What you can do
 
-Node.js 20 or later is needed.
+- 🎨 **Create your tifo** with patterns, text, a banner made from your own image, or a brush that paints seat by seat
+- 🏟️ **Watch it rise** from the pitch, from a drone, or from any seat in the stadium
+- 🥁 **Feel the atmosphere** with chants, drums, flares, and daylight, sunset or night
+- ⚽ **Take a shot** and hear the crowd celebrate your goal
+- 💾 **Keep your work**: save your tifo, export a photo, or get the colour of the sheet for every seat
+
+The game is in French.
+
+## Stadiums
+
+| Stadium      |  Seats |
+| ------------ | -----: |
+| 🇫🇷 Marseille | 67,206 |
+| 🇫🇷 Lyon      | 59,270 |
+| 🇫🇷 Paris     | 47,932 |
+| 🇫🇷 Lens      | 38,223 |
+| 🇫🇷 Nice      | 36,151 |
+| 🇫🇷 Paris 2   | 20,045 |
+| 🇩🇪 Munich    | 70,034 |
+| 🇲🇨 Monaco    | 16,352 |
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org) 20 or later.
 
 ```sh
 npm install
-npm run build      # writes dist/virage-fc.html: open it in a browser
-npm run watch      # builds again at every change
+npm run build
 ```
 
-## Checks
+Then open `dist/virage-fc.html` in your browser.
 
-```sh
-npm run lint           # code style
-npm test               # curves and seats, a few seconds
-npx playwright install chromium   # once, for the next line
-npm run test:browser   # plays the game in a real browser, several minutes
-```
+## Go further
 
-`tests/baseline` holds the fingerprint of every seat and every object of the eight stadiums, so a
-change that moves something by accident is caught. When a stadium is changed on purpose:
+- [Development](docs/development.md): how the code is organised, and the tests
+- [Adding a stadium](docs/adding-a-stadium.md): from a seating plan to a 3D stadium
+- [Credits](docs/credits.md): sounds, font and libraries
 
-```sh
-npm run test:update    # records the new fingerprints: check the differences before committing
-```
+## License
 
-`tests/fixtures` holds tifos saved by earlier versions, which must keep opening.
-
-## Where things are
-
-```
-src/
-  main.js        starts the game and connects the menus to it
-  app/           the game: loading a stadium, camera, keyboard and touch, main loop
-  stadiums/      one folder per stadium: description, seating plan, roof
-  bowl/          works out where each seat goes
-  stands/        concrete: steps, aisles, entrances, walls
-  roofs/         parts shared by several roofs
-  engine/        picture: materials, light, sky, crowd, pitch, ball, scenery
-  studio/        the tifo: patterns, banner, saved files
-  ui/            menus and panels
-  audio/         crowd sound
-  styles/        style sheets
-  brand/         logo
-scripts/         build
-tools/           from the picture of a seating plan to a stadium
-tests/           unit/ (Node) and browser/ (Playwright)
-docs/            how to add a stadium, credits
-```
-
-A stadium never needs a special case in the shared code: what makes it different is written in its
-own folder. See [Adding a stadium](docs/adding-a-stadium.md).
-
-## Good to know
-
-- One unit is one metre. x runs along the pitch, z across it, y up.
-- The names inside saved files (`stade`, `blocs`, `sieges`…), the stadium keys and the browser
-  storage names must not change: people would lose their tifos.
-- URL parameters for testing: `?s=lens&time=nuit&q=low`. The list is in `src/app/environment.js`.
-- `window.virage` gives access to the game from the browser console.
-
-Credits for the sounds, the font and three.js: [docs/credits.md](docs/credits.md).
+[MIT](LICENSE) © Valentin Lungenstrass

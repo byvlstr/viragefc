@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "description": "Compose football tifos seat by seat and see them rise in realistic 3D stadiums.",
+  "author": "Valentin Lungenstrass",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
