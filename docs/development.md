@@ -52,3 +52,12 @@ own folder. See [Adding a stadium](adding-a-stadium.md).
   storage names must not change: people would lose their tifos.
 - URL parameters for testing: `?s=lens&time=nuit&q=low`. The list is in `src/app/environment.js`.
 - `window.virage` gives access to the game from the browser console.
+
+## The website
+
+Every push to `main` runs the checks, builds `dist/site` and publishes it on GitHub Pages at
+[viragefc.com](https://viragefc.com) (`.github/workflows/publish.yml`).
+
+What search engines, social networks and AI assistants read (title, description, structured data,
+`sitemap.xml`, `robots.txt`, `llms.txt`) is written in `scripts/site.mjs`. The picture shown when the
+link is shared is `src/brand/social-card.jpg`.

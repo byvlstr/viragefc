@@ -2,9 +2,11 @@
   <img src="docs/images/logo.svg" alt="Virage FC" width="100%">
 </p>
 
-Virage FC is a new football game, where you can create football tifos, seat by seat, then watch it rise in a realistic 3D stadium.
+Virage FC is a new football game, where you can create football tifos, seat by seat, then watch them rise in a realistic 3D stadium.
 
-Available on the web and compatible on smartphones
+Available on the web and compatible with smartphones
+
+**[Play now on viragefc.com](https://viragefc.com)**
 
 ![Virage FC menu, with the Lyon stadium in the background](docs/images/menu-lyon.jpg)
 

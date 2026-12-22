@@ -2,14 +2,16 @@
  * Builds the game into a single HTML file, sounds included.
  *
  *  - dist/virage-fc.html      complete page, opens on its own
- *  - dist/virage-fc.body.html the same without the page skeleton, for hosts that add their own
+ *  - dist/site/               the website: page, search engine and AI files, images
+ *  - dist/virage-fc.body.html the same page without the page skeleton, for hosts that add their own
  *
  * `npm run watch` builds again at every change.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { headTags, noScriptContent, SITE_IMAGES, siteFiles } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = (...path) => join(root, 'src', ...path);
@@ -46,34 +48,51 @@ async function markup() {
     .replace(/\{\{(\w+)\}\}/g, (match, name) => values[name]);
 }
 
-async function writePages(script, styles) {
-  const body = `<title>${TITLE}</title>
-<meta name="claude:search" content="${SEARCH_TEXT}">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="${FONT}">
-<style>${styles}</style>
-${await markup()}
-<script>${script.replaceAll('</script', '<\\/script')}</script>
-`;
-  const page = `<!doctype html>
+const htmlPage = (head, body) => `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d6b45">
-<meta name="description" content="${DESCRIPTION}">
-<link rel="icon" type="image/svg+xml" href="${await dataUri('image/svg+xml', 'brand', 'favicon.svg')}">
-<link rel="icon" type="image/png" sizes="32x32" href="${await dataUri('image/png', 'brand', 'favicon-32.png')}">
-<link rel="apple-touch-icon" href="${await dataUri('image/png', 'brand', 'apple-touch-icon.png')}">
+${head}
 </head>
 <body>
 ${body}</body>
 </html>
 `;
-  await mkdir(join(root, 'dist'), { recursive: true });
-  await writeFile(join(root, 'dist', 'virage-fc.body.html'), body);
-  await writeFile(join(root, 'dist', 'virage-fc.html'), page);
-  console.log(`dist/virage-fc.html: ${Math.round(page.length / 1024)} KB`);
+
+async function writePages(script, styles) {
+  const look = `<link rel="stylesheet" href="${FONT}">\n<style>${styles}</style>`;
+  const game = `${await markup()}
+<script>${script.replaceAll('</script', '<\\/script')}</script>
+`;
+  const embedded = `<title>${TITLE}</title>
+<meta name="claude:search" content="${SEARCH_TEXT}">
+<meta name="claude:viewport-fit-sides" content="cover">
+${look}
+${game}`;
+  const offlineHead = `<meta name="theme-color" content="#0d6b45">
+<meta name="description" content="${DESCRIPTION}">
+<link rel="icon" type="image/svg+xml" href="${await dataUri('image/svg+xml', 'brand', 'favicon.svg')}">
+<link rel="icon" type="image/png" sizes="32x32" href="${await dataUri('image/png', 'brand', 'favicon-32.png')}">
+<link rel="apple-touch-icon" href="${await dataUri('image/png', 'brand', 'apple-touch-icon.png')}">`;
+  const siteHead = `${headTags()}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${look}`;
+
+  const site = join(root, 'dist', 'site');
+  await mkdir(site, { recursive: true });
+  await writeFile(join(root, 'dist', 'virage-fc.body.html'), embedded);
+  await writeFile(join(root, 'dist', 'virage-fc.html'), htmlPage(offlineHead, embedded));
+  await writeFile(join(site, 'index.html'), htmlPage(siteHead, `${noScriptContent()}\n${game}`));
+  for (const [name, content] of Object.entries(siteFiles())) {
+    await writeFile(join(site, name), content);
+  }
+  for (const name of SITE_IMAGES) await copyFile(source('brand', name), join(site, name));
+  console.log('Built dist/virage-fc.html and dist/site/');
 }
 
 const pagePlugin = {
