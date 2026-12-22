@@ -200,6 +200,7 @@ export class Lighting {
     ]) {
       materials[name].emissiveIntensity = glow[name];
     }
+    materials.plainFacade.emissiveIntensity = glow.facade;
     materials.led.color.setScalar(glow.boards);
     materials.screen.color.setScalar(glow.screens);
     materials.redNeon.color.setRGB(...redNeon);

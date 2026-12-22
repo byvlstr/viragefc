@@ -166,6 +166,27 @@ export function arcadeFacadeTexture({ isLit }) {
   });
 }
 
+/** Plain facade with three rectangular windows per 8 m, for the towns of Brittany. */
+export function plainFacadeTexture({ isLit }) {
+  return drawTexture(256, 160, (context) => {
+    context.fillStyle = isLit ? '#000' : '#fff';
+    context.fillRect(0, 0, 256, 160);
+    for (let i = 0; i < 3; i++) {
+      const x = 22 + i * 85;
+      const litColor = i === 1 ? '#8a6a3a' : '#1c140a';
+      if (!isLit) {
+        context.fillStyle = '#d3d1cb';
+        context.fillRect(x - 5, 43, 52, 80);
+      }
+      context.fillStyle = isLit ? litColor : '#4e565e';
+      context.fillRect(x, 48, 42, 70);
+      if (isLit) continue;
+      context.fillStyle = '#f4f4f2';
+      context.fillRect(x + 19, 48, 4, 70);
+    }
+  });
+}
+
 /** Diamond panels catching the light. */
 export function diamondTexture() {
   const centres = [

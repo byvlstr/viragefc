@@ -310,14 +310,14 @@ function mergeRowIntervals({ rowCount, isRing, length }, blocks) {
   return rows;
 }
 
-/** Opens an entrance in every other gap between two blocks. */
+/** Opens an entrance in every other gap between two blocks, unless `vomitorySpacing` is given. */
 function addVomitories(section) {
-  const { vomitoryRow, rowIntervals, cutouts } = section;
+  const { vomitoryRow, vomitorySpacing = 2, rowIntervals, cutouts } = section;
   const intervals = rowIntervals[vomitoryRow + 1];
   let gapIndex = 0;
   for (let i = 1; i < intervals.length; i++) {
     const gap = intervals[i][0] - intervals[i - 1][1];
-    if (gap < 2 && gapIndex++ % 2 === 0) {
+    if (gap < 2 && gapIndex++ % vomitorySpacing === 0) {
       cutouts.push({
         along: (intervals[i][0] + intervals[i - 1][1]) / 2,
         halfWidth: 1.3,

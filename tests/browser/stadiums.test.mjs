@@ -82,7 +82,8 @@ for (const stadium of STADIUM_KEYS) {
           const lowestRow = Math.min(
             ...bowl.seats.filter((seat) => seat.side === side).map((seat) => seat.y),
           );
-          return { isAboveSeats: min.y > lowestRow, isTall: max.y - min.y > 2 };
+          // The smallest stand, in Brest, only rises by 2.5 m.
+          return { isAboveSeats: min.y > lowestRow, isTall: max.y - min.y > 1 };
         });
       }, IMAGE);
       assert.equal(banners.length, 4);

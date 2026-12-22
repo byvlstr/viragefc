@@ -33,6 +33,7 @@ The game is in French.
 | 🇫🇷 Rennes    | 29,786 |
 | 🇫🇷 Paris 2   | 20,045 |
 | 🇫🇷 Lorient   | 18,096 |
+| 🇫🇷 Brest     | 15,155 |
 | 🇩🇪 Munich    | 70,034 |
 | 🇲🇨 Monaco    | 16,352 |
 

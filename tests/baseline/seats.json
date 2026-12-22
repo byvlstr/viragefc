@@ -53,5 +53,10 @@
     "seats": 18096,
     "blocks": 38,
     "hash": "a26366672f8334ee"
+  },
+  "brest": {
+    "seats": 15155,
+    "blocks": 45,
+    "hash": "15df61c422feca77"
   }
 }

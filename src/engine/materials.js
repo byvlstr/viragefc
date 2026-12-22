@@ -8,6 +8,7 @@ import {
   louvreTexture,
   membraneTexture,
   panelTexture,
+  plainFacadeTexture,
   tileTexture,
 } from './textures.js';
 
@@ -201,6 +202,20 @@ export function createMaterials() {
     blackRoof: doubleSided({ color: 0x2b2c2f, roughness: 0.9, envMapIntensity: 0.5 }),
     solarPanel: solid({ color: 0x1b3f86, roughness: 0.25, metalness: 0.4 }),
     blueNeon: unlit({ color: 0x2f5cff, side: THREE.DoubleSide }),
+
+    // Brest
+    brickRoof: doubleSided({ color: 0x7d3d38, roughness: 0.8, envMapIntensity: 0.55 }),
+    orangeBand: doubleSided({ color: 0xd8532a, roughness: 0.6, envMapIntensity: 0.7 }),
+
+    plainFacade: doubleSided({
+      color: 0xeeebe4,
+      map: plainFacadeTexture({ isLit: false }),
+      emissiveMap: plainFacadeTexture({ isLit: true }),
+      emissive: 0xffd9a0,
+      emissiveIntensity: 0,
+      roughness: 0.85,
+      envMapIntensity: 0.6,
+    }),
 
     // Monaco and dense city districts
     roofTile: doubleSided({

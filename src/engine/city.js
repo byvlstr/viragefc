@@ -4,9 +4,18 @@ import { TexturedMesh } from './geometry.js';
 
 /**
  * Dense district on a loose grid: light buildings with tiled or flat planted roofs.
- * `clearance` is the half size of the area left free for the stadium.
+ * `clearance` is the half size of the area left free for the stadium, `storeys` the lowest and the
+ * highest number of floors, `facade` the name of the material of the walls.
  */
-export function addCity({ clearance, roofColor, root, materials, random }) {
+export function addCity({
+  clearance,
+  roofColor,
+  storeys = [3, 9],
+  facade = 'facade',
+  root,
+  materials,
+  random,
+}) {
   const [clearX, clearZ] = clearance;
   const facades = new TexturedMesh();
   const roofs = new TexturedMesh();
@@ -16,20 +25,20 @@ export function addCity({ clearance, roofColor, root, materials, random }) {
       const z = row * 44 + (random() - 0.5) * 9;
       if (Math.abs(x) < clearX && Math.abs(z) < clearZ) continue;
       if (random() < 0.1) continue;
-      addBuilding({ facades, roofs, x, z, random });
+      addBuilding({ facades, roofs, x, z, storeys, random });
     }
   }
   const roofMaterial = roofColor === undefined ? materials.roofTile : materials.roofTile.clone();
   if (roofColor !== undefined) roofMaterial.color = new THREE.Color(roofColor);
-  addMesh(root, facades.toGeometry(), materials.facade);
+  addMesh(root, facades.toGeometry(), materials[facade]);
   addMesh(root, roofs.toGeometry(), roofMaterial);
 }
 
-function addBuilding({ facades, roofs, x, z, random }) {
+function addBuilding({ facades, roofs, x, z, storeys: [lowest, highest], random }) {
   const halfWidth = (24 + random() * 12) / 2;
   const halfDepth = (20 + random() * 13) / 2;
   const storeyHeight = 5;
-  const height = (3 + Math.floor(random() * 7)) * storeyHeight;
+  const height = (lowest + Math.floor(random() * (highest - lowest + 1))) * storeyHeight;
   const isPitched = random() < 0.6;
   const top = height + (isPitched ? 5 : 0.4);
   const inset = isPitched ? 0.02 : 0.9;
