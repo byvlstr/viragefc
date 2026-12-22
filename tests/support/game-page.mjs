@@ -23,6 +23,9 @@ export const STADIUM_KEYS = [
   'munich',
   'paris2',
   'monaco',
+  'rennes',
+  'lille',
+  'lorient',
 ];
 
 export const launchBrowser = () =>

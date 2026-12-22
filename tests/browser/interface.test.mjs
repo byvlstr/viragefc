@@ -7,6 +7,7 @@ import {
   openGame,
   seatOnScreen,
   settle,
+  STADIUM_KEYS,
   waitUntilLoaded,
 } from '../support/game-page.mjs';
 
@@ -55,7 +56,7 @@ test('the stadium picker searches, moves with the keyboard and changes stadium',
   const page = await open();
   await page.click('.top-bar [data-open-stadiums]');
   const cities = () => page.$$eval('.stadium-item b', (list) => list.map((b) => b.textContent));
-  assert.equal((await cities()).length, 8);
+  assert.equal((await cities()).length, STADIUM_KEYS.length);
   await page.fill('#stadium-search', 'allemagne');
   assert.deepEqual(await cities(), ['Munich']);
   await page.fill('#stadium-search', 'zzz');

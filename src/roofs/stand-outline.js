@@ -1,3 +1,4 @@
+import { convexHull } from '../bowl/polygons.js';
 import { pointAbove, scaleU, sweepAlongCurve } from '../engine/geometry.js';
 
 const average = (values) => values.reduce((sum, value) => sum + value) / values.length;
@@ -44,6 +45,29 @@ export function standOutline(stadium, { count = 240, smoothing = 9 } = {}) {
     backOffset: smooth(backOffset),
     topHeight: smooth(topHeight),
   };
+}
+
+/**
+ * The same outline without any hollow: distance from the front row to the smallest convex shape
+ * around the stands. For roofs and facades that do not follow the stands closely.
+ */
+export function convexOffsets({ curve, positions, backOffset }) {
+  const hull = convexHull(positions.map((t, i) => curve.pointAt(t, backOffset[i]).slice(0, 2)));
+  return positions.map((t, index) => {
+    const [x, z, normalX, normalZ] = curve.pointAt(t, 0);
+    let farthest = backOffset[index];
+    hull.forEach((from, i) => {
+      const to = hull[(i + 1) % hull.length];
+      const edgeX = to[0] - from[0];
+      const edgeZ = to[1] - from[1];
+      const determinant = normalX * edgeZ - normalZ * edgeX;
+      if (Math.abs(determinant) < 1e-9) return;
+      const along = ((from[0] - x) * edgeZ - (from[1] - z) * edgeX) / determinant;
+      const share = ((from[0] - x) * normalZ - (from[1] - z) * normalX) / determinant;
+      if (share >= 0 && share <= 1) farthest = Math.max(farthest, along);
+    });
+    return farthest;
+  });
 }
 
 /** Surface around the whole bowl. `profileAt(index)` returns [offset, height] points. */

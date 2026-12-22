@@ -386,7 +386,7 @@ function addBalcony(section, sections, materials, sweep) {
 function addBoxesBelow(section, sections, curve, materials, sweep) {
   const { offset, baseHeight, side } = section;
   const lower = sections.find((other) => other.tier === 0);
-  const along = curve.arcLength(side * 2 + 0.8, lower.referenceOffset);
+  const along = curve.arcLength(section.boxesPosition ?? side * 2 + 0.8, lower.referenceOffset);
   const lastRow = lower.rowIntervals.reduce((last, intervals, row) => {
     const isCovered = intervals.some(([from, to]) => along > from - 1 && along < to + 1);
     return isCovered ? row : last;

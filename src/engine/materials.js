@@ -175,6 +175,33 @@ export function createMaterials() {
       emissiveIntensity: 0.02,
     }),
 
+    // Rennes
+    redPolycarbonate: doubleSided({
+      color: 0xb04a50,
+      map: panelTexture(),
+      roughness: 0.45,
+      envMapIntensity: 0.8,
+      emissive: 0xff1420,
+      emissiveIntensity: 0,
+    }),
+
+    // Lille
+    glassSkin: translucent({
+      color: 0xb9c8d6,
+      opacity: 0.55,
+      roughness: 0.2,
+      metalness: 0.35,
+      emissive: 0xe8f0ff,
+      emissiveIntensity: 0,
+    }),
+    beigeRoof: doubleSided({ color: 0xbdb6a8, roughness: 0.85, envMapIntensity: 0.6 }),
+    greyDeck: doubleSided({ color: 0x8f9499, roughness: 0.85, envMapIntensity: 0.5 }),
+
+    // Lorient
+    blackRoof: doubleSided({ color: 0x2b2c2f, roughness: 0.9, envMapIntensity: 0.5 }),
+    solarPanel: solid({ color: 0x1b3f86, roughness: 0.25, metalness: 0.4 }),
+    blueNeon: unlit({ color: 0x2f5cff, side: THREE.DoubleSide }),
+
     // Monaco and dense city districts
     roofTile: doubleSided({
       color: 0xc9654c,

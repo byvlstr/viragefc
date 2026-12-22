@@ -11,7 +11,7 @@ npx playwright install chromium   # once, for the next line
 npm run test:browser   # plays the game in a real browser, several minutes
 ```
 
-`tests/baseline` holds the fingerprint of every seat and every object of the eight stadiums, so a
+`tests/baseline` holds the fingerprint of every seat and every object of the stadiums, so a
 change that moves something by accident is caught. When a stadium is changed on purpose:
 
 ```sh

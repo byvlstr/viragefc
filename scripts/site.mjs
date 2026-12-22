@@ -15,7 +15,7 @@ const NAME = 'Virage FC';
 const TITLE = 'Virage FC : créez vos tifos de football en 3D';
 const DESCRIPTION =
   'Créez un tifo de football siège par siège, puis regardez-le se lever dans un stade 3D ' +
-  'réaliste : Lyon, Marseille, Paris, Lens, Nice, Monaco, Munich. Jeu en ligne gratuit.';
+  'réaliste : Lyon, Marseille, Paris, Lille, Rennes, Lens, Munich… Jeu en ligne gratuit.';
 const SOCIAL_CARD = `${SITE_URL}social-card.jpg`;
 const SOCIAL_CARD_TEXT = 'Menu de Virage FC, avec le stade de Lyon en 3D et son tifo rouge et bleu';
 

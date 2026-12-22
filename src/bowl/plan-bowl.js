@@ -3,6 +3,8 @@ import { convexHull, pairs, simplifyOutline } from './polygons.js';
 import { parabolicRise } from './rise.js';
 
 const TAU = Math.PI * 2;
+/** Distance given to a ray that meets no block. */
+const NO_BLOCK = 1e9;
 
 /**
  * Describes a stadium from its traced seating plan (see tools/read_plan.py) and a few settings.
@@ -10,6 +12,8 @@ const TAU = Math.PI * 2;
  * Specific options, on top of the usual stadium settings:
  *  - plan: [[blockName, [x, z, x, z, …]], …] in metres, pitch centred on the origin
  *  - landmarks: eight [x, z] points, see `superellipse` in curves.js
+ *  - frontRow: convex outline of the first row, clockwise from the top left, when it cannot be
+ *    worked out from the blocks
  *  - levels: [{ tier, side?, includes(name, x, z), baseHeight, slope, curvature?, … }]
  *  - rowDepth, planDepthScale, aisleHalfWidth: found by tools/fit-capacity.mjs
  *
@@ -43,7 +47,7 @@ export function stadiumFromPlan(options) {
       const average = (axis) => outline.reduce((sum, p) => sum + p[axis], 0) / outline.length;
       return { name, outline, x: average(0), z: average(1) };
     });
-    const front = frontLine(blocks);
+    const front = options.frontRow ?? frontLine(blocks);
     const curve = convexOutline({ points: front, landmarks: options.landmarks, reach: 70 });
     stadium.curve = curve;
     stadium.surroundingsCurve = curve;
@@ -60,7 +64,7 @@ function frontLine(blocks) {
   for (let i = 0; i < rayCount; i++) {
     const cos = Math.cos((i / rayCount) * TAU);
     const sin = Math.sin((i / rayCount) * TAU);
-    let nearest = 1e9;
+    let nearest = NO_BLOCK;
     for (const { outline } of blocks) {
       for (let k = 0; k < outline.length; k++) {
         const from = outline[k];
@@ -82,6 +86,7 @@ function frontLine(blocks) {
   // A ray slipping between two blocks hits the stand behind: compare it with its neighbours.
   const points = [];
   rays.forEach(([distance, cos, sin], index) => {
+    if (distance === NO_BLOCK) return; // open corner
     const neighbours = [];
     for (let k = -10; k <= 10; k++) neighbours.push(rays[(index + k + rayCount) % rayCount][0]);
     neighbours.sort((a, b) => a - b);

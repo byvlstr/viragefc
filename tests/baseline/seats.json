@@ -38,5 +38,20 @@
     "seats": 16352,
     "blocks": 35,
     "hash": "cc4607ae16a4c01b"
+  },
+  "rennes": {
+    "seats": 29786,
+    "blocks": 49,
+    "hash": "f32978c99a0c4cd8"
+  },
+  "lille": {
+    "seats": 50194,
+    "blocks": 156,
+    "hash": "5236cd5cac9fb957"
+  },
+  "lorient": {
+    "seats": 18096,
+    "blocks": 38,
+    "hash": "a26366672f8334ee"
   }
 }

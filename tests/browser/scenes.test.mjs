@@ -1,5 +1,5 @@
 /**
- * Compares every object of the eight stadiums with the last recorded version: shape, place,
+ * Compares every object of the stadiums with the last recorded version: shape, place,
  * material. Sheet colours are left out because fonts differ from one computer to the next.
  */
 import assert from 'node:assert/strict';

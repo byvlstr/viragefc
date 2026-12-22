@@ -48,9 +48,18 @@ def group_close(values):
 
 
 def find_pitch(pixels):
+    """[left, right, top, bottom] of the pitch lines."""
+    # When lines cross the whole pitch they cut the grass in pieces: join them for a second try.
+    return search_pitch(pixels, 0) or search_pitch(pixels, 3)
+
+
+def search_pitch(pixels, joining):
     """Goal lines and touchlines: the most symmetrical pair with the proportions of a pitch."""
     blue, green, red = pixels[:, :, 0], pixels[:, :, 1], pixels[:, :, 2]
-    grass = largest_label((green > red + 18) & (green > blue + 18))
+    grass = (green > red + 18) & (green > blue + 18)
+    if joining:
+        grass = ndimage.binary_closing(grass, iterations=joining)
+    grass = largest_label(grass)
     rows, columns = np.where(ndimage.binary_closing(grass, iterations=3))
     left, right, top, bottom = columns.min(), columns.max(), rows.min(), rows.max()
     width, height = right - left, bottom - top
@@ -324,6 +333,8 @@ def main(plan_path, json_path, check_path):
         sys.exit(f'Cannot read {plan_path}')
     pixels = image.astype(int)
     pitch = find_pitch(pixels)
+    if pitch is None:
+        sys.exit('The lines of the pitch were not found')
     x0, x1, y0, y1 = pitch
     scale_x, scale_y = (x1 - x0) / PITCH_LENGTH, (y1 - y0) / PITCH_WIDTH
     centre_x, centre_y = (x0 + x1) / 2, (y0 + y1) / 2

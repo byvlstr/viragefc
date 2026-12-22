@@ -26,10 +26,13 @@ The game is in French.
 | ------------ | -----: |
 | 🇫🇷 Marseille | 67,206 |
 | 🇫🇷 Lyon      | 59,270 |
+| 🇫🇷 Lille     | 50,194 |
 | 🇫🇷 Paris     | 47,932 |
 | 🇫🇷 Lens      | 38,223 |
 | 🇫🇷 Nice      | 36,151 |
+| 🇫🇷 Rennes    | 29,786 |
 | 🇫🇷 Paris 2   | 20,045 |
+| 🇫🇷 Lorient   | 18,096 |
 | 🇩🇪 Munich    | 70,034 |
 | 🇲🇨 Monaco    | 16,352 |
 

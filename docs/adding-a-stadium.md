@@ -11,7 +11,8 @@ python3 tools/read_plan.py plan.png blocks.json check.png
 ```
 
 Open `check.png`: names in red need a check, blocks in blue have no name. Then write the data of
-the stadium, correcting names by block number (`null` removes a block that is not a stand):
+the stadium, correcting names by block number (`null` removes a block that is not a stand). Ticket plans are often
+sketches: a last argument such as `0.82,0.93` brings the stands closer to the pitch.
 
 ```sh
 mkdir src/stadiums/nantes
