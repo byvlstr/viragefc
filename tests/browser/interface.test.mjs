@@ -216,10 +216,12 @@ test('the keyboard walks, shoots and changes view', async () => {
   await settle(page, 800);
   await page.keyboard.up('KeyD');
   assert.notDeepEqual(await position(), start);
-  await page.keyboard.press('Space');
-  await page.keyboard.press('Space');
-  const speed = await page.evaluate(() => window.virage.game.world.ball.velocity.length());
-  assert.ok(speed > 5);
+  // A ball that is too far first comes to the player's feet; the next press shoots.
+  const shoot = async () => {
+    await page.keyboard.press('Space');
+    return page.evaluate(() => window.virage.game.world.ball.velocity.length());
+  };
+  assert.ok((await shoot()) > 5 || (await shoot()) > 5);
   await page.keyboard.press('Digit2');
   assert.ok(await isPressed(page, '[data-view=drone]'));
 });
