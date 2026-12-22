@@ -1,0 +1,51 @@
+/* Loading screen. */
+
+#loading {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  background: #15181d;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+#loading p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.progress {
+  width: min(320px, 70vw);
+  height: 4px;
+  background: #343941;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+#loading-bar {
+  height: 100%;
+  width: 4%;
+  background: #fff;
+  transition: width 0.25s;
+}
+
+#loading .logo {
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+#loading .logo-icon {
+  width: 72px;
+  height: 72px;
+}
+
+#loading .logo-word {
+  height: 32px;
+  width: auto;
+}

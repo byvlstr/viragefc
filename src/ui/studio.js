@@ -1,0 +1,390 @@
+import * as THREE from 'three';
+import { WIDE_SCREEN } from '../engine/viewport.js';
+import { STADIUMS } from '../stadiums/index.js';
+import { byId, formatNumber, setPressed, showToast } from './dom.js';
+import { saveFile } from './download.js';
+import { createPatternButtons } from './pattern-buttons.js';
+import { ZoneMarker } from './zone-marker.js';
+
+const MAX_IMAGE_SIZE = 1280;
+const DEFAULT_BANNER_SIZE = 0.7;
+const ALL_SIDES = [0, 1, 2, 3];
+/** Offset used to know in which direction a stand is, in metres. */
+const STAND_OFFSET = 40;
+/** A stand within this angle of the view counts as looked at, in radians. */
+const LOOKED_AT = 0.75;
+const PASTED_BACKGROUND = '#f3f2ee';
+
+const percent = (input) => Number(input.value) / 100;
+
+/** The panel where tifos are composed, saved and exported. */
+export class Studio {
+  panel = byId('studio');
+  zone = byId('zone');
+  tier = byId('tier');
+  bannerSize = byId('banner-size');
+  brushButton = byId('brush');
+  brushColorInput = byId('brush-color');
+  marker = new ZoneMarker();
+  /** What was painted last, to redraw a text when its size changes. */
+  lastPattern = null;
+  isResizingBanner = false;
+  brush = {
+    isActive: false,
+    radius: 2.2,
+    /** null is the eraser */
+    color: '#ffffff',
+    begin: () => this.tifo.remember(),
+    paint: (point) => this.paintAt(point),
+    end: () => this.game.saveTifo(),
+  };
+
+  constructor(game) {
+    this.game = game;
+    this.panel.inert = true;
+    byId('toggle-studio').onclick = () => (this.isOpen ? this.close() : this.open());
+    byId('close-studio').onclick = () => this.close();
+    byId('quality').value = game.quality;
+    byId('quality').onchange = (event) => game.setQuality(event.target.value);
+    this.setUpZone();
+    this.setUpPatterns();
+    this.setUpBanner();
+    this.setUpBrush();
+    this.setUpRaise();
+    this.setUpFiles();
+    game.addEventListener('loaded', ({ detail }) => this.showStadium(detail));
+  }
+
+  get tifo() {
+    return this.game.world.tifo;
+  }
+
+  get isOpen() {
+    return this.panel.classList.contains('is-open');
+  }
+
+  /* ---- Opening ---- */
+
+  open() {
+    this.setOpen(true);
+    const sides = this.tifo.sidesOf(this.zone.value);
+    const isLookingAtZone = sides.some((side) => this.angleToSide(side) < 0.7);
+    if (this.game.rig.view !== 'drone' && !isLookingAtZone) {
+      this.zone.value = `s${this.closestSide(ALL_SIDES)}`;
+      this.showTiers();
+      this.showBannerControls();
+    }
+    this.showMarker();
+  }
+
+  close() {
+    this.setOpen(false);
+    this.setBrushActive(false);
+    this.showMarker();
+  }
+
+  setOpen(isOpen) {
+    this.panel.classList.toggle('is-open', isOpen);
+    this.panel.inert = !isOpen;
+    this.game.isPanelOpen = isOpen;
+    setPressed(byId('toggle-studio'), isOpen);
+    document.body.classList.toggle('is-studio-open', isOpen);
+  }
+
+  /** Fills the panel for the stadium that has just been loaded. */
+  showStadium({ isAdapted }) {
+    const { stadium } = this.game.world;
+    const zones = [
+      ['kops', stadium.endSidesLabel ?? 'Les deux virages'],
+      ...stadium.sides.map((name, side) => [`s${side}`, name]),
+      ['all', 'Tout le stade'],
+    ];
+    this.zone.replaceChildren(...zones.map(([value, label]) => new Option(label, value)));
+    this.zone.value = `s${stadium.homeSide}`;
+    byId('studio-city').textContent = `à ${stadium.city}`;
+    stadium.palette.forEach((color, index) => {
+      byId(`color-${index + 1}`).value = color;
+    });
+    this.brush.color = stadium.palette[1];
+    this.brushColorInput.value = this.brush.color;
+    byId('tifo-text').value = stadium.defaultText;
+    byId('text-size').value = Math.round((stadium.defaultTextSize ?? 1) * 100);
+    this.lastPattern = null;
+    this.showTiers();
+    this.showCount();
+    this.showBannerControls();
+    this.marker.group = null; // it went away with the previous stadium
+    this.showMarker();
+    if (isAdapted) {
+      setTimeout(() => showToast('Votre tifo a été ajusté au nouveau plan du stade'), 600);
+    }
+  }
+
+  /** After any change of the tifo. */
+  refresh() {
+    this.showCount();
+    this.showBannerControls();
+    this.game.saveTifo();
+  }
+
+  showCount() {
+    const count = this.tifo.countSheets();
+    const seatCount = this.game.world.bowl.seats.length;
+    byId('sheet-count').textContent = count
+      ? `${formatNumber(count)} feuilles sur ${formatNumber(seatCount)} sièges`
+      : 'Aucune feuille posée';
+  }
+
+  /* ---- Zone ---- */
+
+  setUpZone() {
+    this.zone.onchange = () => this.aimAt(this.zone.value, { turnsCamera: true });
+    this.tier.onchange = () => this.showMarker();
+  }
+
+  /** Chooses a zone, and turns the camera towards it when asked. */
+  aimAt(zone, { turnsCamera = false } = {}) {
+    this.zone.value = zone;
+    this.showTiers();
+    this.showBannerControls();
+    this.showMarker();
+    const { rig, world } = this.game;
+    if (!turnsCamera || rig.view !== 'pitch' || !rig.hasEntered) return;
+    const sides = this.tifo.sidesOf(zone);
+    if (sides.some((side) => this.angleToSide(side) < LOOKED_AT)) return;
+    const [x, z] = world.bowl.curve.pointAt(this.closestSide(sides) * 2 + 0.5, STAND_OFFSET);
+    rig.turnTowards(new THREE.Vector3(x, 17, z));
+  }
+
+  angleToSide(side) {
+    const [x, z] = this.game.world.bowl.curve.pointAt(side * 2 + 0.5, STAND_OFFSET);
+    return this.game.rig.angleTo(x, z);
+  }
+
+  closestSide(sides) {
+    return sides.reduce((a, b) => (this.angleToSide(b) < this.angleToSide(a) ? b : a));
+  }
+
+  /** Only offers the tiers that exist in the zone. */
+  showTiers() {
+    for (const option of this.tier.options) {
+      if (option.value === 'all') continue;
+      const isMissing = !this.tifo.hasTier(this.zone.value, Number(option.value));
+      option.disabled = isMissing;
+      option.hidden = isMissing;
+    }
+    if (this.tier.selectedOptions[0].disabled) this.tier.value = 'all';
+  }
+
+  showMarker() {
+    if (!this.isOpen) {
+      this.marker.hide();
+      return;
+    }
+    const sides = this.tifo.sidesOf(this.zone.value);
+    this.marker.show(this.game.world, sides, this.tier.value);
+  }
+
+  /* ---- Patterns and text ---- */
+
+  setUpPatterns() {
+    createPatternButtons((pattern) => this.applyPattern(pattern));
+    byId('apply-text').onclick = () => this.applyPattern('text');
+    byId('clear-zone').onclick = () => this.applyPattern('clear');
+    byId('text-size').onchange = () => {
+      if (this.lastPattern !== this.patternKey('text')) return;
+      this.tifo.undo();
+      this.applyPattern('text');
+    };
+    byId('undo').onclick = () => {
+      this.lastPattern = null;
+      this.tifo.undo();
+      this.refresh();
+    };
+  }
+
+  patternKey(pattern) {
+    return [pattern, this.zone.value, this.tier.value].join('|');
+  }
+
+  applyPattern(pattern) {
+    const zone = this.zone.value;
+    this.aimAt(zone, { turnsCamera: true });
+    this.tifo.remember();
+    this.tifo.apply({
+      pattern,
+      zone,
+      tier: this.tier.value,
+      colors: [1, 2, 3].map((index) => byId(`color-${index}`).value),
+      text: byId('tifo-text').value,
+      count: Number(byId('pattern-count').value),
+      textSize: percent(byId('text-size')),
+    });
+    this.lastPattern = this.patternKey(pattern);
+    this.tifo.setRaiseOrder(byId('raise-order').value);
+    this.game.showTifoRaised();
+    this.refresh();
+  }
+
+  /* ---- Banner ---- */
+
+  setUpBanner() {
+    this.bannerSize.oninput = () => {
+      if (!this.tifo.bannerIn(this.zone.value)) return;
+      if (!this.isResizingBanner) {
+        this.tifo.remember();
+        this.isResizingBanner = true;
+      }
+      this.tifo.resizeBanner(this.zone.value, percent(this.bannerSize));
+    };
+    this.bannerSize.onchange = () => {
+      this.isResizingBanner = false;
+      this.game.saveTifo();
+    };
+    byId('remove-banner').onclick = () => {
+      this.tifo.remember();
+      this.tifo.removeBanner(this.zone.value);
+      this.showBannerControls();
+      this.game.saveTifo();
+    };
+    byId('banner-image').onchange = (event) => {
+      const [file] = event.target.files;
+      event.target.value = '';
+      if (file) this.hangImage(file);
+    };
+  }
+
+  showBannerControls() {
+    const banner = this.tifo.bannerIn(this.zone.value);
+    this.bannerSize.disabled = !banner;
+    byId('remove-banner').disabled = !banner;
+    if (banner) this.bannerSize.value = Math.round(banner.size * 100);
+  }
+
+  hangImage(file) {
+    const image = new Image();
+    image.onload = () => {
+      const zone = this.zone.value;
+      this.aimAt(zone, { turnsCamera: true });
+      const size = this.bannerSize.disabled ? DEFAULT_BANNER_SIZE : percent(this.bannerSize);
+      this.tifo.remember();
+      this.tifo.setBanner(zone, this.tier.value, shrinkImage(image), size);
+      this.game.showTifoRaised();
+      this.showBannerControls();
+      this.game.saveTifo();
+      URL.revokeObjectURL(image.src);
+    };
+    image.onerror = () => showToast("Cette image n'a pas pu être lue");
+    image.src = URL.createObjectURL(file);
+  }
+
+  /* ---- Brush ---- */
+
+  setUpBrush() {
+    const { brush, brushButton, brushColorInput } = this;
+    brushButton.onclick = () => {
+      this.setBrushActive(!brush.isActive);
+      if (brush.isActive) showToast('Glissez sur les tribunes pour peindre');
+    };
+    byId('eraser').onclick = () => {
+      brush.color = null;
+      this.setBrushActive(true);
+      showToast('Gomme active');
+    };
+    byId('brush-size').oninput = (event) => {
+      brush.radius = Number(event.target.value);
+    };
+    const useColor = () => {
+      brush.color = brushColorInput.value;
+    };
+    brushColorInput.oninput = useColor;
+    brushColorInput.onclick = useColor;
+    brushColorInput.onfocus = useColor;
+  }
+
+  setBrushActive(isActive) {
+    this.brush.isActive = isActive;
+    setPressed(this.brushButton, isActive);
+  }
+
+  paintAt(screenPoint) {
+    const point = this.game.standPointAt(screenPoint);
+    if (!point) return;
+    const seats = this.game.world.seatFinder.within(point, this.brush.radius);
+    if (seats.length) {
+      const indices = seats.map(([index]) => index);
+      this.tifo.paintSeats(indices, this.brush.color);
+    }
+    this.showCount();
+  }
+
+  /* ---- Raising ---- */
+
+  setUpRaise() {
+    byId('raise').onclick = () => this.raise();
+    byId('raise-from-studio').onclick = () => this.raise();
+  }
+
+  raise() {
+    // On a phone the panel hides the stands.
+    if (this.isOpen && innerWidth < WIDE_SCREEN) this.close();
+    this.game.raiseTifo(byId('raise-order').value);
+  }
+
+  /* ---- Files ---- */
+
+  setUpFiles() {
+    byId('export-tifo').onclick = () =>
+      saveFile(`tifo-${this.tifo.key}.json`, this.tifo.toJSON(), 'application/json');
+    byId('export-seat-plan').onclick = () =>
+      saveFile(`plan-feuilles-${this.tifo.key}.csv`, this.tifo.toSeatPlan(), 'text/csv');
+    byId('export-photo').onclick = () => this.takePhoto();
+    byId('import-tifo').onchange = (event) => {
+      const [file] = event.target.files;
+      event.target.value = '';
+      if (file) this.openTifo(file);
+    };
+  }
+
+  takePhoto() {
+    const { viewport } = this.game;
+    this.marker.whileHidden(() => viewport.render());
+    viewport.canvas.toBlob((blob) => {
+      if (blob) saveFile(`tifo-${this.tifo.key}.png`, blob, 'image/png');
+    }, 'image/png');
+  }
+
+  async openTifo(file) {
+    try {
+      const content = JSON.parse(await file.text());
+      const { stade: key } = content;
+      if (!Object.hasOwn(STADIUMS, key)) throw new Error('Unknown stadium');
+      if (key !== this.game.world.key) {
+        await this.game.loadStadium(key);
+        this.game.showView('drone');
+      }
+      this.tifo.remember();
+      const result = this.tifo.load(content);
+      if (!result) throw new Error('Unreadable tifo');
+      this.refresh();
+      showToast(
+        result === 'adapted' ? 'Tifo chargé et ajusté au nouveau plan du stade' : 'Tifo chargé',
+      );
+    } catch {
+      showToast("Ce fichier n'est pas un tifo enregistré ici");
+    }
+  }
+}
+
+/** Keeps the saved tifo small. */
+function shrinkImage(image) {
+  const scale = Math.min(1, MAX_IMAGE_SIZE / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = PASTED_BACKGROUND;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.86);
+}

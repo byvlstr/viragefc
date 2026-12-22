@@ -1,0 +1,150 @@
+/* Bars, joystick, seat card and messages over the 3D view. */
+
+.top-bar {
+  position: fixed;
+  z-index: 3;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: var(--gutter-left);
+  right: var(--gutter-right);
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.toolbar {
+  display: flex;
+  gap: 3px;
+  background: var(--glass);
+  border-radius: 8px;
+  padding: 3px;
+  backdrop-filter: blur(10px);
+}
+
+.bottom-bar {
+  position: fixed;
+  z-index: 3;
+  bottom: var(--gutter-bottom);
+  left: var(--gutter-left);
+  right: var(--gutter-right);
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.bottom-bar > * {
+  pointer-events: auto;
+}
+
+#toggle-studio {
+  background: #fff;
+  color: #15181d;
+}
+
+body:not(.is-playing) .top-bar,
+body:not(.is-playing) .bottom-bar,
+body:not(.is-playing) #joystick {
+  display: none;
+}
+
+#joystick {
+  position: fixed;
+  z-index: 3;
+  left: calc(var(--gutter-left) + 6px);
+  bottom: calc(var(--gutter-bottom) + 128px);
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  touch-action: none;
+  display: none;
+}
+
+#joystick-knob {
+  position: absolute;
+  inset: 31px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+@media (pointer: coarse) {
+  body.is-playing[data-mode='pitch']:not(.is-studio-open) #joystick {
+    display: block;
+  }
+}
+
+body:not([data-mode='pitch']) #kick {
+  display: none;
+}
+
+#seat-card {
+  position: fixed;
+  z-index: 3;
+  top: calc(max(14px, env(safe-area-inset-top, 0px)) + 64px);
+  left: var(--gutter-left);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 14px 16px;
+  max-width: 280px;
+}
+
+#seat-card b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+#seat-card span {
+  display: block;
+  margin: 4px 0 12px;
+  color: #dfe3e8;
+}
+
+.top-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.top-bar .logo {
+  gap: 10px;
+  margin-right: 6px;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.55));
+}
+
+.top-bar .logo-icon {
+  width: 50px;
+  height: 50px;
+}
+
+.top-bar .logo-word {
+  height: 20px;
+  width: auto;
+}
+
+#toast {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #15181d;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 20px;
+  text-align: center;
+  max-width: 86vw;
+}

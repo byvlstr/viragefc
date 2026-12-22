@@ -1,0 +1,55 @@
+/** What the page knows about the device, the URL and the previous visits. */
+
+export const isTouchDevice = matchMedia('(pointer: coarse)').matches;
+/** The visitor asked their system for less movement. */
+export const prefersCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const query = new URLSearchParams(location.search);
+
+/**
+ * URL parameters, mostly used by the automated tests:
+ *  - s: stadium key
+ *  - q: image quality (high, medium, low)
+ *  - time: jour, soir, nuit
+ *  - dpr: factor applied to the resolution
+ *  - fix: keep the resolution constant
+ *  - fresh: ignore the saved tifo
+ *  - ff: skip the camera movements
+ */
+export const urlOptions = {
+  stadium: query.get('s'),
+  quality: query.get('q'),
+  time: query.get('time'),
+  pixelRatioFactor: Number(query.get('dpr')) || 1,
+  hasFixedResolution: query.has('fix'),
+  ignoresSavedTifo: query.has('fresh'),
+  skipsFlights: query.has('ff'),
+};
+
+/** Names used in the browser storage: never rename them, visitors would lose their tifos. */
+export const STORAGE = {
+  stadium: 'tifo3d-std',
+  quality: 'tifo3d-q',
+  sound: 'tifo3d-snd2',
+  tifo: (stadiumKey) => `tifo3d-${stadiumKey}`,
+  /** Copy of a tifo made before it was adjusted to a new stadium plan. */
+  previousTifo: (stadiumKey) => `tifo3d-avant-${stadiumKey}`,
+};
+
+/** localStorage may be blocked or full: the game works without it. */
+export const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Nothing to do: the tifo is simply not remembered.
+    }
+  },
+};

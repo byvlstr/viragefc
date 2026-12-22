@@ -1,0 +1,219 @@
+import * as THREE from 'three';
+import {
+  arcadeFacadeTexture,
+  diamondTexture,
+  grainTexture,
+  hospitalityBoxTexture,
+  latticeTexture,
+  louvreTexture,
+  membraneTexture,
+  panelTexture,
+  tileTexture,
+} from './textures.js';
+
+const DEFAULT_APRON_COLOR = 0x34363a;
+const DEFAULT_WALL_COLOR = 0x8f9296;
+
+const solid = (options) => new THREE.MeshStandardMaterial(options);
+const doubleSided = (options) => solid({ side: THREE.DoubleSide, ...options });
+const translucent = (options) => doubleSided({ transparent: true, ...options });
+const unlit = (options) => new THREE.MeshBasicMaterial(options);
+
+/** Every material shared by the stadiums. Lights change with the time of day (see lighting.js). */
+export function createMaterials() {
+  const grain = grainTexture();
+  grain.repeat.set(60, 60);
+  const boxes = hospitalityBoxTexture();
+
+  return {
+    // Stands
+    concrete: doubleSided({ vertexColors: true, roughness: 0.92, envMapIntensity: 0.55 }),
+    wall: doubleSided({ color: DEFAULT_WALL_COLOR, roughness: 0.85, envMapIntensity: 0.6 }),
+    darkWall: doubleSided({ color: 0x24262a, roughness: 0.9, envMapIntensity: 0.3 }),
+    fascia: doubleSided({ color: 0xd9dbde, roughness: 0.6 }),
+    glass: translucent({
+      color: 0xcfe0ea,
+      opacity: 0.16,
+      roughness: 0.08,
+      metalness: 0.1,
+      depthWrite: false,
+    }),
+    steel: doubleSided({ color: 0xb9bdc2, roughness: 0.35, metalness: 0.8 }),
+    soffit: doubleSided({ color: 0x5b5e62, roughness: 0.9, envMapIntensity: 0.35 }),
+    boxes: doubleSided({
+      map: boxes,
+      emissiveMap: boxes,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.3,
+      roughness: 0.15,
+    }),
+    blackPanel: solid({ color: 0x1c1e22, roughness: 0.6 }),
+    dugoutHood: translucent({ color: 0xbfd3df, opacity: 0.35, roughness: 0.1 }),
+
+    // Ground
+    apron: solid({ color: DEFAULT_APRON_COLOR, roughness: 0.95, map: grain }),
+    land: solid({ color: 0x5d6b46, roughness: 1 }),
+    podium: doubleSided({ color: 0xa3a29d, roughness: 0.95 }),
+    asphalt: doubleSided({ color: 0x54575b, roughness: 0.95 }),
+    paving: doubleSided({ color: 0x9c9a94, roughness: 0.95 }),
+    meadow: doubleSided({ color: 0x66793f, roughness: 1 }),
+    hill: solid({ color: 0x49612f, roughness: 1 }),
+    runningTrack: solid({ color: 0x742822, roughness: 0.95, map: grain }),
+    sand: solid({ color: 0xc9a678, roughness: 1, map: grain }),
+    landingMat: solid({ color: 0x1f62b0, roughness: 0.8 }),
+
+    // Roofs, shared
+    beams: solid({ roughness: 0.6, metalness: 0.05, envMapIntensity: 0.8 }),
+    concreteBeams: solid({ roughness: 0.85, envMapIntensity: 0.7 }),
+    lamp: unlit({ color: 0xffffff }),
+    roofEdge: doubleSided({ color: 0xf4f5f6, roughness: 0.5 }),
+    polycarbonate: translucent({
+      color: 0xdfeaf2,
+      opacity: 0.3,
+      roughness: 0.12,
+      metalness: 0.05,
+      depthWrite: false,
+    }),
+    membrane: doubleSided({
+      color: 0xc6c6c2,
+      map: membraneTexture(12, 0.5),
+      roughness: 0.75,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.1,
+      envMapIntensity: 0.7,
+    }),
+    darkGlass: translucent({ color: 0x27333f, opacity: 0.82, roughness: 0.12, metalness: 0.35 }),
+    darkRecess: doubleSided({ color: 0x2a211a, roughness: 0.9 }),
+    stoneTower: solid({ color: 0xcfc6b6, roughness: 0.85, envMapIntensity: 0.6 }),
+
+    // Lyon
+    whiteRoof: doubleSided({ color: 0xd9dee4, roughness: 0.55, envMapIntensity: 0.8 }),
+    brownUnderside: doubleSided({ color: 0x6b5c55, roughness: 0.9, envMapIntensity: 0.45 }),
+    facetedCanopy: doubleSided({
+      color: 0xcfd7e2,
+      map: diamondTexture(),
+      roughness: 0.45,
+      envMapIntensity: 0.85,
+      flatShading: true,
+    }),
+
+    // Nice
+    etfe: translucent({
+      color: 0xd3dfe6,
+      opacity: 0.62,
+      roughness: 0.18,
+      metalness: 0.02,
+      emissive: 0xe6f2ff,
+      emissiveIntensity: 0.05,
+    }),
+
+    // Paris
+    concreteShell: doubleSided({ color: 0xcfcec8, roughness: 0.85, envMapIntensity: 0.7 }),
+    concreteUnderside: doubleSided({
+      color: 0xbdb6c2,
+      roughness: 0.9,
+      envMapIntensity: 0.6,
+      emissive: 0xf4f2ff,
+      emissiveIntensity: 0.09,
+    }),
+
+    // Lens
+    cladding: doubleSided({
+      color: 0xe4e8ea,
+      roughness: 0.4,
+      envMapIntensity: 0.8,
+      emissive: 0xf4f8ff,
+      emissiveIntensity: 0.04,
+    }),
+
+    // Marseille
+    roofLining: doubleSided({
+      color: 0xeadfe0,
+      roughness: 0.85,
+      envMapIntensity: 0.6,
+      emissive: 0xfff8e8,
+      emissiveIntensity: 0.1,
+    }),
+    roofCushion: doubleSided({ color: 0xe6ebf2, roughness: 0.4, envMapIntensity: 0.9 }),
+    facadeBand: doubleSided({
+      color: 0xeceae4,
+      map: panelTexture(),
+      roughness: 0.6,
+      envMapIntensity: 0.7,
+    }),
+
+    // Munich
+    cushionFacade: doubleSided({
+      color: 0xeef1f4,
+      roughness: 0.38,
+      envMapIntensity: 0.9,
+      emissive: 0xdc052d,
+      emissiveIntensity: 0,
+    }),
+    cushionRoof: doubleSided({ color: 0xe3e9ee, roughness: 0.42, envMapIntensity: 0.8 }),
+    textileCeiling: doubleSided({
+      color: 0x7b7f78,
+      map: membraneTexture(1, 0.5),
+      roughness: 0.9,
+      envMapIntensity: 0.6,
+      emissive: 0xe8ece4,
+      emissiveIntensity: 0.018,
+    }),
+    ceilingSlit: unlit({ color: 0xdfe8f2 }),
+    redNeon: unlit({ color: 0xff1a22, side: THREE.DoubleSide }),
+    redPanel: solid({ color: 0xc8142a, roughness: 0.7 }),
+
+    // Paris 2
+    lattice: doubleSided({
+      color: 0xb4b8bc,
+      map: latticeTexture({ isAlphaMap: false }),
+      alphaMap: latticeTexture({ isAlphaMap: true }),
+      alphaTest: 0.45,
+      roughness: 0.85,
+      envMapIntensity: 0.7,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.02,
+    }),
+
+    // Monaco and dense city districts
+    roofTile: doubleSided({
+      color: 0xc9654c,
+      map: tileTexture(),
+      roughness: 0.85,
+      envMapIntensity: 0.6,
+    }),
+    terracottaBand: doubleSided({ color: 0xc4695a, roughness: 0.8, envMapIntensity: 0.6 }),
+    ochreEdge: doubleSided({ color: 0xd8bd98, roughness: 0.85, envMapIntensity: 0.6 }),
+    facade: doubleSided({
+      color: 0xf0dcc4,
+      map: arcadeFacadeTexture({ isLit: false }),
+      emissiveMap: arcadeFacadeTexture({ isLit: true }),
+      emissive: 0xffd9a0,
+      emissiveIntensity: 0,
+      roughness: 0.85,
+      envMapIntensity: 0.6,
+    }),
+    louvre: doubleSided({
+      color: 0xc7ab86,
+      map: louvreTexture(),
+      roughness: 0.55,
+      metalness: 0.15,
+      envMapIntensity: 0.7,
+      emissive: 0xffd9a8,
+      emissiveIntensity: 0.06,
+    }),
+    whiteArch: solid({
+      color: 0xf7f7f5,
+      roughness: 0.5,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.12,
+    }),
+    plainWhite: unlit({}),
+  };
+}
+
+/** Colours that depend on the stadium. */
+export function applyStadiumColors(materials, stadium) {
+  materials.apron.color.set(stadium.apronColor ?? DEFAULT_APRON_COLOR);
+  materials.wall.color.set(stadium.wallColor ?? DEFAULT_WALL_COLOR);
+}

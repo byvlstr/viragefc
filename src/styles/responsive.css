@@ -1,0 +1,80 @@
+/* Changes for the size of the screen. Last file: it overrides the others. */
+
+@media (min-width: 760px) and (max-width: 1180px) {
+  .is-studio-open .top-bar .stadium-button .stadium-plan,
+  .is-studio-open .top-bar .stadium-button .flag {
+    display: none;
+  }
+}
+
+@media (max-width: 1239px) {
+  .top-bar .logo-word {
+    display: none;
+  }
+  .top-bar .logo {
+    margin: 0;
+  }
+}
+
+@media (max-width: 999px) {
+  .top-bar .logo {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  body.is-studio-open .bottom-bar {
+    right: 372px;
+  }
+  body.is-studio-open .top-bar,
+  body.is-studio-open #sound-menu {
+    right: 372px;
+  }
+  body.is-studio-open .top-bar .logo {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  .segmented button {
+    padding: 0 11px;
+  }
+  .icon-button {
+    padding: 0 9px;
+  }
+  .top-bar {
+    flex-wrap: wrap;
+  }
+  .top-bar .stadium-button small {
+    display: none;
+  }
+  #seat-card,
+  #sound-menu {
+    top: calc(max(14px, env(safe-area-inset-top, 0px)) + 118px);
+  }
+  #sound-menu {
+    max-height: calc(100% - 140px);
+  }
+  .primary-button {
+    padding: 0 16px;
+  }
+  #studio {
+    top: auto;
+    width: 100vw;
+    height: 64%;
+    border-radius: 14px 14px 0 0;
+    padding-left: var(--gutter-left);
+    padding-top: 16px;
+    transform: translateY(102%);
+  }
+  body.is-studio-open .bottom-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studio,
+  #loading-bar {
+    transition: none;
+  }
+}

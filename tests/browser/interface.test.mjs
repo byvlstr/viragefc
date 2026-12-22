@@ -1,0 +1,266 @@
+/** Uses the menus and the studio like a visitor. */
+import assert from 'node:assert/strict';
+import { after, afterEach, before, test } from 'node:test';
+import {
+  closePages,
+  launchBrowser,
+  openGame,
+  seatOnScreen,
+  settle,
+  waitUntilLoaded,
+} from '../support/game-page.mjs';
+
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAIAAAB1kpiRAAAAF0lEQVR4nGOQsp+CBzFcU9DDgxgGUDcAKMc9/4R5tekAAAAASUVORK5CYII=',
+  'base64',
+);
+let browser;
+
+before(async () => {
+  browser = await launchBrowser();
+});
+afterEach(() => closePages(browser));
+after(() => browser.close());
+
+const open = (options) =>
+  openGame(browser, { stadium: 'lyon', enter: true, parameters: { fresh: 1 }, ...options });
+const isPressed = (page, selector) =>
+  page.$eval(selector, (element) => element.getAttribute('aria-pressed') === 'true');
+const countSheets = (page) => page.evaluate(() => window.virage.game.world.tifo.countSheets());
+const readColors = (page) => page.evaluate(() => [...window.virage.game.world.tifo.colors]);
+const slide = (page, selector, value) =>
+  page.$eval(
+    selector,
+    (element, next) => {
+      element.value = next;
+      element.dispatchEvent(new Event('input'));
+      element.dispatchEvent(new Event('change'));
+    },
+    String(value),
+  );
+
+/** A visible seat of the home end, half-way up the lower tier. */
+const findSeat = (page) =>
+  page.evaluate(() => {
+    const { bowl, stadium } = window.virage.game.world;
+    const middle = stadium.homeSide * 2 + 0.5;
+    const candidates = bowl.seats
+      .map((seat, index) => ({ seat, index }))
+      .filter(({ seat }) => seat.side === stadium.homeSide && seat.tier === 0 && seat.row === 9);
+    candidates.sort((a, b) => Math.abs(a.seat.t - middle) - Math.abs(b.seat.t - middle));
+    return candidates[8].index;
+  });
+
+test('the stadium picker searches, moves with the keyboard and changes stadium', async () => {
+  const page = await open();
+  await page.click('.top-bar [data-open-stadiums]');
+  const cities = () => page.$$eval('.stadium-item b', (list) => list.map((b) => b.textContent));
+  assert.equal((await cities()).length, 8);
+  await page.fill('#stadium-search', 'allemagne');
+  assert.deepEqual(await cities(), ['Munich']);
+  await page.fill('#stadium-search', 'zzz');
+  assert.ok(await page.isVisible('#stadium-none'));
+  await page.fill('#stadium-search', 'monaco');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.virage.game.world.key === 'monaco');
+  await waitUntilLoaded(page);
+  assert.ok(await page.isHidden('#stadium-picker'));
+  assert.equal(await page.textContent('#studio-city'), 'à Monaco');
+  assert.deepEqual(page.problems, []);
+});
+
+test('touching a seat shows its card, then sits there', async () => {
+  const page = await open();
+  const index = await findSeat(page);
+  const point = await seatOnScreen(page, index);
+  await page.mouse.click(point.x, point.y);
+  const { expected, details } = await page.evaluate((seatIndex) => {
+    const { bowl, stadium } = window.virage.game.world;
+    const seat = bowl.seats[seatIndex];
+    return {
+      expected: `${stadium.sides[seat.side]}, rang ${seat.rowNumber}`,
+      details: document.getElementById('seat-details').textContent,
+    };
+  }, index);
+  assert.ok(details.startsWith(expected), `${details} / ${expected}`);
+  await page.click('#sit-here');
+  await settle(page);
+  assert.equal(await page.evaluate(() => window.virage.game.rig.view), 'seat');
+  assert.ok(await page.isHidden('#seat-card'));
+});
+
+test('the studio applies a pattern, a text, and undoes them', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  const start = await readColors(page);
+  await page.click('[data-pattern=checkers]');
+  const withPattern = await readColors(page);
+  assert.notDeepEqual(withPattern, start);
+
+  await page.fill('#tifo-text', 'GONES');
+  await page.click('#apply-text');
+  const large = await readColors(page);
+  await slide(page, '#text-size', 40);
+  const small = await readColors(page);
+  assert.notDeepEqual(small, large);
+  // Changing the size replaces the text instead of piling up.
+  await page.click('#undo');
+  assert.deepEqual(await readColors(page), withPattern);
+  await page.click('#undo');
+  assert.deepEqual(await readColors(page), start);
+
+  await page.selectOption('#zone', 'all');
+  await page.click('#clear-zone');
+  assert.equal(await countSheets(page), 0);
+  assert.equal(await page.textContent('#sheet-count'), 'Aucune feuille posée');
+  assert.deepEqual(page.problems, []);
+});
+
+test('the brush paints seats and the eraser removes them', async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    const { tifo } = window.virage.game.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+  });
+  await page.click('#toggle-studio');
+  await page.click('#brush');
+  await settle(page, 800);
+  const point = await seatOnScreen(page, await findSeat(page));
+  const stroke = async () => {
+    await page.mouse.move(point.x - 40, point.y);
+    await page.mouse.down();
+    await page.mouse.move(point.x + 40, point.y, { steps: 6 });
+    await page.mouse.up();
+  };
+  await stroke();
+  assert.ok((await countSheets(page)) > 5);
+  await page.click('#eraser');
+  await stroke();
+  assert.equal(await countSheets(page), 0);
+});
+
+test('an image becomes a banner that can be resized and removed', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  const file = { name: 'banner.png', mimeType: 'image/png', buffer: PIXEL };
+  await page.setInputFiles('#banner-image', file);
+  await page.waitForFunction(() => window.virage.game.world.tifo.banners.size === 1);
+  await slide(page, '#banner-size', 45);
+  const size = await page.evaluate(() => {
+    const [banner] = window.virage.game.world.tifo.banners.values();
+    return banner.size;
+  });
+  assert.equal(size, 0.45);
+  await page.click('#remove-banner');
+  assert.equal(await page.evaluate(() => window.virage.game.world.tifo.banners.size), 0);
+  assert.ok(await page.isDisabled('#banner-size'));
+  assert.deepEqual(page.problems, []);
+});
+
+test('a saved tifo can be downloaded and opened again, even from another stadium', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  const start = await readColors(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-tifo')]);
+  assert.equal(download.suggestedFilename(), 'tifo-lyon.json');
+  const path = await download.path();
+  await page.evaluate(() => window.virage.game.reloadStadium('lens'));
+  await page.setInputFiles('#import-tifo', path);
+  await page.waitForFunction(() => window.virage.game.world.key === 'lyon');
+  await waitUntilLoaded(page);
+  await settle(page);
+  assert.deepEqual(await readColors(page), start);
+
+  const broken = { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') };
+  await page.setInputFiles('#import-tifo', broken);
+  await page.waitForFunction(() =>
+    document.getElementById('toast').textContent.includes("n'est pas un tifo"),
+  );
+});
+
+test('the photo and the seat plan are downloaded', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  for (const [button, name] of [
+    ['#export-photo', 'tifo-lyon.png'],
+    ['#export-seat-plan', 'plan-feuilles-lyon.csv'],
+  ]) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+    assert.equal(download.suggestedFilename(), name);
+  }
+});
+
+test('raising the tifo ends with every sheet up', async () => {
+  const page = await open({ reducedMotion: 'no-preference' });
+  await page.click('#raise');
+  const readReveal = () => page.evaluate(() => window.virage.game.animation.reveal.value);
+  assert.ok((await readReveal()) < 0.5);
+  await page.waitForFunction(
+    () => {
+      const { game } = window.virage;
+      return game.raise === null && game.animation.reveal.value === 1;
+    },
+    null,
+    { timeout: 120_000 },
+  );
+});
+
+test('the keyboard walks, shoots and changes view', async () => {
+  const page = await open();
+  await settle(page, 600);
+  const position = () => page.evaluate(() => window.virage.game.rig.position.toArray());
+  const start = await position();
+  await page.keyboard.down('KeyD');
+  await settle(page, 800);
+  await page.keyboard.up('KeyD');
+  assert.notDeepEqual(await position(), start);
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
+  const speed = await page.evaluate(() => window.virage.game.world.ball.velocity.length());
+  assert.ok(speed > 5);
+  await page.keyboard.press('Digit2');
+  assert.ok(await isPressed(page, '[data-view=drone]'));
+});
+
+test('time, crowd, flares, sound and quality follow their buttons', async () => {
+  const page = await open();
+  for (const time of ['jour', 'nuit', 'soir']) {
+    await page.click(`[data-time=${time}]`);
+    assert.equal(await page.evaluate(() => window.virage.game.lighting.time), time);
+    assert.ok(await isPressed(page, `[data-time=${time}]`));
+  }
+  await page.click('#toggle-crowd');
+  const isCrowdVisible = () =>
+    page.evaluate(() => window.virage.game.world.crowd.personMeshes.some((m) => m.visible));
+  assert.equal(await isCrowdVisible(), false);
+  await page.click('#toggle-flares');
+  assert.ok(await isPressed(page, '#toggle-flares'));
+
+  await page.waitForFunction(() => window.virage.game.sound.isOn, null, { timeout: 20_000 });
+  await page.click('#open-sound-menu');
+  await page.click('[data-sound=match]');
+  await page.click('#test-goal-sound');
+  await page.click('[data-sound=""]');
+  await settle(page);
+  assert.equal(await page.evaluate(() => window.virage.game.sound.isOn), false);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#sound-menu'));
+
+  await page.click('#toggle-studio');
+  await page.selectOption('#quality', 'medium');
+  await page.waitForFunction(() => window.virage.game.world.quality === 'medium');
+  await waitUntilLoaded(page);
+  assert.equal(await isCrowdVisible(), false);
+  assert.deepEqual(page.problems, []);
+});
+
+test('on a phone, the picture and the panels fit the screen', async () => {
+  const page = await open({ viewport: { width: 390, height: 800 } });
+  await page.click('#toggle-studio');
+  await settle(page, 500);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow <= 0);
+  await page.click('#raise-from-studio');
+  assert.equal(await page.evaluate(() => window.virage.ui.studio.isOpen), false);
+});

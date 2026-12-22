@@ -1,0 +1,102 @@
+/* Panel where tifos are composed. */
+
+#studio {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(348px, 100vw);
+  background: rgba(22, 25, 30, 0.93);
+  backdrop-filter: blur(14px);
+  padding: max(16px, env(safe-area-inset-top, 0px)) var(--gutter-right) var(--gutter-bottom) 18px;
+  overflow-y: auto;
+  transform: translateX(102%);
+  transition: transform 0.3s;
+  visibility: hidden;
+}
+
+#studio.is-open {
+  transform: none;
+  visibility: visible;
+}
+
+#studio h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.1;
+}
+
+#studio h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 22px 0 8px;
+}
+
+#sheet-count {
+  margin: 2px 0 0;
+  color: #c9ced6;
+}
+
+.pattern {
+  aspect-ratio: 1.25;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2b3038;
+  display: block;
+  width: 100%;
+}
+
+.pattern svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pattern:hover {
+  outline: 2px solid #fff;
+}
+
+.pattern-label {
+  font-size: 13px;
+  text-align: center;
+  color: #c9ced6;
+  margin-top: 3px;
+}
+
+#studio .primary-button {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* Space between a row of controls and the slider that belongs to it. */
+.four-columns + .field {
+  margin-top: 10px;
+}
+
+.two-columns + .field,
+.text-row + .field,
+.brush-row + .field,
+#studio .two-columns + .primary-button {
+  margin-top: 8px;
+}
+
+.field + .two-columns {
+  margin-top: 16px;
+}
+
+.text-row {
+  display: flex;
+  gap: 8px;
+}
+
+.brush-row {
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  gap: 8px;
+}
+
+.full-row {
+  grid-column: 1 / -1;
+}

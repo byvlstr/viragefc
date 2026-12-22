@@ -1,0 +1,52 @@
+/* Welcome screen. */
+
+#intro {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 max(6vw, 16px, env(safe-area-inset-right, 0px))
+    max(6vh, 24px, env(safe-area-inset-bottom, 0px)) max(6vw, 16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(
+    to top,
+    rgba(12, 14, 18, 0.86),
+    rgba(12, 14, 18, 0.25) 55%,
+    transparent
+  );
+}
+
+#intro h1 {
+  font-size: clamp(46px, 9vw, 112px);
+  line-height: 0.92;
+  font-weight: 800;
+  margin: 0 0 14px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  gap: clamp(14px, 2vw, 28px);
+  margin-bottom: 20px;
+}
+
+#intro p {
+  margin: 0 0 22px;
+  font-size: 18px;
+  max-width: 34em;
+  color: #e4e7ec;
+}
+
+#intro .intro-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#intro .logo-icon {
+  width: clamp(76px, 11vw, 150px);
+  height: clamp(76px, 11vw, 150px);
+}
+
+#intro .logo-word {
+  height: clamp(34px, 5.6vw, 78px);
+  width: auto;
+}

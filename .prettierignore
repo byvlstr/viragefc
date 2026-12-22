@@ -1,0 +1,7 @@
+dist
+node_modules
+src/stadiums/*/plan.json
+src/stadiums/*/blocks.json
+src/brand
+tests/baseline
+tests/fixtures

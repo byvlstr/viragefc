@@ -1,0 +1,42 @@
+{
+  "lyon": {
+    "seats": 59270,
+    "blocks": 125,
+    "hash": "defdcca558492c42"
+  },
+  "nice": {
+    "seats": 36151,
+    "blocks": 34,
+    "hash": "5ba9a236247f2ece"
+  },
+  "psg": {
+    "seats": 47932,
+    "blocks": 97,
+    "hash": "ad02224569992090"
+  },
+  "lens": {
+    "seats": 38223,
+    "blocks": 79,
+    "hash": "3e0ca5164ee34a07"
+  },
+  "marseille": {
+    "seats": 67206,
+    "blocks": 120,
+    "hash": "5ecfcde2e6f29bcd"
+  },
+  "munich": {
+    "seats": 70034,
+    "blocks": 140,
+    "hash": "9112b62c8a625388"
+  },
+  "paris2": {
+    "seats": 20045,
+    "blocks": 74,
+    "hash": "61f91aaa58e26c6f"
+  },
+  "monaco": {
+    "seats": 16352,
+    "blocks": 35,
+    "hash": "cc4607ae16a4c01b"
+  }
+}

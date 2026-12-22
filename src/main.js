@@ -1,0 +1,87 @@
+import { prefersCalm } from './app/environment.js';
+import { Game } from './app/game.js';
+import { Input } from './app/input.js';
+import { byId, showToast } from './ui/dom.js';
+import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
+import { SeatCard } from './ui/seat-card.js';
+import { SoundMenu } from './ui/sound-menu.js';
+import { StadiumPicker } from './ui/stadium-picker.js';
+import { Studio } from './ui/studio.js';
+import { setUpToolbar } from './ui/toolbar.js';
+
+const FONTS = ['800 40px "Saira Semi Condensed"', '600 40px "Saira Semi Condensed"'];
+const MAX_FONT_WAIT = 1500;
+
+function createGame() {
+  try {
+    return new Game(byId('stage'));
+  } catch (error) {
+    showWebGLError();
+    throw error;
+  }
+}
+
+function setUpInterface(game) {
+  setUpLoadingScreen(game);
+  setUpToolbar(game);
+  const studio = new Studio(game);
+  const seatCard = new SeatCard(game, studio);
+  const soundMenu = new SoundMenu(game, { onOpen: () => picker.close() });
+  const picker = new StadiumPicker(game, { onOpen: () => soundMenu.close() });
+  game.addEventListener('goal', () => showToast('But !'));
+
+  const closeMenus = () => {
+    soundMenu.close();
+    picker.close();
+  };
+  const canvas = byId('stage');
+  game.input = new Input({
+    canvas,
+    rig: game.rig,
+    brush: studio.brush,
+    actions: {
+      tap: (point) => seatCard.showSeatAt(point),
+      kick: () => game.kick(),
+      raise: () => studio.raise(),
+      showPitch: () => game.showView('pitch'),
+      showDrone: () => game.showView('drone'),
+    },
+  });
+  canvas.addEventListener('pointerdown', closeMenus);
+  addEventListener('keydown', (event) => {
+    if (event.code === 'Escape') closeMenus();
+  });
+
+  const intro = byId('intro');
+  intro.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('button')) picker.close();
+  });
+  byId('enter-pitch').onclick = () => {
+    byId('stadium-picker').hidden = true;
+    intro.hidden = true;
+    document.body.classList.add('is-playing');
+    game.enterPitch();
+    soundMenu.startLastAmbience();
+    setTimeout(() => studio.raise(), prefersCalm ? 100 : 2300);
+  };
+  return { studio, picker, soundMenu, seatCard };
+}
+
+/** The tifo texts and the screens are drawn with this font: wait for it, but not for long. */
+async function loadFonts() {
+  if (!document.fonts) return;
+  const fonts = Promise.all(FONTS.map((font) => document.fonts.load(font))).catch(() => {});
+  await Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, MAX_FONT_WAIT))]);
+}
+
+async function start() {
+  const game = createGame();
+  const ui = setUpInterface(game);
+  await loadFonts();
+  await game.loadStadium(game.firstStadium);
+  game.startLoop();
+  // For the automated tests and the browser console.
+  window.virage = { game, ui };
+}
+
+start();

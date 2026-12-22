@@ -1,0 +1,364 @@
+import * as THREE from 'three';
+import { StadiumSound } from '../audio/stadium-sound.js';
+import { createAnimationUniforms, createCrowdMaterials } from '../engine/crowd-materials.js';
+import { Displays } from '../engine/displays.js';
+import { DEFAULT_TIME, Lighting } from '../engine/lighting.js';
+import { createMaterials } from '../engine/materials.js';
+import { AdaptiveResolution, Viewport } from '../engine/viewport.js';
+import { STADIUMS } from '../stadiums/index.js';
+import { CameraRig } from './camera-rig.js';
+import { isTouchDevice, prefersCalm, STORAGE, storage, urlOptions } from './environment.js';
+import { StadiumWorld } from './stadium-world.js';
+
+const DEFAULT_STADIUM = 'lyon';
+/** Excitement of the crowd when nothing happens. */
+const RESTING_HYPE = 0.12;
+/** Time needed to raise the whole tifo, in seconds. */
+const RAISE_DURATION = 6.5;
+const RESET_AFTER_GOAL = 5200;
+
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/**
+ * The game itself, without its menus. It tells the interface what happens through events:
+ *  - loading {message, percent}, loaded {isAdapted}
+ *  - viewchange {view}, timechange, goal
+ */
+export class Game extends EventTarget {
+  world = null;
+  /** Set by main.js, see input.js. */
+  input = null;
+  isLoading = true;
+  isCrowdVisible = true;
+  hype = RESTING_HYPE;
+  /** Progress of the raising tifo, 0–1, or null. */
+  raise = null;
+  /** Seconds before the screens show the score again. */
+  messageTime = 0;
+  /** The studio is open: the picture makes room for it. */
+  isPanelOpen = false;
+  lastFrame = performance.now();
+
+  constructor(canvas) {
+    super();
+    const defaultQuality = isTouchDevice ? 'medium' : 'high';
+    this.quality = urlOptions.quality || storage.get(STORAGE.quality) || defaultQuality;
+    this.viewport = new Viewport({
+      canvas,
+      quality: this.quality,
+      pixelRatioFactor: urlOptions.pixelRatioFactor,
+    });
+    this.displays = new Displays();
+    this.animation = createAnimationUniforms();
+    this.materials = {
+      ...createMaterials(),
+      ...createCrowdMaterials(this.animation),
+      led: this.displays.boardMaterial,
+      screen: this.displays.screenMaterial,
+    };
+    this.lighting = new Lighting(this.viewport, this.materials);
+    this.timeOfDay = urlOptions.time || DEFAULT_TIME;
+    this.sound = new StadiumSound();
+    this.rig = new CameraRig(this.viewport);
+    this.adaptiveResolution = new AdaptiveResolution(this.viewport, () => {
+      this.world.crowd.isSimplified = true;
+    });
+  }
+
+  emit(type, detail) {
+    this.dispatchEvent(new CustomEvent(type, { detail }));
+  }
+
+  /* ---- Stadium ---- */
+
+  /** Stadium asked by the URL, else the last one visited. */
+  get firstStadium() {
+    const keys = [urlOptions.stadium, storage.get(STORAGE.stadium), DEFAULT_STADIUM];
+    return keys.find((key) => Object.hasOwn(STADIUMS, key ?? ''));
+  }
+
+  async loadStadium(key) {
+    this.isLoading = true;
+    const onProgress = async (message, percent) => {
+      this.emit('loading', { message, percent });
+      await wait(30); // lets the browser draw the progress bar
+    };
+    if (this.world) {
+      this.saveTifo();
+      this.world.dispose();
+    }
+    const stadium = STADIUMS[key];
+    const world = new StadiumWorld({
+      stadium,
+      materials: this.materials,
+      animation: this.animation,
+      quality: this.quality,
+    });
+    await world.build({
+      onProgress,
+      isCrowdVisible: this.isCrowdVisible,
+      flareLight: this.lighting.flareLight,
+      refreshShadows: () => this.viewport.refreshShadows(),
+      ballEvents: {
+        onGoal: () => this.celebrateGoal(),
+        onPost: () => this.sound.playPost(),
+        onNearMiss: () => this.sound.playNearMiss(),
+      },
+    });
+    this.world = world;
+    this.sound.setEnds(
+      world.middleOfSide(stadium.homeSide),
+      world.middleOfSide((stadium.homeSide + 2) % 4),
+    );
+    const isAdapted = this.restoreTifo();
+    this.viewport.scene.add(world.root);
+    storage.set(STORAGE.stadium, key);
+    this.displays.setStadium(stadium);
+    document.documentElement.style.setProperty('--club', stadium.accent);
+    this.setTime(this.timeOfDay);
+    await onProgress('Coup d’envoi', 100);
+    this.isLoading = false;
+    this.emit('loaded', { isAdapted });
+  }
+
+  /** Shows the saved tifo, else the opening one. Returns true when it had to be adjusted. */
+  restoreTifo() {
+    const { tifo, key } = this.world;
+    const saved = urlOptions.ignoresSavedTifo ? null : storage.get(STORAGE.tifo(key));
+    let result = false;
+    if (saved) {
+      try {
+        result = tifo.load(JSON.parse(saved));
+      } catch {
+        // Unreadable: start again from the opening tifo.
+      }
+    }
+    if (result === 'adapted') storage.set(STORAGE.previousTifo(key), saved);
+    if (!result) tifo.applyOpeningTifo();
+    return result === 'adapted';
+  }
+
+  saveTifo() {
+    storage.set(STORAGE.tifo(this.world.key), this.world.tifo.toJSON());
+  }
+
+  /* ---- Settings ---- */
+
+  setTime(time) {
+    this.timeOfDay = time;
+    this.lighting.setTime(time);
+    this.emit('timechange');
+  }
+
+  async setQuality(quality) {
+    this.quality = quality;
+    storage.set(STORAGE.quality, quality);
+    this.viewport.setQuality(quality);
+    await this.reloadStadium(this.world.key);
+  }
+
+  /** Changes stadium and keeps the same kind of view: a seat does not exist elsewhere. */
+  async reloadStadium(key) {
+    const view = this.rig.view === 'seat' ? 'pitch' : this.rig.view;
+    await this.loadStadium(key);
+    if (this.rig.hasEntered) this.showView(view);
+  }
+
+  setCrowdVisible(isVisible) {
+    this.isCrowdVisible = isVisible;
+    this.world.crowd.setVisible(isVisible);
+  }
+
+  setFlares(areLit) {
+    this.world.flares.setLit(areLit);
+    if (areLit) this.sound.playRoar(0.5);
+  }
+
+  /* ---- Views ---- */
+
+  /** `view`: 'pitch', 'drone' or 'seat' (with the index of the seat). */
+  showView(view, seatIndex) {
+    if (!this.world) return;
+    const { stadium, bowl, bannerCloths } = this.world;
+    const viewerSeat = this.animation.viewerSeat.value;
+    viewerSeat.set(0, -99, 0);
+    bannerCloths.hideSide(-1);
+    if (view === 'pitch') this.rig.showPitch(stadium.homeSide);
+    if (view === 'drone') this.rig.showDrone(stadium.dronePosition);
+    if (view === 'seat') {
+      const seat = bowl.seats[seatIndex];
+      viewerSeat.set(seat.x, seat.y, seat.z);
+      bannerCloths.hideSide(seat.side);
+      this.rig.showSeat(seat);
+    }
+    this.emit('viewchange', { view });
+  }
+
+  /** A good seat in the main side: upper tier if there is one, else half-way up. */
+  showRandomSeat() {
+    const { seats } = this.world.bowl;
+    const isUpper = (seat) => seat.tier === 2 && seat.row === 12;
+    const isHalfWay = (seat) => seat.row >= (seat.tierRows || 20) * 0.45;
+    const indicesOf = (isWanted) =>
+      seats.flatMap((seat, index) => (seat.side === 0 && isWanted(seat) ? [index] : []));
+    const upper = indicesOf(isUpper);
+    const choices = upper.length ? upper : indicesOf(isHalfWay);
+    this.showView('seat', choices[Math.floor(Math.random() * choices.length)]);
+  }
+
+  enterPitch() {
+    this.rig.hasEntered = true;
+    this.showView('pitch');
+  }
+
+  /** Seat or stand point under a screen position, or null. */
+  standPointAt({ x, y }) {
+    const pointer = new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, this.viewport.camera);
+    return raycaster.intersectObjects(this.world.standMeshes, false)[0]?.point ?? null;
+  }
+
+  seatAt(screenPoint) {
+    const point = this.standPointAt(screenPoint);
+    return point ? this.world.seatFinder.nearest(point, 6) : -1;
+  }
+
+  /* ---- Tifo ---- */
+
+  /** Shows the tifo as it is, without the raising animation. */
+  showTifoRaised() {
+    this.animation.reveal.value = 1;
+    this.raise = null;
+  }
+
+  raiseTifo(order) {
+    if (!this.world) return;
+    this.world.tifo.setRaiseOrder(order);
+    this.raise = 0;
+    this.animation.reveal.value = 0;
+    this.sound.playDrumRoll();
+    this.showMessage('TIFO', 9);
+  }
+
+  updateRaise(seconds) {
+    if (this.raise === null) return;
+    this.raise = Math.min(1, this.raise + seconds / (prefersCalm ? 0.1 : RAISE_DURATION));
+    this.animation.reveal.value = this.raise;
+    this.hype = Math.max(this.hype, 0.15 + 0.35 * this.raise);
+    if (this.raise < 1) return;
+    this.raise = null;
+    this.sound.playRoar(0.8);
+    this.hype = 0.8;
+  }
+
+  /* ---- Ball ---- */
+
+  kick() {
+    const { rig, world } = this;
+    if (world.ball.kick(rig.position, rig.yaw, rig.pitch)) this.sound.playKick();
+  }
+
+  celebrateGoal() {
+    this.displays.score++;
+    this.hype = 1;
+    this.showMessage('BUT !', 5);
+    this.sound.playGoal();
+    this.emit('goal');
+    const { ball } = this.world;
+    setTimeout(() => {
+      if (ball.isInGoal) ball.reset();
+    }, RESET_AFTER_GOAL);
+  }
+
+  showMessage(message, seconds) {
+    this.displays.showMessage(message);
+    this.messageTime = seconds;
+  }
+
+  /* ---- Loop ---- */
+
+  startLoop() {
+    const loop = (now) => {
+      this.frame(now);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  frame(now) {
+    const realSeconds = (now - this.lastFrame) / 1000;
+    this.lastFrame = now;
+    if (!this.world || this.isLoading) return;
+    const seconds = Math.min(0.05, realSeconds);
+    this.updateAnimations(seconds, now);
+    this.updateCamera(seconds, now);
+    this.world.ball.update(seconds);
+    this.followCamera();
+    this.updatePanelShift(seconds);
+    this.viewport.render(seconds, now);
+    if (document.visibilityState === 'visible' && !urlOptions.hasFixedResolution) {
+      this.adaptiveResolution.update(realSeconds);
+    }
+  }
+
+  updateAnimations(seconds, now) {
+    const { animation, displays, lighting, world, viewport } = this;
+    lighting.sky.uniforms.time.value += seconds;
+    if (!prefersCalm) {
+      animation.time.value += seconds;
+      displays.update(seconds);
+    }
+    this.updateRaise(seconds);
+    this.hype = Math.max(RESTING_HYPE, this.hype - seconds * 0.075);
+    animation.hype.value = prefersCalm ? 0 : this.hype;
+    this.sound.setHype(this.hype);
+    if (this.messageTime > 0) {
+      this.messageTime -= seconds;
+      if (this.messageTime <= 0) displays.showScore();
+    }
+    world.flares.update({
+      seconds,
+      now,
+      pixelHeight: innerHeight * viewport.pixelRatio,
+      isDaytime: this.timeOfDay === 'jour',
+    });
+    world.bannerCloths.setFullyRaised(animation.reveal.value >= 0.97);
+  }
+
+  updateCamera(seconds, now) {
+    const { rig, world, input } = this;
+    const isWalking = rig.update({
+      seconds,
+      now,
+      walk: input.walk,
+      limits: [world.pitch.walkX, world.pitch.walkZ],
+      isDragging: input.isDragging,
+    });
+    if (isWalking) world.ball.dribble(rig.position);
+  }
+
+  /** Everything that depends on where the camera is. */
+  followCamera() {
+    const { world, sound, animation } = this;
+    const { camera } = this.viewport;
+    const forward = camera.getWorldDirection(new THREE.Vector3());
+    sound.setListener(camera.position, forward);
+    world.crowd.updateDetail(camera.position);
+    const { blades } = world.pitch;
+    if (!blades) return;
+    blades.mesh.visible = camera.position.y < 9;
+    forward.y = 0;
+    forward.normalize();
+    blades.uniforms.patchCentre.value.copy(camera.position).addScaledVector(forward, blades.reach);
+    blades.uniforms.time.value = animation.time.value;
+  }
+
+  updatePanelShift(seconds) {
+    const target = this.isPanelOpen ? 1 : 0;
+    const shift = this.viewport.panelShift;
+    if (Math.abs(target - shift) <= 0.001) return;
+    const next = prefersCalm ? target : shift + (target - shift) * Math.min(1, seconds * 9);
+    this.viewport.setPanelShift(Math.abs(target - next) < 0.004 ? target : next);
+  }
+}

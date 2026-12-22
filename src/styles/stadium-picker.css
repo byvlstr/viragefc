@@ -1,0 +1,182 @@
+/* Button and list to choose a stadium. */
+
+.stadium-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 4px 12px 4px 8px;
+  background: var(--glass);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  text-align: left;
+  max-width: 270px;
+  flex: none;
+}
+
+.stadium-button:hover {
+  background: rgba(48, 53, 62, 0.85);
+}
+
+.stadium-button > span {
+  flex: none;
+  min-width: 0;
+}
+
+.stadium-button span > b {
+  padding-right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stadium-button .flag,
+.flag {
+  flex: none;
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+  display: inline-block;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.flag.flag-fr {
+  background: linear-gradient(90deg, #1f3f94 33.4%, #fff 33.4% 66.7%, #e1000f 66.7%);
+}
+
+.flag.flag-mc {
+  background: linear-gradient(#ce1126 50%, #fff 50%);
+}
+
+.flag.flag-de {
+  background: linear-gradient(#111 33.4%, #d00 33.4% 66.7%, #ffce00 66.7%);
+}
+
+.country {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 2px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #d3d8df;
+}
+
+.country:first-child {
+  margin-top: 0;
+}
+
+.stadium-button b,
+.stadium-item b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stadium-button .chevron {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stadium-plan {
+  flex: none;
+  width: 44px;
+  height: 38px;
+  display: block;
+}
+
+.stadium-plan svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#intro .stadium-button {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#stadium-picker {
+  position: fixed;
+  z-index: 7;
+  top: calc(max(14px, env(safe-area-inset-top, 0px)) + 60px);
+  left: var(--gutter-left);
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(620px, calc(100% - 90px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #1b1f25;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+#stadium-search {
+  flex: none;
+}
+
+#stadium-picker h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+#stadium-list {
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  overscroll-behavior: contain;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+#stadium-none {
+  margin: 6px 0;
+  color: #c9ced6;
+}
+
+.stadium-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  min-height: 64px;
+}
+
+.stadium-item .stadium-plan {
+  width: 64px;
+  height: 52px;
+}
+
+.stadium-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.stadium-item[aria-pressed='true'] {
+  background: #fff;
+  color: #15181d;
+}
+
+.stadium-item em {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body:not(.is-playing) #stadium-picker {
+  top: auto;
+  bottom: max(24px, 6vh);
+  left: max(6vw, 16px);
+}

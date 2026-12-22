@@ -1,0 +1,310 @@
+<!--
+  Interface of the game. scripts/build.mjs replaces the {{…}} marks with the logo
+  (see src/brand) and adds the styles and the code.
+-->
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+  <symbol id="logo-icon" viewBox="0 0 512 512">{{logoIcon}}</symbol>
+  <symbol id="logo-word" viewBox="{{logoWordBox}}">
+    <path fill="currentColor" d="{{logoWord}}" />
+  </symbol>
+</svg>
+
+<canvas id="stage" aria-label="Vue 3D du stade" tabindex="0"></canvas>
+
+<div id="loading">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 512 512" aria-hidden="true">
+      <use href="#logo-icon" />
+    </svg>
+    <svg class="logo-word" viewBox="{{logoWordBox}}" aria-hidden="true">
+      <use href="#logo-word" />
+    </svg>
+  </div>
+  <p id="loading-message">Ouverture du stade…</p>
+  <div class="progress"><div id="loading-bar"></div></div>
+</div>
+
+<section id="intro">
+  <h1 class="logo" aria-label="Virage FC">
+    <svg class="logo-icon" viewBox="0 0 512 512" aria-hidden="true">
+      <use href="#logo-icon" />
+    </svg>
+    <svg class="logo-word" viewBox="{{logoWordBox}}" aria-hidden="true">
+      <use href="#logo-word" />
+    </svg>
+  </h1>
+  <p>Entrez sur la pelouse, regardez autour de vous, puis levez votre tifo, feuille par feuille.</p>
+  <div class="intro-actions">
+    <button
+      class="stadium-button"
+      data-open-stadiums
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="stadium-picker"
+    >
+      <i class="stadium-plan" aria-hidden="true"></i>
+      <span><b></b></span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+    <button class="primary-button" id="enter-pitch">Entrer sur la pelouse</button>
+  </div>
+</section>
+
+<header class="top-bar">
+  <div class="top-left">
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 512 512" aria-hidden="true">
+        <use href="#logo-icon" />
+      </svg>
+      <svg class="logo-word" viewBox="{{logoWordBox}}" aria-hidden="true">
+        <use href="#logo-word" />
+      </svg>
+    </div>
+    <button
+      class="stadium-button"
+      data-open-stadiums
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="stadium-picker"
+    >
+      <i class="stadium-plan" aria-hidden="true"></i>
+      <span><b></b></span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+  </div>
+
+  <div class="segmented" role="group" aria-label="Moment">
+    <button data-time="jour">Jour</button>
+    <button data-time="soir">Soir</button>
+    <button data-time="nuit">Nuit</button>
+  </div>
+
+  <div class="toolbar">
+    <button
+      class="icon-button"
+      id="auto-rotate"
+      aria-pressed="false"
+      title="Rotation automatique"
+      aria-label="Rotation automatique"
+    >
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5" /></svg>
+    </button>
+    <button
+      class="icon-button"
+      id="toggle-crowd"
+      aria-pressed="true"
+      title="Public"
+      aria-label="Public"
+    >
+      <svg viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3 20c0-4 2.6-6.4 6-6.4s6 2.4 6 6.4" />
+        <path d="M15.5 5.2a3 3 0 0 1 0 5.7M17.5 14c2.2.8 3.5 2.9 3.5 6" />
+      </svg>
+    </button>
+    <button
+      class="icon-button"
+      id="toggle-flares"
+      aria-pressed="false"
+      title="Fumigènes"
+      aria-label="Fumigènes"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M12 21v-7M9 21h6" />
+        <path
+          d="M12 14c-4-2-4.5-5.5-2-8 .5 2 1.5 2.5 2.5 2.5C12.5 6 13 4.5 14.5 3c0 3 3 4 3 7 0 2.5-2.5 4-5.5 4z"
+        />
+      </svg>
+    </button>
+    <button
+      class="icon-button"
+      id="open-sound-menu"
+      aria-pressed="false"
+      aria-expanded="false"
+      aria-controls="sound-menu"
+      title="Ambiance sonore"
+      aria-label="Ambiance sonore"
+    >
+      <svg viewBox="0 0 24 24">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+        <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<aside id="seat-card" hidden>
+  <b id="seat-title"></b>
+  <span id="seat-details"></span>
+  <button class="button" id="compose-here">Composer ici</button>
+  <button class="button" id="sit-here">S'asseoir ici</button>
+</aside>
+
+<div id="joystick" aria-hidden="true"><div id="joystick-knob"></div></div>
+
+<section id="stadium-picker" role="dialog" aria-label="Choisir un stade" hidden>
+  <div class="panel-header">
+    <h2>Choisir un stade</h2>
+    <button class="icon-button" id="close-stadium-picker" aria-label="Fermer">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <input
+    type="text"
+    id="stadium-search"
+    placeholder="Ville ou pays"
+    aria-label="Chercher un stade"
+    autocomplete="off"
+  />
+  <div id="stadium-list"></div>
+  <p id="stadium-none" hidden>Aucun stade ne correspond</p>
+</section>
+
+<section id="sound-menu" aria-label="Ambiance sonore" hidden>
+  <h2>Ambiance sonore</h2>
+  <button class="option" data-sound="kop">
+    <b>Virage en feu</b>
+    <span>Chants sans pause, tambour et claquements de mains</span>
+  </button>
+  <button class="option" data-sound="match">
+    <b>Grand match</b>
+    <span>Le stade réagit : clameurs, « ooh », chants par vagues</span>
+  </button>
+  <button class="option" data-sound="avant">
+    <b>Avant-match</b>
+    <span>Rumeur lointaine, le stade se remplit</span>
+  </button>
+  <button class="option" data-sound=""><b>Silence</b></button>
+  <label class="field">
+    Volume
+    <input type="range" id="volume" min="0" max="1.2" step="0.01" value="0.85" />
+  </label>
+  <button class="button" id="test-goal-sound">Écouter le son du but</button>
+</section>
+
+<div id="toast" role="status" hidden></div>
+
+<nav class="bottom-bar">
+  <div class="segmented" role="group" aria-label="Point de vue">
+    <button data-view="pitch">Pelouse 360°</button>
+    <button data-view="drone">Drone</button>
+    <button data-view="seat">Tribune</button>
+  </div>
+  <button class="primary-button" id="kick">Tirer</button>
+  <button class="primary-button" id="raise">Lever le tifo</button>
+  <button class="primary-button" id="toggle-studio" aria-pressed="false">Composer</button>
+</nav>
+
+<aside id="studio" aria-label="Studio tifo">
+  <div class="panel-header">
+    <div>
+      <h2>Studio tifo</h2>
+      <p id="sheet-count"></p>
+    </div>
+    <button class="icon-button" id="close-studio" aria-label="Fermer">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <h3>Où, <span id="studio-city"></span></h3>
+  <div class="two-columns">
+    <label class="field">
+      Tribune
+      <select id="zone"></select>
+    </label>
+    <label class="field">
+      Niveau
+      <select id="tier">
+        <option value="all">Tous</option>
+        <option value="0">Bas</option>
+        <option value="1">Milieu</option>
+        <option value="2">Haut</option>
+      </select>
+    </label>
+  </div>
+
+  <h3>Couleurs</h3>
+  <div class="swatches">
+    <input type="color" id="color-1" aria-label="Couleur 1" />
+    <input type="color" id="color-2" aria-label="Couleur 2" />
+    <input type="color" id="color-3" aria-label="Couleur 3" />
+  </div>
+
+  <h3>Motif</h3>
+  <div class="four-columns" id="patterns"></div>
+  <label class="field">
+    Nombre de motifs
+    <input type="range" id="pattern-count" min="3" max="30" value="9" />
+  </label>
+
+  <h3>Texte</h3>
+  <div class="text-row">
+    <input type="text" id="tifo-text" maxlength="24" aria-label="Texte du tifo" />
+    <button class="button" id="apply-text">Poser</button>
+  </div>
+  <label class="field">
+    Taille du texte
+    <input type="range" id="text-size" min="25" max="100" value="100" />
+  </label>
+
+  <h3>Banderole</h3>
+  <div class="two-columns">
+    <label class="button file-button">
+      Poser une image
+      <input type="file" id="banner-image" accept="image/*" />
+    </label>
+    <button class="button" id="remove-banner">Retirer</button>
+  </div>
+  <label class="field">
+    Taille de la banderole
+    <input type="range" id="banner-size" min="20" max="100" value="70" disabled />
+  </label>
+
+  <h3>Pinceau, siège par siège</h3>
+  <div class="brush-row">
+    <button class="button" id="brush" aria-pressed="false">Peindre</button>
+    <input type="color" id="brush-color" aria-label="Couleur du pinceau" />
+    <button class="button" id="eraser">Gomme</button>
+  </div>
+  <label class="field">
+    Taille
+    <input type="range" id="brush-size" min="0.35" max="6" step="0.05" value="2.2" />
+  </label>
+
+  <h3>Lever</h3>
+  <label class="field">
+    Sens
+    <select id="raise-order">
+      <option value="lr">De gauche à droite</option>
+      <option value="rl">De droite à gauche</option>
+      <option value="up">Du bas vers le haut</option>
+      <option value="down">Du haut vers le bas</option>
+      <option value="mid">Du centre vers les côtés</option>
+      <option value="ring">Tour du stade</option>
+      <option value="snap">Tous ensemble</option>
+    </select>
+  </label>
+  <div class="two-columns">
+    <button class="button" id="undo">Annuler</button>
+    <button class="button" id="clear-zone">Vider la zone</button>
+  </div>
+  <button class="primary-button" id="raise-from-studio">Lever le tifo</button>
+
+  <h3>Exporter</h3>
+  <div class="two-columns">
+    <button class="button full-row" id="export-photo">Photo PNG</button>
+    <button class="button" id="export-seat-plan">Plan par siège</button>
+    <button class="button" id="export-tifo">Enregistrer</button>
+    <label class="button file-button full-row">
+      Ouvrir un tifo enregistré
+      <input type="file" id="import-tifo" accept=".json,application/json" />
+    </label>
+  </div>
+
+  <h3>Qualité d'image</h3>
+  <select id="quality" aria-label="Qualité d'image">
+    <option value="high">Haute</option>
+    <option value="medium">Moyenne</option>
+    <option value="low">Légère</option>
+  </select>
+</aside>

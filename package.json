@@ -1,0 +1,30 @@
+{
+  "name": "virage-fc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compose football tifos seat by seat and see them rise in realistic 3D stadiums.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:browser": "npm run build && node --test --test-concurrency=1 \"tests/browser/*.test.mjs\"",
+    "test:update": "npm run build && UPDATE_BASELINE=1 node --test tests/unit/stadiums.test.mjs tests/browser/scenes.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "globals": "14.0.0",
+    "playwright": "1.63.0",
+    "prettier": "3.10.3"
+  }
+}
