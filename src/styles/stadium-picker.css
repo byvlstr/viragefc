@@ -52,6 +52,10 @@
   background: linear-gradient(#111 33.4%, #d00 33.4% 66.7%, #ffce00 66.7%);
 }
 
+.flag.flag-es {
+  background: linear-gradient(#aa151b 25%, #f1bf00 25% 75%, #aa151b 75%);
+}
+
 .country {
   display: flex;
   align-items: center;

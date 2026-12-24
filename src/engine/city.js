@@ -4,7 +4,8 @@ import { TexturedMesh } from './geometry.js';
 
 /**
  * Dense district on a loose grid: light buildings with tiled or flat planted roofs.
- * `clearance` is the half size of the area left free for the stadium, `storeys` the lowest and the
+ * `clearance` is the half size of the area left free for the stadium; `isFree(x, z)` can keep other
+ * places empty, `storeys` the lowest and the
  * highest number of floors, `facade` the name of the material of the walls.
  */
 export function addCity({
@@ -12,6 +13,7 @@ export function addCity({
   roofColor,
   storeys = [3, 9],
   facade = 'facade',
+  isFree = () => true,
   root,
   materials,
   random,
@@ -24,6 +26,7 @@ export function addCity({
       const x = column * 46 + (random() - 0.5) * 9;
       const z = row * 44 + (random() - 0.5) * 9;
       if (Math.abs(x) < clearX && Math.abs(z) < clearZ) continue;
+      if (!isFree(x, z)) continue;
       if (random() < 0.1) continue;
       addBuilding({ facades, roofs, x, z, storeys, random });
     }

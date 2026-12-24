@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { addMesh } from '../stands/parts.js';
 import { addCity } from './city.js';
+import { foliageGeometry } from './foliage.js';
 import { evenPositions, sweepAlongCurve } from './geometry.js';
 import { createRandom } from './random.js';
 
@@ -60,21 +61,6 @@ function addGround({ stadium, curve, offset, root, materials, podiumWidth }) {
   ];
   const podium = sweepAlongCurve(curve, evenPositions(curve, 60, 160), () => profile);
   addMesh(root, podium, stadium.usesAsphaltPodium ? materials.asphalt : materials.podium);
-}
-
-/** Slightly lumpy ball, so that the trees do not look identical. */
-function foliageGeometry() {
-  const geometry = new THREE.IcosahedronGeometry(1, 1);
-  const { position } = geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
-    const bump = 1 + (Math.sin(x * 9) + Math.sin(y * 11 + z * 7)) * 0.09;
-    position.setXYZ(i, x * bump, y * bump, z * bump);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
 }
 
 /** `isFree(x, z)` keeps the trees away from what surrounds the stadium. */

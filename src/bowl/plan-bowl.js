@@ -10,11 +10,15 @@ const NO_BLOCK = 1e9;
  * Describes a stadium from its traced seating plan (see tools/read_plan.py) and a few settings.
  *
  * Specific options, on top of the usual stadium settings:
- *  - plan: [[blockName, [x, z, x, z, …]], …] in metres, pitch centred on the origin
+ *  - plan: [[blockName, [x, z, x, z, …], deck?], …] in metres, pitch centred on the origin; the
+ *    deck number is only useful when names and places are not enough to sort the blocks
  *  - landmarks: eight [x, z] points, see `superellipse` in curves.js
  *  - frontRow: convex outline of the first row, clockwise from the top left, when it cannot be
  *    worked out from the blocks
- *  - levels: [{ tier, side?, includes(name, x, z), baseHeight, slope, curvature?, … }]
+ *  - levels: [{ tier, side?, includes(name, x, z, deck), baseHeight, slope, curvature?, … }];
+ *    when several levels share a tier, `rowsBelow` gives the rows of the ones underneath;
+ *    `overhang` moves a level forward, above the one below (plans show them side by side)
+ *  - planReach: how far from the first row the plan goes, in metres (70 unless given)
  *  - rowDepth, planDepthScale, aisleHalfWidth: found by tools/fit-capacity.mjs
  *
  * The geometry is only computed when the stadium is opened.
@@ -42,13 +46,17 @@ export function stadiumFromPlan(options) {
   stadium.prepare = () => {
     if (isReady) return;
     isReady = true;
-    const blocks = options.plan.map(([name, flat]) => {
+    const blocks = options.plan.map(([name, flat, deck]) => {
       const outline = pairs(flat);
       const average = (axis) => outline.reduce((sum, p) => sum + p[axis], 0) / outline.length;
-      return { name, outline, x: average(0), z: average(1) };
+      return { name, outline, deck, x: average(0), z: average(1) };
     });
     const front = options.frontRow ?? frontLine(blocks);
-    const curve = convexOutline({ points: front, landmarks: options.landmarks, reach: 70 });
+    const curve = convexOutline({
+      points: front,
+      landmarks: options.landmarks,
+      reach: options.planReach ?? 70,
+    });
     stadium.curve = curve;
     stadium.surroundingsCurve = curve;
     stadium.sections = options.levels.map((level) => createSection(level, blocks, curve, fit));
@@ -99,11 +107,17 @@ function createSection(level, blocks, curve, fit) {
   const referenceOffset = 12;
   const length = curve.perimeter(referenceOffset);
   const sectionBlocks = blocks
-    .filter((block) => level.includes(block.name, block.x, block.z))
+    .filter((block) => level.includes(block.name, block.x, block.z, block.deck))
     .map((block) => {
       block.unrolled ??= {};
       block.unrolled[fit.depthScale] ??= unroll(block, curve, referenceOffset, length, fit);
-      return { name: block.name, polygon: block.unrolled[fit.depthScale] };
+      const polygon = block.unrolled[fit.depthScale];
+      const { overhang } = level;
+      if (!overhang) return { name: block.name, polygon };
+      return {
+        name: block.name,
+        polygon: polygon.map(([along, offset]) => [along, offset - overhang]),
+      };
     });
 
   const offsets = sectionBlocks

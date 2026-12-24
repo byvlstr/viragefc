@@ -73,5 +73,10 @@
     "seats": 20410,
     "blocks": 56,
     "hash": "ffaf220b37329ae2"
+  },
+  "madrid": {
+    "seats": 78209,
+    "blocks": 265,
+    "hash": "651a818d2c2c892f"
   }
 }

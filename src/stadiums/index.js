@@ -4,6 +4,7 @@ import { lens } from './lens/index.js';
 import { lille } from './lille/index.js';
 import { lorient } from './lorient/index.js';
 import { lyon } from './lyon/index.js';
+import { madrid } from './madrid/index.js';
 import { marseille } from './marseille/index.js';
 import { monaco } from './monaco/index.js';
 import { munich } from './munich/index.js';
@@ -30,10 +31,11 @@ const all = [
   toulouse,
   leMans,
   troyes,
+  madrid,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */
 export const STADIUMS = Object.fromEntries(all.map((stadium) => [stadium.key, stadium]));
 
 /** Countries in the order of the picker. */
-export const COUNTRIES = { fr: 'France', mc: 'Monaco', de: 'Allemagne' };
+export const COUNTRIES = { fr: 'France', mc: 'Monaco', de: 'Allemagne', es: 'Espagne' };

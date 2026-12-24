@@ -39,7 +39,9 @@ export class Tifo {
   }
 
   measureStands() {
-    const { seats, curve, tiers } = this.bowl;
+    const { seats, curve, tiers, stadium } = this.bowl;
+    /** Row within the whole tier, which may be made of several decks. */
+    const rowInTier = (seat) => seat.row + (stadium.sections?.[seat.section]?.rowsBelow ?? 0);
     this.perimeter = curve.perimeter(MEASURE_OFFSET);
     this.halfLengths = [0, 0, 0, 0];
     for (const seat of seats) {
@@ -59,7 +61,7 @@ export class Tifo {
     for (const seat of seats) {
       if (Math.abs(seat.along) >= this.halfLengths[seat.side] * 0.55) continue;
       const key = `${seat.side}|${seat.tier}`;
-      usedRows.set(key, Math.max(usedRows.get(key) ?? 0, seat.row + 1));
+      usedRows.set(key, Math.max(usedRows.get(key) ?? 0, rowInTier(seat) + 1));
     }
 
     /** For each side: its height in rows, and the first level and row count of each tier. */
@@ -77,7 +79,7 @@ export class Tifo {
       return { tiers: standTiers, height };
     });
     for (const seat of seats) {
-      seat.level = this.stands[seat.side].tiers[seat.tier].start + seat.row;
+      seat.level = this.stands[seat.side].tiers[seat.tier].start + rowInTier(seat);
     }
   }
 

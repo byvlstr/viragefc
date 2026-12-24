@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { addMesh } from '../stands/parts.js';
+import { TexturedMesh } from './geometry.js';
+import { foliageGeometry } from './foliage.js';
 
 const LANE = 17;
 const BAY_WIDTH = 2.9;
@@ -85,5 +87,109 @@ export function addTrainingPitch(root, materials, [x, z, width, depth]) {
   ];
   for (const [shiftX, shiftZ, lineWidth, lineDepth] of lines) {
     addFlatArea(root, materials.roofEdge, [x + shiftX, z + shiftZ, lineWidth, lineDepth], 0.06);
+  }
+}
+
+/** Blocks of flats with a flat roof: [x, z, width, depth, height]. */
+export function addFlats(root, materials, flats) {
+  const walls = new TexturedMesh();
+  for (const [x, z, width, depth, height] of flats) {
+    addWalls(walls, x, z, width, depth, height);
+    const roof = new THREE.BoxGeometry(width + 0.8, 0.8, depth + 0.8);
+    addMesh(root, roof, materials.greyDeck, { castShadow: true }).position.set(x, height + 0.3, z);
+  }
+  addMesh(root, walls.toGeometry(), materials.plainFacade, { castShadow: true });
+}
+
+/** Four walls of windows; the texture repeats every 5 × 5 m. */
+function addWalls(mesh, x, z, width, depth, height) {
+  const corners = [
+    [x - width / 2, z - depth / 2],
+    [x + width / 2, z - depth / 2],
+    [x + width / 2, z + depth / 2],
+    [x - width / 2, z + depth / 2],
+  ];
+  corners.forEach(([fromX, fromZ], index) => {
+    const [toX, toZ] = corners[(index + 1) % 4];
+    const columns = Math.round(Math.hypot(toX - fromX, toZ - fromZ) / 5);
+    const rows = Math.round(height / 3.2);
+    mesh.quad(
+      [fromX, 0, fromZ],
+      [toX, 0, toZ],
+      [toX, height, toZ],
+      [fromX, height, fromZ],
+      [0, 0],
+      [columns, 0],
+      [columns, rows],
+      [0, rows],
+    );
+  });
+}
+
+/** Straight rows of trees: [fromX, toX, z]. */
+export function addTreeRows(root, rows, spacing = 9) {
+  const places = rows.flatMap(([from, to, z]) =>
+    Array.from({ length: Math.floor((to - from) / spacing) }, (_, i) => [from + i * spacing, z]),
+  );
+  const material = new THREE.MeshLambertMaterial();
+  const trees = new THREE.InstancedMesh(foliageGeometry(), material, places.length);
+  const helper = new THREE.Object3D();
+  const color = new THREE.Color();
+  places.forEach(([x, z], index) => {
+    const random = Math.abs(Math.sin(x * 12.7 + z * 3.1));
+    const size = 3.4 + random * 1.6;
+    helper.position.set(x + random * 2, size * 1.25, z + random * 2);
+    helper.scale.set(size, size * 1.15, size);
+    helper.rotation.y = random * 6;
+    helper.updateMatrix();
+    trees.setMatrixAt(index, helper.matrix);
+    trees.setColorAt(index, color.setHSL(0.25 + random * 0.05, 0.36, 0.2 + random * 0.07));
+  });
+  trees.castShadow = true;
+  trees.frustumCulled = false;
+  root.add(trees);
+}
+
+/** Wide road along x with lane markings and traffic: [x, z, width, depth]. */
+export function addAvenue(root, materials, [x, z, width, depth]) {
+  addFlatArea(root, materials.asphalt, [x, z, width, depth], 0.02);
+  const laneWidth = 3.4;
+  const lanes = Math.floor(depth / laneWidth);
+  const cars = [];
+  const dashes = [];
+  for (let lane = 0; lane < lanes; lane++) {
+    const laneZ = z - depth / 2 + (lane + 0.5) * laneWidth;
+    for (let along = -width / 2; along < width / 2; along += 9) {
+      if (lane) dashes.push([x + along, laneZ - laneWidth / 2]);
+      const random = Math.abs(Math.sin(along * 7.3 + lane * 51.7));
+      if (random > 0.8) cars.push([x + along + (random - 0.9) * 40, laneZ, random]);
+    }
+  }
+  const helper = new THREE.Object3D();
+  const color = new THREE.Color();
+  const carMesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(4.2, 1.35, 1.8).translate(0, 0.68, 0),
+    new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }),
+    cars.length,
+  );
+  cars.forEach(([carX, carZ, random], index) => {
+    helper.position.set(carX, 0, carZ);
+    helper.updateMatrix();
+    carMesh.setMatrixAt(index, helper.matrix);
+    carMesh.setColorAt(index, color.set(CAR_COLORS[Math.floor(random * 997) % CAR_COLORS.length]));
+  });
+  const dashMesh = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(3, 0.16).rotateX(-Math.PI / 2),
+    materials.roofEdge,
+    dashes.length,
+  );
+  dashes.forEach(([dashX, dashZ], index) => {
+    helper.position.set(dashX, 0.06, dashZ);
+    helper.updateMatrix();
+    dashMesh.setMatrixAt(index, helper.matrix);
+  });
+  for (const mesh of [carMesh, dashMesh]) {
+    mesh.frustumCulled = false;
+    root.add(mesh);
   }
 }

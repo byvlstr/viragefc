@@ -248,6 +248,17 @@ export function createMaterials() {
     goldPanel: doubleSided({ color: 0xf0b81c, roughness: 0.65 }),
     amberPanel: doubleSided({ color: 0xe4682a, roughness: 0.65 }),
 
+    // Madrid
+    steelBands: doubleSided({
+      color: 0x8f98a3,
+      roughness: 0.36,
+      metalness: 0.75,
+      envMapIntensity: 1.1,
+      flatShading: true,
+    }),
+    silverRoof: doubleSided({ color: 0x9aa3ad, roughness: 0.5, metalness: 0.35 }),
+    bronze: doubleSided({ color: 0x5c4a3c, roughness: 0.5, metalness: 0.4 }),
+
     // Monaco and dense city districts
     roofTile: doubleSided({
       color: 0xc9654c,

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { TexturedMesh } from '../../engine/geometry.js';
-import { addFlatArea, addTrainingPitch, isOutsideAreas } from '../../engine/outdoors.js';
+import { addFlatArea, addFlats, addTrainingPitch, isOutsideAreas } from '../../engine/outdoors.js';
 import { addMesh } from '../../stands/parts.js';
 
 /** Training pitches north and east of the stadium: [x, z, length, width]. */
@@ -67,37 +66,7 @@ export function buildSurroundings({ root, materials }) {
   addFlatArea(root, materials.asphalt, FORECOURT, 0.02);
   addBridge(root, materials);
 
-  const walls = new TexturedMesh();
-  for (const [x, z, width, depth, height] of FLATS) {
-    addWalls(walls, x, z, width, depth, height);
-    block([width + 0.8, 0.8, depth + 0.8], materials.greyDeck, [x, height + 0.3, z]);
-  }
-  addMesh(root, walls.toGeometry(), materials.plainFacade, { castShadow: true });
-}
-
-/** Four walls of windows; the texture repeats every 5 × 5 m. */
-function addWalls(mesh, x, z, width, depth, height) {
-  const corners = [
-    [x - width / 2, z - depth / 2],
-    [x + width / 2, z - depth / 2],
-    [x + width / 2, z + depth / 2],
-    [x - width / 2, z + depth / 2],
-  ];
-  corners.forEach(([fromX, fromZ], index) => {
-    const [toX, toZ] = corners[(index + 1) % 4];
-    const columns = Math.round(Math.hypot(toX - fromX, toZ - fromZ) / 5);
-    const rows = Math.round(height / 3.2);
-    mesh.quad(
-      [fromX, 0, fromZ],
-      [toX, 0, toZ],
-      [toX, height, toZ],
-      [fromX, height, fromZ],
-      [0, 0],
-      [columns, 0],
-      [columns, rows],
-      [0, rows],
-    );
-  });
+  addFlats(root, materials, FLATS);
 }
 
 function addBridge(root, materials) {
