@@ -12,6 +12,7 @@ import { paris } from './paris/index.js';
 import { paris2 } from './paris-2/index.js';
 import { rennes } from './rennes/index.js';
 import { toulouse } from './toulouse/index.js';
+import { troyes } from './troyes/index.js';
 
 const all = [
   lyon,
@@ -28,6 +29,7 @@ const all = [
   brest,
   toulouse,
   leMans,
+  troyes,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

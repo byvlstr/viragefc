@@ -29,6 +29,7 @@ export const STADIUM_KEYS = [
   'brest',
   'toulouse',
   'lemans',
+  'troyes',
 ];
 
 export const launchBrowser = () =>

@@ -43,23 +43,6 @@ export function buildRoof({ bowl, root, materials }) {
 
 const mix = (a, b, share) => a + (b - a) * share;
 
-/** Surface through a grid of points: `pointAt(u, v)` with u and v from 0 to 1. */
-function addGrid(kit, material, pointAt, { columns = 2, rows = 2, ...options } = {}) {
-  const positions = [];
-  for (let i = 0; i < columns; i++) {
-    for (let j = 0; j < rows; j++) {
-      positions.push(...pointAt(i / (columns - 1), j / (rows - 1)));
-    }
-  }
-  const geometry = geometryFrom({ positions, indices: gridIndices(columns, rows) });
-  return kit.addSurface(geometry, material, options);
-}
-
-function addBox(kit, material, [width, height, depth], [x, y, z]) {
-  const box = kit.addSurface(new THREE.BoxGeometry(width, height, depth), material);
-  box.position.set(x, y, z);
-}
-
 /** Main stand of 2010: smooth white roof, translucent gables, red wall towards the street. */
 function addPenHuelRoof(kit) {
   const { materials, steel } = kit;
@@ -70,9 +53,9 @@ function addPenHuelRoof(kit) {
     mix(front.y, back.y, v) + lift,
     mix(front.z, back.z, v),
   ];
-  addGrid(kit, materials.whiteRoof, (u, v) => at(u, v, 0.55), { receiveShadow: false });
-  addGrid(kit, materials.greyDeck, at, { castShadow: false });
-  addGrid(kit, materials.roofEdge, (u, v) => at(u, -0.003, -1 + v * 1.6), { castShadow: false });
+  kit.addGrid(materials.whiteRoof, (u, v) => at(u, v, 0.55), { receiveShadow: false });
+  kit.addGrid(materials.greyDeck, at, { castShadow: false });
+  kit.addGrid(materials.roofEdge, (u, v) => at(u, -0.003, -1 + v * 1.6), { castShadow: false });
 
   // The gables stop above the ground and lean back under the roof.
   for (const u of [0, 1]) {
@@ -80,7 +63,7 @@ function addPenHuelRoof(kit) {
       const [x, top, z] = at(u, share, 0.5);
       return [x, mix(mix(6.6, 3.4, share), top, v), z];
     };
-    addGrid(kit, materials.cladding, gable);
+    kit.addGrid(materials.cladding, gable);
     for (let i = 0; i <= 8; i++) {
       steel.add(gable(i / 8, 0), gable(i / 8, 1), 0.14, 0.3, COLOR.beam);
     }
@@ -89,8 +72,8 @@ function addPenHuelRoof(kit) {
     const [x, , z] = at(u, 1);
     return [x, mix(low, high, v), z];
   };
-  addGrid(kit, materials.redPanel, wall(0, 6.2));
-  addGrid(kit, materials.cladding, wall(6.2, back.y + 0.5));
+  kit.addGrid(materials.redPanel, wall(0, 6.2));
+  kit.addGrid(materials.cladding, wall(6.2, back.y + 0.5));
 
   const frames = 14;
   for (let i = 0; i <= frames; i++) {
@@ -127,14 +110,14 @@ function addFoucauldRoof(kit) {
     mix(front.y, back.y, v) + lift,
     mix(front.z, back.z, v),
   ];
-  addGrid(kit, materials.brickRoof, (u, v) => at(u, v, 0.6), { receiveShadow: false });
-  addGrid(kit, materials.brownUnderside, at, { castShadow: false });
-  addGrid(kit, materials.orangeBand, (u, v) => at(u, -0.002, -1.7 + v * 2.4));
-  addGrid(kit, materials.roofEdge, (u, v) => at(u, 0.012, -2.5 + v * 0.9), { castShadow: false });
+  kit.addGrid(materials.brickRoof, (u, v) => at(u, v, 0.6), { receiveShadow: false });
+  kit.addGrid(materials.brownUnderside, at, { castShadow: false });
+  kit.addGrid(materials.orangeBand, (u, v) => at(u, -0.002, -1.7 + v * 2.4));
+  kit.addGrid(materials.roofEdge, (u, v) => at(u, 0.012, -2.5 + v * 0.9), { castShadow: false });
   for (const u of [0, 1]) {
-    addGrid(kit, materials.orangeBand, (share, v) => at(u, share, -1.3 + v * 2));
+    kit.addGrid(materials.orangeBand, (share, v) => at(u, share, -1.3 + v * 2));
   }
-  addGrid(kit, materials.wall, (u, v) => [mix(-half, half, u), v * back.y, back.z - 0.8]);
+  kit.addGrid(materials.wall, (u, v) => [mix(-half, half, u), v * back.y, back.z - 0.8]);
 
   // End walls: dark, with vertical slats; their front edge leans towards the pitch.
   for (const side of [-1, 1]) {
@@ -144,7 +127,7 @@ function addFoucauldRoof(kit) {
       const roof = mix(front.y, back.y, (z - front.z) / (back.z - front.z));
       return [x, mix(6.5, roof, v), z];
     };
-    addGrid(kit, materials.darkWall, wall, { columns: 3, rows: 6 });
+    kit.addGrid(materials.darkWall, wall, { columns: 3, rows: 6 });
     for (let i = 0; i <= 13; i++) {
       const [, low, z] = wall(i / 13, 0);
       const [, high, zTop] = wall(i / 13, 1);
@@ -177,17 +160,22 @@ function addFoucauldBoxes(kit) {
   ];
   for (const [start, end] of groups) {
     const along = (u) => mix(start, end, u);
-    addGrid(kit, materials.wall, (u, v) => [along(u), floor, mix(front, back, v)]);
-    addGrid(kit, materials.boxes, (u, v) => [along(u), mix(floor, 4.3, v), back]).geometry =
-      glazing(start, end, floor, 4.3, back);
-    addGrid(kit, materials.roofEdge, (u, v) => [along(u), v * (floor + 0.95), front]);
+    kit.addGrid(materials.wall, (u, v) => [along(u), floor, mix(front, back, v)]);
+    kit.addGrid(materials.boxes, (u, v) => [along(u), mix(floor, 4.3, v), back]).geometry = glazing(
+      start,
+      end,
+      floor,
+      4.3,
+      back,
+    );
+    kit.addGrid(materials.roofEdge, (u, v) => [along(u), v * (floor + 0.95), front]);
     const boxes = Math.round((end - start) / 4);
     for (let i = 0; i <= boxes; i++) {
       const x = along(i / boxes);
       steel.add([x, floor + 0.45, front], [x, floor + 0.45, back], 0.14, 0.95, COLOR.parapet);
       if (i === boxes) continue;
       const middle = along((i + 0.5) / boxes);
-      addBox(kit, materials.blackPanel, [2.2, 0.75, 0.7], [middle, floor + 0.4, front + 1.5]);
+      kit.addBox(materials.blackPanel, [2.2, 0.75, 0.7], [middle, floor + 0.4, front + 1.5]);
     }
   }
 }
@@ -213,12 +201,12 @@ function addQuimperRoof(kit) {
     mix(front.y, back.y, v) + lift,
     mix(start, end, u),
   ];
-  addGrid(kit, materials.whiteRoof, (u, v) => at(u, v, 0.3), { receiveShadow: false });
-  addGrid(kit, materials.darkWall, at, { castShadow: false });
-  addGrid(kit, materials.roofEdge, (u, v) => at(u, -0.01, -0.35 + v * 0.75), {
+  kit.addGrid(materials.whiteRoof, (u, v) => at(u, v, 0.3), { receiveShadow: false });
+  kit.addGrid(materials.darkWall, at, { castShadow: false });
+  kit.addGrid(materials.roofEdge, (u, v) => at(u, -0.01, -0.35 + v * 0.75), {
     castShadow: false,
   });
-  addGrid(kit, materials.darkWall, (u, v) => [back.x + 0.3, v * back.y, mix(start, end, u)]);
+  kit.addGrid(materials.darkWall, (u, v) => [back.x + 0.3, v * back.y, mix(start, end, u)]);
   for (let i = 0; i <= 10; i++) {
     const u = 0.01 + i * 0.098;
     steel.add(at(u, 0, -0.2), at(u, 1, -0.2), 0.16, 0.3, COLOR.darkBeam);
@@ -302,10 +290,10 @@ function addMast(kit, x, z) {
 /** Small white control room between the Foucauld and Quimper stands. */
 function addCornerCabin(kit) {
   const { materials } = kit;
-  addBox(kit, materials.wall, [6.4, 5, 5.2], [-62.5, 2.5, 41]);
-  addBox(kit, materials.cladding, [7.2, 3, 6], [-62.5, 6.5, 41]);
-  addBox(kit, materials.darkGlass, [7.3, 1.2, 5], [-62.5, 6.9, 41]);
-  addBox(kit, materials.darkGlass, [6.2, 1.2, 6.1], [-62.5, 6.9, 41]);
+  kit.addBox(materials.wall, [6.4, 5, 5.2], [-62.5, 2.5, 41]);
+  kit.addBox(materials.cladding, [7.2, 3, 6], [-62.5, 6.5, 41]);
+  kit.addBox(materials.darkGlass, [7.3, 1.2, 5], [-62.5, 6.9, 41]);
+  kit.addBox(materials.darkGlass, [6.2, 1.2, 6.1], [-62.5, 6.9, 41]);
 }
 
 /** The two apartment blocks that stand right next to the stadium. */
@@ -333,14 +321,14 @@ function addNeighbours(kit) {
     });
   }
   kit.addSurface(walls.toGeometry(), materials.plainFacade);
-  addBox(kit, materials.blackRoof, [27.6, 0.8, 17.6], [53.5, 45.2, -97.5]);
-  addBox(kit, materials.cladding, [7, 3.4, 6], [54, 47.2, -98]);
+  kit.addBox(materials.blackRoof, [27.6, 0.8, 17.6], [53.5, 45.2, -97.5]);
+  kit.addBox(materials.cladding, [7, 3.4, 6], [54, 47.2, -98]);
 
   const slate = materials.roofTile.clone();
   slate.color.set(0x75869c);
   const { from, to, height } = longBlock;
   const ridge = (from[0] + to[0]) / 2;
   for (const x of [from[0] - 0.5, to[0] + 0.5]) {
-    addGrid(kit, slate, (u, v) => [mix(x, ridge, v), height + v * 4, mix(from[1], to[1], u)]);
+    kit.addGrid(slate, (u, v) => [mix(x, ridge, v), height + v * 4, mix(from[1], to[1], u)]);
   }
 }

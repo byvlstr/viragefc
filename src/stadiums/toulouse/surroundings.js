@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TexturedMesh } from '../../engine/geometry.js';
+import { addFlatArea, addTrainingPitch, isOutsideAreas } from '../../engine/outdoors.js';
 import { addMesh } from '../../stands/parts.js';
 
 /** Training pitches north and east of the stadium: [x, z, length, width]. */
@@ -34,39 +35,36 @@ function distanceToBridge(x, z) {
   return Math.hypot(x - fromX - dx * share, z - fromZ - dz * share);
 }
 
+/** Forecourt of the main stand. */
+const FORECOURT = [0, 134, 180, 40];
+
 export function isFreeForTrees(x, z) {
-  const isOutside = (centreX, centreZ, width, depth) =>
-    Math.abs(x - centreX) > width / 2 + 5 || Math.abs(z - centreZ) > depth / 2 + 5;
   return (
-    TRAINING_PITCHES.every((pitch) => isOutside(...pitch)) &&
-    FLATS.every(([flatX, flatZ, width, depth]) => isOutside(flatX, flatZ, width, depth)) &&
+    isOutsideAreas(
+      [...TRAINING_PITCHES, ...FLATS.map((flat) => flat.slice(0, 4)), FORECOURT],
+      x,
+      z,
+    ) &&
     RIVER.every(([riverX, width]) => Math.abs(x - riverX) > width / 2 + 3) &&
-    distanceToBridge(x, z) > BRIDGE.width / 2 + 6 &&
-    isOutside(0, 134, 190, 50)
+    distanceToBridge(x, z) > BRIDGE.width / 2 + 6
   );
 }
 
 export function buildSurroundings({ root, materials }) {
-  const flat = (width, depth, material, x, height, z) => {
-    const geometry = new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2);
-    return addMesh(root, geometry, material).position.set(x, height, z);
-  };
   const block = (size, material, position) => {
     addMesh(root, new THREE.BoxGeometry(...size), material, { castShadow: true }).position.set(
       ...position,
     );
   };
 
-  for (const [x, z, length, width] of TRAINING_PITCHES) {
-    flat(length + 8, width + 8, materials.trainingGrass, x, 0.02, z);
-    addPitchLines(root, materials, x, z, length - 4, width - 4);
-  }
+  for (const pitch of TRAINING_PITCHES) addTrainingPitch(root, materials, pitch);
   for (const [x, width] of RIVER) {
-    flat(width, 1100, materials.river, x, -0.02, 0);
-    for (const side of [-1, 1])
+    addFlatArea(root, materials.river, [x, 0, width, 1100], -0.02);
+    for (const side of [-1, 1]) {
       block([1.2, 2.2, 1100], materials.podium, [x + (side * width) / 2, 0, 0]);
+    }
   }
-  flat(180, 40, materials.asphalt, 0, 0.02, 134);
+  addFlatArea(root, materials.asphalt, FORECOURT, 0.02);
   addBridge(root, materials);
 
   const walls = new TexturedMesh();
@@ -75,22 +73,6 @@ export function buildSurroundings({ root, materials }) {
     block([width + 0.8, 0.8, depth + 0.8], materials.greyDeck, [x, height + 0.3, z]);
   }
   addMesh(root, walls.toGeometry(), materials.plainFacade, { castShadow: true });
-}
-
-/** White outline and halfway line. */
-function addPitchLines(root, materials, x, z, width, depth) {
-  const isAlongX = width > depth;
-  const lines = [
-    [width, 0.2, 0, -depth / 2],
-    [width, 0.2, 0, depth / 2],
-    [0.2, depth, -width / 2, 0],
-    [0.2, depth, width / 2, 0],
-    isAlongX ? [0.2, depth, 0, 0] : [width, 0.2, 0, 0],
-  ];
-  for (const [lineWidth, lineDepth, shiftX, shiftZ] of lines) {
-    const line = new THREE.PlaneGeometry(lineWidth, lineDepth).rotateX(-Math.PI / 2);
-    addMesh(root, line, materials.roofEdge).position.set(x + shiftX, 0.06, z + shiftZ);
-  }
 }
 
 /** Four walls of windows; the texture repeats every 5 × 5 m. */

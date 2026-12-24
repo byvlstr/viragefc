@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { Beams, pointAbove, sweepAlongCurve } from '../engine/geometry.js';
+import {
+  Beams,
+  geometryFrom,
+  gridIndices,
+  pointAbove,
+  sweepAlongCurve,
+} from '../engine/geometry.js';
 
 /** Gathers the pieces of a roof: surfaces go straight to the scene, bars and lamps are batched. */
 export class RoofKit {
@@ -25,6 +31,24 @@ export class RoofKit {
   addSweep(positions, profile, material, { closed = true, ...options } = {}) {
     const geometry = sweepAlongCurve(this.curve, positions, () => profile, { closed });
     return this.addSurface(geometry, material, options);
+  }
+
+  /** Surface through a grid of points: `pointAt(u, v)` with u and v from 0 to 1. */
+  addGrid(material, pointAt, { columns = 2, rows = 2, ...options } = {}) {
+    const positions = [];
+    for (let i = 0; i < columns; i++) {
+      for (let j = 0; j < rows; j++) {
+        positions.push(...pointAt(i / (columns - 1), j / (rows - 1)));
+      }
+    }
+    const geometry = geometryFrom({ positions, indices: gridIndices(columns, rows) });
+    return this.addSurface(geometry, material, options);
+  }
+
+  addBox(material, size, position) {
+    const box = this.addSurface(new THREE.BoxGeometry(...size), material);
+    box.position.set(...position);
+    return box;
   }
 
   addLamp(point) {

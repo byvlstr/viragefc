@@ -183,29 +183,24 @@ function addRearWall(kit, stadium, bays) {
   }
 }
 
-function addBox(kit, material, [width, height, depth], [x, y, z]) {
-  const box = kit.addSurface(new THREE.BoxGeometry(width, height, depth), material);
-  box.position.set(x, y, z);
-}
-
 /** Offices behind the main stand, under a flat roof that sticks out of the ring. */
 function addMainBuilding(kit) {
   const { materials, steel } = kit;
   const [front, back] = [82.6, 99];
   const depth = back - front;
   const middle = (front + back) / 2;
-  addBox(kit, materials.greyDeck, [80, 0.9, depth + 5], [0.9, ROOF_HEIGHT + 0.3, middle + 1]);
-  addBox(kit, materials.whiteRoof, [80.4, 0.3, depth + 5.4], [0.9, ROOF_HEIGHT + 0.85, middle + 1]);
-  addBox(kit, materials.darkGlass, [72, ROOF_HEIGHT - 0.4, depth], [0.9, ROOF_HEIGHT / 2, middle]);
+  kit.addBox(materials.greyDeck, [80, 0.9, depth + 5], [0.9, ROOF_HEIGHT + 0.3, middle + 1]);
+  kit.addBox(materials.whiteRoof, [80.4, 0.3, depth + 5.4], [0.9, ROOF_HEIGHT + 0.85, middle + 1]);
+  kit.addBox(materials.darkGlass, [72, ROOF_HEIGHT - 0.4, depth], [0.9, ROOF_HEIGHT / 2, middle]);
   for (let floor = 0; floor <= 5; floor++) {
-    addBox(kit, materials.greyDeck, [73, 0.5, depth + 1.4], [0.9, floor * 4.1 + 0.3, middle]);
+    kit.addBox(materials.greyDeck, [73, 0.5, depth + 1.4], [0.9, floor * 4.1 + 0.3, middle]);
   }
   for (let i = 0; i <= 12; i++) {
     const x = -35.1 + i * 6;
     steel.add([x, 0, back + 0.8], [x, ROOF_HEIGHT, back + 0.8], 0.4, 0.5, COLOR.column);
   }
   for (const x of [-9, 12]) {
-    addBox(kit, materials.cladding, [5, 1.8, 3.4], [x, ROOF_HEIGHT + 1.9, 88]);
+    kit.addBox(materials.cladding, [5, 1.8, 3.4], [x, ROOF_HEIGHT + 1.9, 88]);
   }
 
   // Presidential boxes between the two halves of the balcony.
@@ -213,17 +208,17 @@ function addMainBuilding(kit) {
   const { uv } = glass.attributes;
   for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 3);
   kit.addSurface(glass.rotateY(Math.PI), materials.boxes).position.set(0.3, 11.4, 66.2);
-  addBox(kit, materials.wall, [20.4, 1.3, 14], [0.3, 6.6, 73]);
-  addBox(kit, materials.darkWall, [20.4, 1.4, 14], [0.3, 16.3, 73]);
+  kit.addBox(materials.wall, [20.4, 1.3, 14], [0.3, 6.6, 73]);
+  kit.addBox(materials.darkWall, [20.4, 1.4, 14], [0.3, 16.3, 73]);
 }
 
 /** Low plum-coloured building along the north side. */
 function addNorthBuilding(kit) {
   const { materials } = kit;
   const [x, z] = [-4, -89.5];
-  addBox(kit, materials.plumCladding, [128, 8.4, 13], [x, 4.2, z]);
-  addBox(kit, materials.greyDeck, [130, 0.7, 14.4], [x, 8.7, z]);
-  addBox(kit, materials.cladding, [130, 1.4, 0.4], [x, 9.1, z - 7.2]);
+  kit.addBox(materials.plumCladding, [128, 8.4, 13], [x, 4.2, z]);
+  kit.addBox(materials.greyDeck, [130, 0.7, 14.4], [x, 8.7, z]);
+  kit.addBox(materials.cladding, [130, 1.4, 0.4], [x, 9.1, z - 7.2]);
 }
 
 /** Yellow surrounds of the entrances. */

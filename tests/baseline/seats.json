@@ -68,5 +68,10 @@
     "seats": 24956,
     "blocks": 69,
     "hash": "b5eccc6b33d3e46c"
+  },
+  "troyes": {
+    "seats": 20410,
+    "blocks": 56,
+    "hash": "ffaf220b37329ae2"
   }
 }

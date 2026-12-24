@@ -95,6 +95,7 @@ function addTrees({ curve, root, random, count, start, spread, isFree = () => tr
     const t = random() * 8;
     const [x, z] = curve.pointAt(t, start + Math.pow(random(), 1.6) * spread);
     const size = (2.2 + random() * 3.2) * (isFree(x, z) ? 1 : 1e-4);
+    const trunkWidth = Math.min(1, size);
     helper.position.set(x, size * 1.55, z);
     helper.scale.set(size, size * (1 + random() * 0.5), size);
     helper.rotation.y = random() * 6;
@@ -103,7 +104,7 @@ function addTrees({ curve, root, random, count, start, spread, isFree = () => tr
     color.setHSL(0.25 + random() * 0.07, 0.28 + random() * 0.14, 0.17 + random() * 0.1);
     foliage.setColorAt(i, color);
     helper.position.y = size * 0.4;
-    helper.scale.set(1, size * 1.2, 1);
+    helper.scale.set(trunkWidth, size * 1.2, trunkWidth);
     helper.updateMatrix();
     trunks.setMatrixAt(i, helper.matrix);
   }
