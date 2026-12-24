@@ -31,6 +31,7 @@ export function buildLandscape({ stadium, curve, offset, root, materials }) {
     ridgeColors = DEFAULT_RIDGE_COLORS,
     seed = 23,
     city,
+    hasDistantBuildings = true,
     trees = {},
     podiumWidth = city ? 300 : 48,
   } = stadium.landscape ?? {};
@@ -47,7 +48,7 @@ export function buildLandscape({ stadium, curve, offset, root, materials }) {
     isFree: trees.isFree,
   });
   addRidges(root, ridges, ridgeColors);
-  addDistantBuildings(root, random);
+  if (hasDistantBuildings) addDistantBuildings(root, random);
   if (city) addCity({ ...city, root, materials, random });
 }
 

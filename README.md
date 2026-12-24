@@ -37,7 +37,8 @@ The game is in French.
 | 🇫🇷 Paris 2   | 20,045 |
 | 🇫🇷 Lorient   | 18,096 |
 | 🇫🇷 Brest     | 15,155 |
-| 🇪🇸 Madrid    | 78,209 |
+| 🇪🇸 Madrid    | 83,232 |
+| 🇩🇪 Dortmund  | 81,348 |
 | 🇩🇪 Munich    | 75,074 |
 | 🇲🇨 Monaco    | 16,352 |
 

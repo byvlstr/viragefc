@@ -1,3 +1,4 @@
+import { alignFront, stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
 import { buildRoof } from './roof.js';
@@ -10,9 +11,14 @@ const EST = 0;
 const SUD = 1;
 const NORD = 3;
 
-/** Lower blocks are numbered from 101, the ring of boxes from 201 and the upper tier from 301. */
-const TIER_BY_NAME = { Présidentielle: 0, Loges: 1, Média: 2 };
+/**
+ * Lower blocks are numbered from 101, the rows of the boxes from 201 and the upper tier from 301.
+ * The first two make a single lower tier.
+ */
+const TIER_BY_NAME = { Présidentielle: 0, Salon: 0, Loges: 1, Média: 2 };
 const tierOf = (name) => TIER_BY_NAME[name] ?? Number(name[0]) - 1;
+/** Where the upper tier starts, in metres behind the first row. */
+const UPPER_FRONT = 17.4;
 
 /** Red and yellow seats are mixed: mostly yellow in the lower tier, red in the upper one. */
 function seatColorAt(seat) {
@@ -64,8 +70,8 @@ export const leMans = stadiumFromPlan({
   apronColor: 0x6f7072,
   dronePosition: [-96, 92, 104],
   screens: [
-    { t: 3.5, mount: 'hanging', offset: 25, height: 19.9, width: 7.6 },
-    { t: 7.5, mount: 'hanging', offset: 25, height: 19.9, width: 7.6 },
+    { t: 3.5, mount: 'hanging', offset: 25, height: 16.8, width: 7.4 },
+    { t: 7.5, mount: 'hanging', offset: 25, height: 16.8, width: 7.4 },
   ],
   landscape: {
     trees: { count: 2300, clearance: 34, spread: 340, isFree: isFreeForTrees },
@@ -77,9 +83,9 @@ export const leMans = stadiumFromPlan({
   buildSurroundings,
 
   plan,
-  planDepthScale: 0.6,
-  rowDepth: 0.8,
-  aisleHalfWidth: 0.56,
+  planDepthScale: 0.666,
+  rowDepth: 0.908,
+  aisleHalfWidth: 0.63,
   frontRow: [
     [-58.8, -42.7],
     [58.8, -42.7],
@@ -103,23 +109,23 @@ export const leMans = stadiumFromPlan({
   levels: [
     {
       tier: 0,
-      includes: (name) => tierOf(name) === 0,
+      includes: (name) => tierOf(name) < 2,
+      arrange: (blocks, length) =>
+        stackRings(
+          [0, 1].map((ring) => blocks.filter(({ name }) => tierOf(name) === ring)),
+          { offset: 0, gap: 0.9, length },
+        ),
       baseHeight: 1,
       slope: 0.33,
       curvature: 0.002,
-      aisleVomitories: [7, null],
-    },
-    {
-      tier: 1,
-      includes: (name) => tierOf(name) === 1,
-      baseHeight: 8.6,
-      slope: 0.42,
+      aisleVomitories: [9, null],
     },
     {
       tier: 2,
       hasLedBand: true,
       includes: (name) => tierOf(name) === 2,
-      baseHeight: 13,
+      arrange: (blocks, length) => alignFront(blocks, UPPER_FRONT, length),
+      baseHeight: 11.6,
       slope: 0.52,
       aisleVomitories: [4, null],
     },

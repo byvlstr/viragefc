@@ -201,6 +201,9 @@ export class Lighting {
       materials[name].emissiveIntensity = glow[name];
     }
     materials.plainFacade.emissiveIntensity = glow.facade;
+    // Yellow pylons lit from below, and glazing lit from inside.
+    materials.yellowSteel.emissiveIntensity = glow.facade * 0.55;
+    materials.litGlass.emissiveIntensity = glow.facade * 0.28;
     materials.led.color.setScalar(glow.boards);
     materials.screen.color.setScalar(glow.screens);
     materials.redNeon.color.setRGB(...redNeon);

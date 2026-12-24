@@ -167,7 +167,7 @@ function fillRegularSection(bowl, section) {
 
 function fillPolygonalSection(bowl, section) {
   const { stadium, curve, seats } = bowl;
-  const { seatPitch } = stadium;
+  const seatPitch = section.seatPitch ?? stadium.seatPitch;
   const { isRing, length, referenceOffset } = section;
   const aisle = stadium.aisleHalfWidth ?? DEFAULT_AISLE_HALF_WIDTH;
   const edgeMargin = aisle - 0.46;

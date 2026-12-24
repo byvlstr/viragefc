@@ -7,6 +7,8 @@ const BOX_LENGTH = 7;
 /** Typical length of a side when the four stands are separate, in metres. */
 const LONG_SIDE = 118;
 const SHORT_SIDE = 90;
+/** Distance between two points along the front of a polygonal stand, in metres. */
+const SPAN_STEP = 6;
 
 /** A cutout with a floor crosses the stand; the others are entrances between two rows. */
 const isTunnel = (cutout) => cutout.floorHeight !== undefined && !cutout.isLounge;
@@ -74,7 +76,7 @@ const spanStep = (curve) => (curve.isSplit ? 6 : 1.6);
 function openSpans(section, curve, offset, openings = []) {
   if (section.frontSpans) {
     return section.frontSpans.map(([from, to]) => {
-      const steps = Math.max(1, Math.ceil((to - from) / 6));
+      const steps = Math.max(1, Math.ceil((to - from) / SPAN_STEP));
       return Array.from({ length: steps + 1 }, (_, i) =>
         section.toT(from + ((to - from) * i) / steps),
       );
@@ -413,7 +415,9 @@ function ledBand(section, curve, positions) {
   ];
   const geometry = sweepAlongCurve(curve, positions, () => profile, { closed: false });
   const splitLength = side % 2 ? SHORT_SIDE : LONG_SIDE;
-  const length = curve.isSplit ? splitLength : curve.perimeter(offset);
+  let length = curve.isSplit ? splitLength : curve.perimeter(offset);
+  // Aligned decks start on their first row almost everywhere: count the length really covered.
+  if (section.arrange) length = (positions.length - 1) * SPAN_STEP;
   return scaleU(geometry, Math.max(1, Math.round(length / 26)));
 }
 

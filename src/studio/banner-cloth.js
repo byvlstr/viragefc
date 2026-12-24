@@ -127,25 +127,19 @@ export class BannerCloths {
     const points = [];
     bowl.tiers.forEach((fallback, index) => {
       if (tier !== 'all' && Number(tier) !== index) return;
-      const lowest = bowl.sectionFor ? bowl.sectionFor(side, index) : fallback;
-      if (!lowest) return;
-      const upperDecks = (bowl.stadium.sections ?? []).filter(
-        (section) => section.tier === index && section.rowsBelow,
-      );
-      for (const section of [lowest, ...upperDecks]) {
-        let first = 99;
-        let last = -1;
-        for (const seat of sideSeats) {
-          if (seat.tier !== index || Math.abs(seat.along) >= halfLength * 0.6) continue;
-          if (upperDecks.length && seat.section !== section.index) continue;
-          first = Math.min(first, seat.row);
-          last = Math.max(last, seat.row);
-        }
-        if (last < 0) continue;
-        if (index) points.push([section.offset - 0.4, section.baseHeight + 0.3]);
-        for (let row = first; row <= last; row++) {
-          points.push([section.offset + (row + 0.5) * section.rowDepth, section.heightAt(row)]);
-        }
+      const section = bowl.sectionFor ? bowl.sectionFor(side, index) : fallback;
+      if (!section) return;
+      let first = 99;
+      let last = -1;
+      for (const seat of sideSeats) {
+        if (seat.tier !== index || Math.abs(seat.along) >= halfLength * 0.6) continue;
+        first = Math.min(first, seat.row);
+        last = Math.max(last, seat.row);
+      }
+      if (last < 0) return;
+      if (index) points.push([section.offset - 0.4, section.baseHeight + 0.3]);
+      for (let row = first; row <= last; row++) {
+        points.push([section.offset + (row + 0.5) * section.rowDepth, section.heightAt(row)]);
       }
     });
     return points;

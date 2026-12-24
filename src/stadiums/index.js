@@ -1,5 +1,6 @@
 import { brest } from './brest/index.js';
 import { leMans } from './le-mans/index.js';
+import { dortmund } from './dortmund/index.js';
 import { lens } from './lens/index.js';
 import { lille } from './lille/index.js';
 import { lorient } from './lorient/index.js';
@@ -32,6 +33,7 @@ const all = [
   leMans,
   troyes,
   madrid,
+  dortmund,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

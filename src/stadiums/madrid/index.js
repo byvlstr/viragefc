@@ -1,3 +1,4 @@
+import { stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
 import { buildRoof } from './roof.js';
@@ -6,19 +7,29 @@ import { buildSurroundings, isFreeForBuildings, isFreeForTrees } from './surroun
 const palette = ['#ffffff', '#1e3f94', '#e3b23c'];
 const [white, blue, gold] = palette;
 
-const ESTE = 0;
 const SUR = 1;
 const NORTE = 3;
 
-/** Seven decks, numbered as on the ticket plan, share the three tiers of the game. */
-const isDeck = (number) => (name, x, z, deck) => deck === number;
+/** The seven rings of the ticket plan make three continuous tiers. */
+const isDeck =
+  (...numbers) =>
+  (name, x, z, deck) =>
+    numbers.includes(deck);
+const stack = (decks, offset) => (blocks, length) =>
+  stackRings(
+    decks.map((number) => blocks.filter(({ deck }) => deck === number)),
+    { offset, gap: 0.9, length },
+  );
+/** Where the balconies start, in metres behind the first row. */
+const MIDDLE_FRONT = 17;
+const UPPER_FRONT = 30;
 
 /** The ticket plan is a sketch: depths were reduced to match the capacity. */
 export const madrid = stadiumFromPlan({
   key: 'madrid',
   country: 'es',
   city: 'Madrid',
-  officialCapacity: 78297,
+  officialCapacity: 83186,
 
   sides: ['Este', 'Fondo Sur', 'Oeste', 'Fondo Norte'],
   endSides: [SUR, NORTE],
@@ -62,11 +73,11 @@ export const madrid = stadiumFromPlan({
   buildSurroundings,
 
   plan,
-  seatPitch: 0.47,
+  seatPitch: 0.46,
   planReach: 105,
-  planDepthScale: 1.014,
-  rowDepth: 0.74,
-  aisleHalfWidth: 0.55,
+  planDepthScale: 1.065,
+  rowDepth: 0.741,
+  aisleHalfWidth: 0.59,
   landmarks: [
     [0, -43],
     [55, -40],
@@ -78,28 +89,31 @@ export const madrid = stadiumFromPlan({
     [-55, -40],
   ],
   levels: [
-    { tier: 0, includes: isDeck(1), baseHeight: 1.2, slope: 0.27 },
-    { tier: 0, includes: isDeck(2), rowsBelow: 18, baseHeight: 6.6, slope: 0.33 },
-    { tier: 1, includes: isDeck(3), overhang: 4, baseHeight: 13.2, slope: 0.38 },
-    { tier: 1, includes: isDeck(4), overhang: 7, rowsBelow: 16, baseHeight: 20.2, slope: 0.42 },
     {
-      tier: 2,
-      includes: isDeck(5),
-      overhang: 10,
-
-      baseHeight: 27,
-      slope: 0.45,
-      vomitoryRow: 16,
+      tier: 0,
+      includes: isDeck(1, 2),
+      arrange: stack([1, 2], 0),
+      baseHeight: 1.2,
+      slope: 0.27,
+      curvature: 0.0035,
     },
-    { tier: 2, includes: isDeck(6), overhang: 15, rowsBelow: 26, baseHeight: 37.4, slope: 0.47 },
+    {
+      tier: 1,
+      includes: isDeck(3, 4),
+      arrange: stack([3, 4], MIDDLE_FRONT),
+      hasLedBand: true,
+      baseHeight: 12,
+      slope: 0.42,
+    },
     {
       tier: 2,
-      side: ESTE,
-      includes: isDeck(7),
-      overhang: 15,
-      rowsBelow: 36,
-      baseHeight: 43,
-      slope: 0.47,
+      includes: isDeck(5, 6, 7),
+      arrange: stack([5, 6, 7], UPPER_FRONT),
+      hasLedBand: true,
+      baseHeight: 22,
+      slope: 0.5,
+      curvature: 0.001,
+      vomitoryRow: 15,
     },
   ],
 });

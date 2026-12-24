@@ -11,6 +11,8 @@ import {
 export class RoofKit {
   steel = new Beams();
   concrete = new Beams();
+  /** Bars that glow at night in the colour of their material. */
+  pylonBeams = new Beams();
   lamps = [];
 
   constructor({ curve, root, materials }) {
@@ -65,6 +67,7 @@ export class RoofKit {
     const batches = [
       [this.steel, this.materials.beams],
       [this.concrete, this.materials.concreteBeams],
+      [this.pylonBeams, this.materials.yellowSteel],
     ];
     for (const [beams, material] of batches) {
       if (!beams.list.length) continue;

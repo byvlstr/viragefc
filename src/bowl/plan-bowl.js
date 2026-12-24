@@ -16,8 +16,9 @@ const NO_BLOCK = 1e9;
  *  - frontRow: convex outline of the first row, clockwise from the top left, when it cannot be
  *    worked out from the blocks
  *  - levels: [{ tier, side?, includes(name, x, z, deck), baseHeight, slope, curvature?, … }];
- *    when several levels share a tier, `rowsBelow` gives the rows of the ones underneath;
- *    `overhang` moves a level forward, above the one below (plans show them side by side)
+ *    `arrange(blocks, length)` moves the blocks, see deck-alignment.js; `seatPitch` and
+ *    `rowDepth` replace the ones of the stadium, for standing areas
+ *  - planMargin: how far in front of it, in metres (6 unless given; less for sharp corners)
  *  - planReach: how far from the first row the plan goes, in metres (70 unless given)
  *  - rowDepth, planDepthScale, aisleHalfWidth: found by tools/fit-capacity.mjs
  *
@@ -56,6 +57,7 @@ export function stadiumFromPlan(options) {
       points: front,
       landmarks: options.landmarks,
       reach: options.planReach ?? 70,
+      margin: options.planMargin,
     });
     stadium.curve = curve;
     stadium.surroundingsCurve = curve;
@@ -106,26 +108,22 @@ function frontLine(blocks) {
 function createSection(level, blocks, curve, fit) {
   const referenceOffset = 12;
   const length = curve.perimeter(referenceOffset);
-  const sectionBlocks = blocks
+  const plannedBlocks = blocks
     .filter((block) => level.includes(block.name, block.x, block.z, block.deck))
     .map((block) => {
       block.unrolled ??= {};
       block.unrolled[fit.depthScale] ??= unroll(block, curve, referenceOffset, length, fit);
-      const polygon = block.unrolled[fit.depthScale];
-      const { overhang } = level;
-      if (!overhang) return { name: block.name, polygon };
-      return {
-        name: block.name,
-        polygon: polygon.map(([along, offset]) => [along, offset - overhang]),
-      };
+      return { name: block.name, deck: block.deck, polygon: block.unrolled[fit.depthScale] };
     });
+  const sectionBlocks = level.arrange?.(plannedBlocks, length) ?? plannedBlocks;
+  const rowDepth = level.rowDepth ?? fit.rowDepth;
 
   const offsets = sectionBlocks
     .flatMap((block) => block.polygon.map((point) => point[1]))
     .sort((a, b) => a - b);
   const start = offsets[Math.floor(offsets.length * (level.frontQuantile ?? 0.03))];
   const end = offsets[offsets.length - 1];
-  const rowCount = Math.round((end - start) / fit.rowDepth);
+  const rowCount = Math.round((end - start) / rowDepth);
   return {
     isPolygonal: true,
     isRing: true,

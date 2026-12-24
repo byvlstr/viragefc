@@ -65,9 +65,9 @@
     "hash": "66e05372a5026515"
   },
   "lemans": {
-    "seats": 24956,
-    "blocks": 69,
-    "hash": "b5eccc6b33d3e46c"
+    "seats": 25068,
+    "blocks": 71,
+    "hash": "37803c4379a01dce"
   },
   "troyes": {
     "seats": 20410,
@@ -75,8 +75,13 @@
     "hash": "ffaf220b37329ae2"
   },
   "madrid": {
-    "seats": 78209,
+    "seats": 83232,
     "blocks": 265,
-    "hash": "651a818d2c2c892f"
+    "hash": "3972f5f825a0a21f"
+  },
+  "dortmund": {
+    "seats": 81348,
+    "blocks": 81,
+    "hash": "5b8e20f8521eb18b"
   }
 }

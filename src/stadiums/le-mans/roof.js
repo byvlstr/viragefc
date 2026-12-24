@@ -1,11 +1,5 @@
 import * as THREE from 'three';
-import {
-  evenPositions,
-  geometryFrom,
-  gridIndices,
-  scaleU,
-  sweepAlongCurve,
-} from '../../engine/geometry.js';
+import { evenPositions, scaleU, sweepAlongCurve } from '../../engine/geometry.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -21,20 +15,22 @@ const GLASS_BACK = 31;
 
 /** Cross-section of the shell, from the opening to the foot of the facade: [offset, height]. */
 const SHELL = [
-  [2.6, 25.4],
-  [GLASS_WIDTH, 26],
-  [21, 26.5],
-  [GLASS_BACK, 26.2],
-  [34.6, 25.3],
-  [37.2, 23.2],
-  [38.6, 20.2],
-  [38.9, 16.5],
-  [38.3, 12.6],
+  [2.6, 22.2],
+  [GLASS_WIDTH, 22.8],
+  [21, 23.3],
+  [GLASS_BACK, 23],
+  [34.6, 22.2],
+  [37.2, 20.4],
+  [38.6, 17.9],
+  [38.9, 14.8],
+  [38.3, 11.7],
   [37.2, 9],
 ];
 /** First point of the shell that belongs to the facade. */
 const FACADE_START = 5;
 const WALL_OFFSET = 34.4;
+/** Glazing behind the last row of the lower tier. */
+const LOUNGES = { offset: 22.4, low: 8, high: 14 };
 
 const COLOR = { truss: 0xe6e8ea, thin: 0xd9dcde, frame: 0xf1f2f3, column: 0xeceded };
 
@@ -45,7 +41,7 @@ export function buildRoof({ bowl, root, materials }) {
   addCornerTrusses(kit);
   addGroundFloor(kit);
   addRearWall(kit);
-  addLounge(kit);
+  addLounges(kit);
   kit.finish({ lampWidth: 1.8 });
 }
 
@@ -193,36 +189,26 @@ function addRearWall(kit) {
   const { curve, materials } = kit;
   const wall = [
     [33.2, 0],
-    [33.2, 22.4],
+    [33.2, 20.2],
   ];
   const rail = [
-    [32.4, 22.2],
-    [32.4, 22.6],
-    [33.3, 22.6],
+    [32.4, 20],
+    [32.4, 20.4],
+    [33.3, 20.4],
   ];
   const around = evenPositions(curve, 33, 240);
   kit.addSweep(around, wall, materials.wall);
   kit.addSweep(around, rail, materials.roofEdge, { castShadow: false });
 }
 
-/** Function room in the middle of the lower tier of the Est stand, as on the ticket plan. */
-function addLounge(kit) {
-  const { materials } = kit;
-  const [middle, width] = [0.35, 25.2];
-  const add = ([boxWidth, height, depth], material, y, z) =>
-    kit
-      .addSurface(new THREE.BoxGeometry(boxWidth, height, depth), material)
-      .position.set(middle, y, z);
-  add([width, 3.6, 6], materials.wall, 1.8, -51.4);
-  add([width, 3.2, 3], materials.darkGlass, 5.2, -52.9);
-  add([width + 0.6, 0.4, 4.6], materials.roofEdge, 7, -52.4);
-
-  // Glazed lounges between the two tiers, where the ring of boxes stops.
-  const [length, low, high, z] = [46.5, 7.8, 12, -60.9];
-  const glass = geometryFrom({
-    positions: [-23, low, z, -23, high, z, length - 23, low, z, length - 23, high, z],
-    uvs: [0, 0, 0, 1, 7, 0, 7, 1],
-    indices: gridIndices(2, 2),
-  });
+/** Lit lounges between the two tiers, seen as a thin dark line with windows. */
+function addLounges(kit) {
+  const { curve, materials } = kit;
+  const around = evenPositions(curve, LOUNGES.offset, 240);
+  const glass = sweepAlongCurve(curve, around, () => [
+    [LOUNGES.offset, LOUNGES.low],
+    [LOUNGES.offset, LOUNGES.high],
+  ]);
+  scaleU(glass, Math.round(curve.perimeter(LOUNGES.offset) / 7));
   kit.addSurface(glass, materials.boxes, { castShadow: false });
 }

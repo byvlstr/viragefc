@@ -123,9 +123,10 @@ export function superellipse({ halfLength, halfWidth, exponent, landmarks, reach
 
 /**
  * Any convex outline, given clockwise as seen from above. Corners become arcs once offset.
- * See `superellipse` for `landmarks`.
+ * See `superellipse` for `landmarks`. `margin` is how far in front of the outline a point may be:
+ * keep it small when the outline has sharp corners.
  */
-export function convexOutline({ points, landmarks, reach = 60 }) {
+export function convexOutline({ points, landmarks, reach = 60, margin }) {
   const size = points.length;
   const x = [];
   const z = [];
@@ -170,7 +171,7 @@ export function convexOutline({ points, landmarks, reach = 60 }) {
   for (let i = 1; i <= count; i++) {
     length[i] = length[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
   }
-  return curveFromTable({ x, z, angle, length }, count, landmarks, reach);
+  return curveFromTable({ x, z, angle, length }, count, landmarks, reach, margin);
 }
 
 /** Four straight, separate stands with open corners. `t` is interpolated across the gaps. */
@@ -255,7 +256,7 @@ function createTable(count) {
  * Builds the curve interface from sampled points with their normal angle and cumulative length.
  * The length of a parallel curve is `length + offset * turnedAngle`, so offsets stay exact.
  */
-function curveFromTable(table, count, landmarks, reach) {
+function curveFromTable(table, count, landmarks, reach, margin = 6) {
   const baseLength = table.length[count];
   const turnedAngle = table.angle[count] - table.angle[0];
 
@@ -270,7 +271,7 @@ function curveFromTable(table, count, landmarks, reach) {
       const sin = Math.sin(table.angle[i]);
       const along = dx * cos + dz * sin;
       const across = Math.abs(-dx * sin + dz * cos);
-      const inReach = along > -6 && along < reach && Math.hypot(dx, dz) < reach + 2;
+      const inReach = along > -margin && along < reach && Math.hypot(dx, dz) < reach + 2;
       if (inReach && across < bestDistance) {
         bestDistance = across;
         best = i;

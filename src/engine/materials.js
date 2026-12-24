@@ -259,6 +259,23 @@ export function createMaterials() {
     silverRoof: doubleSided({ color: 0x9aa3ad, roughness: 0.5, metalness: 0.35 }),
     bronze: doubleSided({ color: 0x5c4a3c, roughness: 0.5, metalness: 0.4 }),
 
+    // Dortmund
+    yellowSteel: doubleSided({
+      color: 0xf2c200,
+      roughness: 0.5,
+      emissive: 0xffb800,
+      emissiveIntensity: 0,
+    }),
+    litGlass: doubleSided({
+      color: 0xb9c6c8,
+      map: panelTexture(),
+      roughness: 0.25,
+      envMapIntensity: 0.9,
+      emissive: 0xe8f4f0,
+      emissiveIntensity: 0,
+    }),
+    slateCladding: doubleSided({ color: 0x3d4146, roughness: 0.6, envMapIntensity: 0.6 }),
+
     // Monaco and dense city districts
     roofTile: doubleSided({
       color: 0xc9654c,
