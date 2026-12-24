@@ -58,7 +58,7 @@ test('the stadium picker searches, moves with the keyboard and changes stadium',
   const cities = () => page.$$eval('.stadium-item b', (list) => list.map((b) => b.textContent));
   assert.equal((await cities()).length, STADIUM_KEYS.length);
   await page.fill('#stadium-search', 'allemagne');
-  assert.deepEqual(await cities(), ['Dortmund', 'Munich']);
+  assert.deepEqual(await cities(), ['Dortmund', 'Leverkusen', 'Munich']);
   await page.fill('#stadium-search', 'zzz');
   assert.ok(await page.isVisible('#stadium-none'));
   await page.fill('#stadium-search', 'monaco');

@@ -16,7 +16,7 @@ const NO_BLOCK = 1e9;
  *  - frontRow: convex outline of the first row, clockwise from the top left, when it cannot be
  *    worked out from the blocks
  *  - levels: [{ tier, side?, includes(name, x, z, deck), baseHeight, slope, curvature?, … }];
- *    `arrange(blocks, length)` moves the blocks, see deck-alignment.js; `seatPitch` and
+ *    `arrange(blocks, length, ring)` moves the blocks, see deck-alignment.js; `seatPitch` and
  *    `rowDepth` replace the ones of the stadium, for standing areas
  *  - planMargin: how far in front of it, in metres (6 unless given; less for sharp corners)
  *  - planReach: how far from the first row the plan goes, in metres (70 unless given)
@@ -115,7 +115,8 @@ function createSection(level, blocks, curve, fit) {
       block.unrolled[fit.depthScale] ??= unroll(block, curve, referenceOffset, length, fit);
       return { name: block.name, deck: block.deck, polygon: block.unrolled[fit.depthScale] };
     });
-  const sectionBlocks = level.arrange?.(plannedBlocks, length) ?? plannedBlocks;
+  const sectionBlocks =
+    level.arrange?.(plannedBlocks, length, { curve, referenceOffset }) ?? plannedBlocks;
   const rowDepth = level.rowDepth ?? fit.rowDepth;
 
   const offsets = sectionBlocks

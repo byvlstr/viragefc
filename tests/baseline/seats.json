@@ -83,5 +83,10 @@
     "seats": 81348,
     "blocks": 81,
     "hash": "5b8e20f8521eb18b"
+  },
+  "leverkusen": {
+    "seats": 30179,
+    "blocks": 73,
+    "hash": "0d87489a6fbcb1f7"
   }
 }

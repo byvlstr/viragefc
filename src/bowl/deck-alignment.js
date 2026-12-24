@@ -76,3 +76,37 @@ export function scaleDepth(blocks, factor) {
     polygon: block.polygon.map(([along, offset]) => [along, offset * factor]),
   }));
 }
+
+/** Removes the rows of the blocks beyond an offset. */
+export function limitDepth(blocks, limit) {
+  return blocks.map((block) => ({
+    ...block,
+    polygon: block.polygon.map(([along, offset]) => [along, Math.min(offset, limit)]),
+  }));
+}
+
+/** Offset at which a curve reaches a distance from the centre spot. */
+export function offsetAtRadius(curve, t, radius) {
+  const [x, z, normalX, normalZ] = curve.pointAt(t, 0);
+  const towards = x * normalX + z * normalZ;
+  return Math.sqrt(towards ** 2 - x ** 2 - z ** 2 + radius ** 2) - towards;
+}
+
+/** Cuts the blocks that go beyond a circle around the centre spot, for round stadiums. */
+export function limitRadius(blocks, radius, { curve, referenceOffset }) {
+  const limitAt = (along) =>
+    offsetAtRadius(curve, curve.fromArcLength(along, referenceOffset), radius);
+  return blocks.map((block) => {
+    const polygon = block.polygon.flatMap((from, i) => {
+      const to = block.polygon[(i + 1) % block.polygon.length];
+      const steps = Math.max(1, Math.ceil(Math.abs(to[0] - from[0]) / (STEP * 2)));
+      return Array.from({ length: steps }, (_, k) => {
+        const share = k / steps;
+        const along = from[0] + (to[0] - from[0]) * share;
+        const offset = from[1] + (to[1] - from[1]) * share;
+        return [along, Math.min(offset, limitAt(along))];
+      });
+    });
+    return { ...block, polygon };
+  });
+}

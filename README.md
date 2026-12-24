@@ -22,25 +22,26 @@ The game is in French.
 
 ## Stadiums
 
-| Stadium      |  Seats |
-| ------------ | -----: |
-| 🇫🇷 Marseille | 67,206 |
-| 🇫🇷 Lyon      | 59,270 |
-| 🇫🇷 Lille     | 50,194 |
-| 🇫🇷 Paris     | 47,932 |
-| 🇫🇷 Lens      | 38,223 |
-| 🇫🇷 Nice      | 36,151 |
-| 🇫🇷 Toulouse  | 33,130 |
-| 🇫🇷 Rennes    | 29,786 |
-| 🇫🇷 Le Mans   | 25,068 |
-| 🇫🇷 Troyes    | 20,410 |
-| 🇫🇷 Paris 2   | 20,045 |
-| 🇫🇷 Lorient   | 18,096 |
-| 🇫🇷 Brest     | 15,155 |
-| 🇪🇸 Madrid    | 83,232 |
-| 🇩🇪 Dortmund  | 81,348 |
-| 🇩🇪 Munich    | 75,074 |
-| 🇲🇨 Monaco    | 16,352 |
+| Stadium       |  Seats |
+| ------------- | -----: |
+| 🇫🇷 Marseille  | 67,206 |
+| 🇫🇷 Lyon       | 59,270 |
+| 🇫🇷 Lille      | 50,194 |
+| 🇫🇷 Paris      | 47,932 |
+| 🇫🇷 Lens       | 38,223 |
+| 🇫🇷 Nice       | 36,151 |
+| 🇫🇷 Toulouse   | 33,130 |
+| 🇩🇪 Leverkusen | 30,179 |
+| 🇫🇷 Rennes     | 29,786 |
+| 🇫🇷 Le Mans    | 25,068 |
+| 🇫🇷 Troyes     | 20,410 |
+| 🇫🇷 Paris 2    | 20,045 |
+| 🇫🇷 Lorient    | 18,096 |
+| 🇫🇷 Brest      | 15,155 |
+| 🇪🇸 Madrid     | 83,232 |
+| 🇩🇪 Dortmund   | 81,348 |
+| 🇩🇪 Munich     | 75,074 |
+| 🇲🇨 Monaco     | 16,352 |
 
 ## Run it yourself
 

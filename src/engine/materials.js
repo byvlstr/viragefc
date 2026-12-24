@@ -276,6 +276,15 @@ export function createMaterials() {
     }),
     slateCladding: doubleSided({ color: 0x3d4146, roughness: 0.6, envMapIntensity: 0.6 }),
 
+    // Leverkusen
+    clearSheets: translucent({
+      color: 0xf1f4f6,
+      opacity: 0.66,
+      roughness: 0.35,
+      emissive: 0xf4f8ff,
+      emissiveIntensity: 0.05,
+    }),
+
     // Monaco and dense city districts
     roofTile: doubleSided({
       color: 0xc9654c,
