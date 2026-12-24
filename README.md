@@ -32,7 +32,7 @@ The game is in French.
 | 🇫🇷 Nice      | 36,151 |
 | 🇫🇷 Toulouse  | 33,130 |
 | 🇫🇷 Rennes    | 29,786 |
-| 🇫🇷 Le Mans   | 24,956 |
+| 🇫🇷 Le Mans   | 25,068 |
 | 🇫🇷 Troyes    | 20,410 |
 | 🇫🇷 Paris 2   | 20,045 |
 | 🇫🇷 Lorient   | 18,096 |
