@@ -183,6 +183,7 @@ function fillPolygonalSection(bowl, section) {
     .filter(Boolean);
   section.rowIntervals = mergeRowIntervals(section, placed);
   if (section.vomitoryRow !== undefined) addVomitories(section);
+  if (section.aisleVomitories) addAisleVomitories(section);
 
   for (const block of placed) {
     for (let row = 0; row < section.rowCount; row++) {
@@ -325,5 +326,27 @@ function addVomitories(section) {
         toRow: vomitoryRow + 4,
       });
     }
+  }
+}
+
+/**
+ * Opens an entrance on some aisles inside the blocks. `aisleVomitories` lists the first row of
+ * each one, turn by turn along the ring; null leaves the aisle as it is.
+ */
+function addAisleVomitories({ aisleVomitories, middleAisles, rowCount, rowIntervals, cutouts }) {
+  const isSeated = (along, row) =>
+    rowIntervals[row]?.some(([from, to]) => along - 2 > from && along + 2 < to);
+  const aisles = [...middleAisles].sort((a, b) => a.along - b.along);
+  let turn = 0;
+  for (const { along } of aisles) {
+    const fromRow = aisleVomitories[turn % aisleVomitories.length];
+    if (fromRow === null) {
+      turn++;
+      continue;
+    }
+    const toRow = fromRow + 4;
+    if (toRow >= rowCount || !isSeated(along, fromRow - 1) || !isSeated(along, toRow)) continue;
+    cutouts.push({ along, halfWidth: 1.6, fromRow, toRow });
+    turn++;
   }
 }

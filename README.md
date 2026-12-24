@@ -30,11 +30,13 @@ The game is in French.
 | 🇫🇷 Paris     | 47,932 |
 | 🇫🇷 Lens      | 38,223 |
 | 🇫🇷 Nice      | 36,151 |
+| 🇫🇷 Toulouse  | 33,130 |
 | 🇫🇷 Rennes    | 29,786 |
+| 🇫🇷 Le Mans   | 24,956 |
 | 🇫🇷 Paris 2   | 20,045 |
 | 🇫🇷 Lorient   | 18,096 |
 | 🇫🇷 Brest     | 15,155 |
-| 🇩🇪 Munich    | 70,034 |
+| 🇩🇪 Munich    | 75,074 |
 | 🇲🇨 Monaco    | 16,352 |
 
 ## Run it yourself

@@ -9,7 +9,7 @@ export const munich = {
   key: 'munich',
   country: 'de',
   city: 'Munich',
-  officialCapacity: 70000,
+  officialCapacity: 75000,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],
   endSides: [1, 3],
@@ -58,7 +58,7 @@ export const munich = {
   curve,
   sections,
   sideLimits: [1.5, 3.427, 5.57, 7.48],
-  seatPitch: 0.5,
+  seatPitch: 0.467,
   aisleHalfWidth: 0.6,
   maxBlockWidth: 12.5,
   halfLength: 59.5,

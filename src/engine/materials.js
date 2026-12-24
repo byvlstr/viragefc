@@ -148,7 +148,7 @@ export function createMaterials() {
       color: 0xeef1f4,
       roughness: 0.38,
       envMapIntensity: 0.9,
-      emissive: 0xdc052d,
+      emissive: 0xf4f7ff,
       emissiveIntensity: 0,
     }),
     cushionRoof: doubleSided({ color: 0xe3e9ee, roughness: 0.42, envMapIntensity: 0.8 }),
@@ -216,6 +216,37 @@ export function createMaterials() {
       roughness: 0.85,
       envMapIntensity: 0.6,
     }),
+
+    // Toulouse
+    stretchedCanvas: doubleSided({
+      color: 0xe9e6df,
+      roughness: 0.75,
+      envMapIntensity: 0.7,
+      emissive: 0xfff6e6,
+      emissiveIntensity: 0.1,
+    }),
+    plumCladding: doubleSided({ color: 0x4a2b3c, roughness: 0.7, envMapIntensity: 0.6 }),
+    yellowPanel: doubleSided({ color: 0xe8c400, roughness: 0.6 }),
+    river: solid({ color: 0x47605a, roughness: 0.12, metalness: 0.25 }),
+    trainingGrass: solid({ color: 0x4f8a35, roughness: 1 }),
+
+    // Le Mans
+    tealGlass: translucent({
+      color: 0xb4dbd8,
+      opacity: 0.55,
+      roughness: 0.15,
+      metalness: 0.05,
+      emissive: 0xe4fffb,
+      emissiveIntensity: 0.05,
+    }),
+    ribbedShell: doubleSided({
+      color: 0xe3e5e7,
+      map: panelTexture(),
+      roughness: 0.5,
+      envMapIntensity: 0.8,
+    }),
+    goldPanel: doubleSided({ color: 0xf0b81c, roughness: 0.65 }),
+    amberPanel: doubleSided({ color: 0xe4682a, roughness: 0.65 }),
 
     // Monaco and dense city districts
     roofTile: doubleSided({

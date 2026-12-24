@@ -46,7 +46,7 @@ function addTerraces(curve, root, materials) {
   add(glazedBase, materials.darkGlass);
   for (let i = 0; i < 14; i++) {
     const [x, z, normalX, normalZ] = curve.pointAt(2.95 + i * 0.06, 84.2);
-    const panel = addMesh(root, new THREE.BoxGeometry(6.5, 2.6, 0.3), materials.redPanel, {
+    const panel = addMesh(root, new THREE.BoxGeometry(6.5, 2.6, 0.3), materials.roofEdge, {
       castShadow: true,
     });
     panel.position.set(x, 1.5, z);

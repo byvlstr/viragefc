@@ -43,6 +43,7 @@ export function buildLandscape({ stadium, curve, offset, root, materials }) {
     count: trees.count ?? 900,
     start: offset + (trees.clearance ?? (city ? 66 : 54)),
     spread: trees.spread ?? 330,
+    isFree: trees.isFree,
   });
   addRidges(root, ridges, ridgeColors);
   addDistantBuildings(root, random);
@@ -76,7 +77,8 @@ function foliageGeometry() {
   return geometry;
 }
 
-function addTrees({ curve, root, random, count, start, spread }) {
+/** `isFree(x, z)` keeps the trees away from what surrounds the stadium. */
+function addTrees({ curve, root, random, count, start, spread, isFree = () => true }) {
   const foliage = new THREE.InstancedMesh(
     foliageGeometry(),
     new THREE.MeshLambertMaterial(),
@@ -92,7 +94,7 @@ function addTrees({ curve, root, random, count, start, spread }) {
   for (let i = 0; i < count; i++) {
     const t = random() * 8;
     const [x, z] = curve.pointAt(t, start + Math.pow(random(), 1.6) * spread);
-    const size = 2.2 + random() * 3.2;
+    const size = (2.2 + random() * 3.2) * (isFree(x, z) ? 1 : 1e-4);
     helper.position.set(x, size * 1.55, z);
     helper.scale.set(size, size * (1 + random() * 0.5), size);
     helper.rotation.y = random() * 6;

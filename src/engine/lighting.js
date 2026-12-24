@@ -74,7 +74,7 @@ const TIMES = {
     },
     redNeon: [1.05, 0.002, 0.014],
     ceilingSlit: 0xd9c4c0,
-    cushionFacade: { color: 0xd98a90, glow: 0.4 },
+    cushionFacade: { color: 0xe6e8ea, glow: 0.3 },
     cushionRoof: 0xd9dde2,
   },
   nuit: {
@@ -108,8 +108,8 @@ const TIMES = {
     },
     redNeon: [1.15, 0.002, 0.016],
     ceilingSlit: 0x9aa4b4,
-    cushionFacade: { color: 0x74121e, glow: 0.42 },
-    cushionRoof: 0x7d848c,
+    cushionFacade: { color: 0xc9ced4, glow: 0.5 },
+    cushionRoof: 0xd3d7dc,
   },
 };
 

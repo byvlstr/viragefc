@@ -25,9 +25,9 @@
     "hash": "5ecfcde2e6f29bcd"
   },
   "munich": {
-    "seats": 70034,
+    "seats": 75074,
     "blocks": 140,
-    "hash": "9112b62c8a625388"
+    "hash": "161203e3eed260ca"
   },
   "paris2": {
     "seats": 20045,
@@ -58,5 +58,15 @@
     "seats": 15155,
     "blocks": 45,
     "hash": "15df61c422feca77"
+  },
+  "toulouse": {
+    "seats": 33130,
+    "blocks": 39,
+    "hash": "66e05372a5026515"
+  },
+  "lemans": {
+    "seats": 24956,
+    "blocks": 69,
+    "hash": "b5eccc6b33d3e46c"
   }
 }
