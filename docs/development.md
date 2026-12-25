@@ -39,6 +39,8 @@ src/
   video/         vertical video of a tifo
   styles/        style sheets
   brand/         logo
+  fonts/         font of the interface and of the tifo texts
+  sponsors.json  fake sponsors of the LED boards, the same in every stadium
 scripts/         build
 tools/           from the picture of a seating plan to a stadium
 tests/           unit/ (Node) and browser/ (Playwright)
@@ -58,7 +60,8 @@ own folder. See [Adding a stadium](adding-a-stadium.md).
 
 ## The website
 
-The page is `index.html`; the sounds are separate files, loaded once the game is visible. Every push
+The page is `index.html`; the font and the sounds are separate files, and the sounds are loaded once
+the game is visible. Nothing is loaded from another site. Every push
 to `main` runs the checks, builds `dist/site` and publishes it on GitHub Pages at
 [viragefc.com](https://viragefc.com) (`.github/workflows/publish.yml`).
 

@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import SPONSORS from '../sponsors.json';
 
 const FONT_FAMILY = '"Saira Semi Condensed",Arial Narrow,Arial';
 const font = (size, weight = 800) => `${weight} ${size}px ${FONT_FAMILY}`;
-const BOARD = { width: 2048, height: 64 };
+/** Drawing of one sponsor. The boards hold them all, side by side. */
+const SPONSOR = { width: 640, height: 64 };
+/** Sponsors along one pass of the texture on a board, see `boards.js`. */
+const SPONSORS_PER_PASS = 3;
 const SCREEN = { width: 1024, height: 576 };
 
 function createCanvas({ width, height }) {
@@ -27,8 +31,12 @@ export class Displays {
   score = 0;
 
   constructor() {
-    this.boards = createCanvas(BOARD);
+    this.boards = createCanvas({
+      width: SPONSOR.width * SPONSORS.length,
+      height: SPONSOR.height,
+    });
     this.boards.texture.wrapS = THREE.RepeatWrapping;
+    this.boards.texture.repeat.x = SPONSORS_PER_PASS / SPONSORS.length;
     this.boardMaterial = new THREE.MeshBasicMaterial({
       map: this.boards.texture,
       side: THREE.DoubleSide,
@@ -44,17 +52,18 @@ export class Displays {
     this.showScore();
   }
 
+  /** The same sponsors in every stadium. */
   drawBoards() {
     const { context, texture } = this.boards;
-    const { accent, accentAlt, boards } = this.stadium;
-    context.fillStyle = accentAlt;
-    context.fillRect(0, 0, BOARD.width, BOARD.height);
-    context.fillStyle = accent;
-    context.fillRect(0, 0, 683, BOARD.height);
-    context.fillRect(1366, 0, 682, BOARD.height);
+    const { width, height } = SPONSOR;
     context.font = font(44);
     centreText(context);
-    boards.forEach((text, index) => context.fillText(text, 341 + index * 683, 34));
+    SPONSORS.forEach(({ name, color, textColor }, index) => {
+      context.fillStyle = color;
+      context.fillRect(index * width, 0, width, height);
+      context.fillStyle = textColor;
+      context.fillText(name.toUpperCase(), (index + 0.5) * width, 34, width - 40);
+    });
     texture.needsUpdate = true;
   }
 
@@ -94,7 +103,7 @@ export class Displays {
 
   /** Scrolls the boards. */
   update(seconds) {
-    const { offset } = this.boards.texture;
-    offset.x = (offset.x + seconds * 0.018) % 1;
+    const { offset, repeat } = this.boards.texture;
+    offset.x = (offset.x + seconds * 0.018 * repeat.x) % 1;
   }
 }

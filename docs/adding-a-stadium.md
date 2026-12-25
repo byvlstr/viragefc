@@ -23,18 +23,18 @@ python3 tools/plan_to_game.py blocks.json src/stadiums/nantes/plan.json '{"12": 
 
 Create `src/stadiums/nantes/index.js`. `paris-2` is the simplest model. The main settings are:
 
-| Setting                       | Meaning                                                                                                    |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `key`                         | Short name used in saved files. Never change it afterwards.                                                |
-| `country`                     | Code of the country: see `src/stadiums/countries.js`, and add it there if it is new                        |
-| `sides`                       | Names of the stands: top, right, bottom, left of the plan                                                  |
-| `endSides`, `homeSide`        | The two ends, and the one of the home fans                                                                 |
-| `benchSide`                   | 1 when the dugouts are at the bottom of the plan, -1 at the top                                            |
-| `palette`, `accent`, `boards` | Colours of the tifo, of the interface, and texts of the LED boards                                         |
-| `openingTifo`                 | Tifo shown at the first visit                                                                              |
-| `landmarks`                   | Eight points of the front row: middle of the top side, corner, middle of the right side, corner… clockwise |
-| `levels`                      | One entry per tier: which blocks, height of the first row, slope                                           |
-| `screens`, `landscape`        | Giant screens (`src/engine/screens.js`), city, trees and hills                                             |
+| Setting                | Meaning                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `key`                  | Short name used in saved files. Never change it afterwards.                                                |
+| `country`              | Code of the country: see `src/stadiums/countries.js`, and add it there if it is new                        |
+| `sides`                | Names of the stands: top, right, bottom, left of the plan                                                  |
+| `endSides`, `homeSide` | The two ends, and the one of the home fans                                                                 |
+| `benchSide`            | 1 when the dugouts are at the bottom of the plan, -1 at the top                                            |
+| `palette`, `accent`    | Colours of the tifo and of the interface                                                                   |
+| `openingTifo`          | Tifo shown at the first visit                                                                              |
+| `landmarks`            | Eight points of the front row: middle of the top side, corner, middle of the right side, corner… clockwise |
+| `levels`               | One entry per tier: which blocks, height of the first row, slope                                           |
+| `screens`, `landscape` | Giant screens (`src/engine/screens.js`), city, trees and hills                                             |
 
 Add the stadium to the list in `src/stadiums/index.js`. The picker, the menus, the website and the
 tests find it on their own.

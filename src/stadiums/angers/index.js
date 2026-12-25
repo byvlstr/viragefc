@@ -25,7 +25,6 @@ export const angers = {
   seatColor: 0x1d1e21,
   wallColor: 0x8b8e92,
   crowdColors: [0x1b1c20, 0x1b1c20, 0x1b1c20, 0xf0f0f2, 0xf0f0f2, 0x2a2c30, 0x5c6270, 0x6d1f28],
-  boards: ['ALLEZ ANGERS', 'ANGERS', 'TRIBUNE COLOMBIER'],
   defaultText: 'ANGERS',
   openingTifo: [
     {

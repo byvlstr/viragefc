@@ -69,7 +69,6 @@ export const troyes = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xc4c6c8,
   crowdColors: [0x0b6fb8, 0x0b6fb8, 0x2c86c8, 0x10233f, 0xf0f0f2, 0xf0f0f2, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ TROYES', 'TROYES', "ICI C'EST TROYES"],
   defaultText: 'TROYES',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [blue, white, blue], count: 11 },

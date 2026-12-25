@@ -51,7 +51,6 @@ export const leMans = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xbcbdbe,
   crowdColors: [0xc9151f, 0xc9151f, 0xa80f1a, 0xefb71b, 0xefb71b, 0xf0f0f2, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ LE MANS', 'LE MANS', 'SANG ET OR'],
   defaultText: 'LE MANS',
   openingTifo: [
     { pattern: 'stripes', zone: `s${SUD}`, tier: 'all', colors: [red, gold, red], count: 13 },

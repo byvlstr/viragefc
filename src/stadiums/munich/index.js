@@ -25,7 +25,6 @@ export const munich = {
   seatColorAt: (seat) => [0xc9cdd2, 0xc4112b, 0xa9aeb5][seat.tier],
   wallColor: 0xaeb2b6,
   crowdColors: [0xd0122f, 0xd0122f, 0xb00c26, 0xd0122f, 0xf2f2f4, 0xf2f2f4, 0x20242c, 0x4a5a78],
-  boards: ['FORZA MÜNCHEN', 'MÜNCHEN', 'SÜDKURVE'],
   defaultText: 'MÜNCHEN',
   openingTifo: [
     { pattern: 'stripes', zone: 's3', tier: 'all', colors: [red, white, red], count: 13 },

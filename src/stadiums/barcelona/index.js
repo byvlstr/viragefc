@@ -65,7 +65,6 @@ export const barcelona = stadiumFromPlan({
   seatColorAt,
   wallColor: 0x6f7480,
   crowdColors: [0xa50044, 0xa50044, 0x8a1538, 0x004d98, 0x004d98, 0x1c1d22, 0xf0f0f2, 0x5c6270],
-  boards: ['FORÇA BARÇA', 'BARCELONA', 'GOL NORD'],
   defaultText: 'BARCELONA',
   openingTifo: [
     {

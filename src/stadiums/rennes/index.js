@@ -48,7 +48,6 @@ export const rennes = stadiumFromPlan({
   seatColor: 0xcf1626,
   wallColor: 0xa9abae,
   crowdColors: [0xc8121f, 0xc8121f, 0xa80f1a, 0x17181b, 0x17181b, 0x24262c, 0xf0f0f2, 0x5c6270],
-  boards: ['ALLEZ RENNES', 'ROAZHON', 'ROUGE ET NOIR'],
   defaultText: 'RENNES',
   openingTifo: [
     { pattern: 'stripes', zone: 's3', tier: 'all', colors: [red, black, red], count: 11 },

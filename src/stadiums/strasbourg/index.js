@@ -55,7 +55,6 @@ export const strasbourg = stadiumFromPlan({
   seatColorAt: () => 0x1d56a5,
   wallColor: 0xc9cacb,
   crowdColors: [0x0a62b8, 0x0a62b8, 0x2f8fd8, 0x0d2347, 0xf0f0f2, 0xf0f0f2, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ RACING', 'STRASBOURG', 'TRIBUNE OUEST'],
   defaultText: 'STRASBOURG',
   openingTifo: [
     { pattern: 'stripes', zone: `s${OUEST}`, tier: 'all', colors: [blue, white, blue], count: 11 },

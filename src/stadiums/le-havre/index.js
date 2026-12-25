@@ -48,7 +48,6 @@ export const leHavre = stadiumFromPlan({
   seatColorAt: () => 0x2c61a6,
   wallColor: 0xc8cacb,
   crowdColors: [0x7cc3ec, 0x7cc3ec, 0x4a9fd6, 0x14264f, 0x14264f, 0xf0f0f2, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ LE HAVRE', 'LE HAVRE', 'CIEL ET MARINE'],
   defaultText: 'LE HAVRE',
   openingTifo: [
     { pattern: 'stripes', zone: `s${NORD}`, tier: 'all', colors: [sky, navy, sky], count: 11 },

@@ -72,7 +72,6 @@ export const leverkusen = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xcfd1d3,
   crowdColors: [0xd3141c, 0xd3141c, 0xb01018, 0x17181a, 0x17181a, 0x2a2c30, 0xf0f0f2, 0x5c6270],
-  boards: ['HEJA LEVERKUSEN', 'LEVERKUSEN', 'NORDKURVE'],
   defaultText: 'LEVERKUSEN',
   openingTifo: [
     { pattern: 'stripes', zone: `s${NORD}`, tier: 'all', colors: [red, black, red], count: 13 },

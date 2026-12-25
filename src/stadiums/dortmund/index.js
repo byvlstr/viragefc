@@ -82,7 +82,6 @@ export const dortmund = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xa9abad,
   crowdColors: [0xf4d200, 0xf4d200, 0xf4d200, 0xe0be00, 0x17181a, 0x17181a, 0x2a2c30, 0xe8e8ea],
-  boards: ['HEJA DORTMUND', 'DORTMUND', 'DIE GELBE WAND'],
   defaultText: 'DORTMUND',
   openingTifo: [
     { pattern: 'solid', zone: `s${SUED}`, tier: 'all', colors: [yellow, black, white] },

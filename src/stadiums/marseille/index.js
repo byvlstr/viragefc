@@ -25,7 +25,6 @@ export const marseille = {
   seatColor: 0xdde6ee,
   wallColor: 0xb9bdc1,
   crowdColors: [0xf4f6f8, 0xf4f6f8, 0xf4f6f8, 0x2a9fdc, 0x2a9fdc, 0x1b3a5c, 0x23262e, 0x8d97a3],
-  boards: ['ALLEZ MARSEILLE', 'MARSEILLE', 'ALLEZ L’OM'],
   defaultText: 'MARSEILLE',
   openingTifo: [
     {

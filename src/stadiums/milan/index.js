@@ -60,7 +60,6 @@ export const milan = stadiumFromPlan({
   seatColorAt: (seat) => SEAT_COLORS[standOf(seat)],
   wallColor: 0xb9b5a8,
   crowdColors: [0xc4122f, 0xc4122f, 0x0b4ea2, 0x0b4ea2, 0x17181b, 0x24262c, 0xf0f0f2, 0x5c6270],
-  boards: ['CURVA SUD', 'MILANO', 'CURVA NORD'],
   defaultText: 'MILANO',
   openingTifo: [
     { pattern: 'stripes', zone: `s${BLU}`, tier: 'all', colors: [red, black, red], count: 13 },

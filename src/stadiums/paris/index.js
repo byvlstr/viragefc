@@ -22,7 +22,6 @@ export const paris = {
   seatColor: 0x23398f,
   wallColor: 0x9a9c9e,
   crowdColors: [0x14265f, 0x14265f, 0x1b3180, 0x10193a, 0xc4202f, 0xf2f2f4, 0x23262e, 0x6d7482],
-  boards: ['ICI C’EST PARIS', 'PARIS', 'ALLEZ PARIS'],
   defaultText: 'PARIS',
   openingTifo: [
     { pattern: 'stripes', zone: 's3', tier: 'all', colors: [blue, red, blue], count: 9 },

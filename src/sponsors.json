@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Super Vélo",
+    "color": "#0a7a3d",
+    "textColor": "#ffffff"
+  },
+  {
+    "name": "Marque de sport",
+    "color": "#16181c",
+    "textColor": "#ffffff"
+  },
+  {
+    "name": "Travaux 24/7",
+    "color": "#ffc21a",
+    "textColor": "#16181c"
+  },
+  {
+    "name": "Burgers délicieux",
+    "color": "#c8201f",
+    "textColor": "#ffffff"
+  },
+  {
+    "name": "Pronostics entre amis",
+    "color": "#5b2ca0",
+    "textColor": "#ffffff"
+  },
+  {
+    "name": "Chaîne TV",
+    "color": "#0b5bc4",
+    "textColor": "#ffffff"
+  }
+]

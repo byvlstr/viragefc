@@ -42,7 +42,6 @@ export const lorient = stadiumFromPlan({
   seatColorAt: (seat) => (isVisitorSeat(seat) ? 0x2f6fb5 : 0xf0642a),
   wallColor: 0xc3c4c4,
   crowdColors: [0xf06a20, 0xf06a20, 0xd95a14, 0x17181b, 0x17181b, 0x2a2c31, 0xf0f0f2, 0x5e6470],
-  boards: ['ALLEZ LORIENT', 'LORIENT', 'ALLEZ LES MERLUS'],
   defaultText: 'LORIENT',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [orange, black, orange], count: 11 },

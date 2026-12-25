@@ -32,7 +32,6 @@ for (const key of TESTED_KEYS) {
     for (const color of [...stadium.palette, stadium.accent, stadium.accentAlt]) {
       assert.match(color, COLOR);
     }
-    assert.equal(stadium.boards.length, 3);
     assert.ok(stadium.openingTifo.length > 0);
     assert.equal(typeof stadium.buildRoof, 'function');
   });

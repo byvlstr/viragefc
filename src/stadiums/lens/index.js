@@ -23,7 +23,6 @@ export const lens = {
   seatColor: 0x4a4c50,
   wallColor: 0xd9dcdf,
   crowdColors: [0xe9b800, 0xe9b800, 0xc4141f, 0xa30f1a, 0x1b1c20, 0x24262c, 0xe8e8ea, 0x555a66],
-  boards: ['ALLEZ LENS', 'LENS', 'SANG ET OR'],
   defaultText: 'LENS',
   openingTifo: [
     { pattern: 'stripes', zone: 's0', tier: 'all', colors: [red, gold, red], count: 11 },

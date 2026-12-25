@@ -25,7 +25,6 @@ export const liverpool = {
   seatColor: 0xb8121f,
   wallColor: 0xc3c6c8,
   crowdColors: [0xc8102e, 0xc8102e, 0xc8102e, 0x9a0c22, 0xf0f0f2, 0x1b1c20, 0x2a2c30, 0x5c6270],
-  boards: ['COME ON REDS', 'LIVERPOOL', 'THE KOP'],
   defaultText: 'LIVERPOOL',
   openingTifo: [
     { pattern: 'stripes', zone: `s${KOP}`, tier: 'all', colors: [red, white, gold], count: 11 },

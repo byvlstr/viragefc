@@ -25,7 +25,6 @@ export const nice = {
   flareColor: 0xff2a18,
   seatColor: 0xb9bcc2,
   crowdColors: [0xc4122a, 0xc4122a, 0x9f1022, 0x17181b, 0x17181b, 0x24262c, 0xe8e8ea, 0x555a66],
-  boards: ['ISSA NISSA', 'NICE', 'ALLEZ LE GYM'],
   defaultText: 'NISSA',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [red, black, red], count: 12 },

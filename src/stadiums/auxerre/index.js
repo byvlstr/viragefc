@@ -48,7 +48,6 @@ export const auxerre = {
   seatColorAt,
   wallColor: 0xd4d6d6,
   crowdColors: [0x1d4fc0, 0x1d4fc0, 0xf0f0f2, 0xf0f0f2, 0xf0f0f2, 0x0d2350, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ AUXERRE', 'AUXERRE', 'TRIBUNE VAUX'],
   defaultText: 'AUXERRE',
   openingTifo: [
     {

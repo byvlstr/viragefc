@@ -84,7 +84,6 @@ export const toulouse = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xc6c7ca,
   crowdColors: [0x5b2a91, 0x5b2a91, 0x4a2178, 0x7c54b0, 0xf0f0f2, 0xf0f0f2, 0x24262c, 0x5c6270],
-  boards: ['ALLEZ TOULOUSE', 'TOULOUSE', 'ALLEZ LES VIOLETS'],
   defaultText: 'TOULOUSE',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [violet, white, violet], count: 13 },

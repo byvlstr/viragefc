@@ -43,7 +43,6 @@ export const brest = stadiumFromPlan({
   seatColorAt,
   wallColor: 0xc9cbcc,
   crowdColors: [0xcf1626, 0xcf1626, 0xb01020, 0xf0f0f2, 0xf0f0f2, 0x24262c, 0x3a3e46, 0x5c6270],
-  boards: ['ALLEZ BREST', 'BREST', 'ALLEZ LES TI-ZEFS'],
   defaultText: 'BREST',
   openingTifo: [
     { pattern: 'stripes', zone: 's3', tier: 'all', colors: [red, white, red], count: 9 },

@@ -39,7 +39,6 @@ export const lyon = {
   screenColor: '#0f2560',
   seatColorAt,
   crowdColors: [0xd0202e, 0xd0202e, 0x1a3f94, 0x1a3f94, 0xf4f4f6, 0xf4f4f6, 0x20232b, 0x5a6172],
-  boards: ['ALLEZ LES GONES', 'LYON', 'DÉCINES-CHARPIEU'],
   defaultText: 'LYON',
   openingTifo: [
     { pattern: 'stripes', zone: 's3', tier: 'all', colors: [red, blue, white], count: 9 },

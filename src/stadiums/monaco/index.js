@@ -35,7 +35,6 @@ export const monaco = stadiumFromPlan({
   seatColor: 0xd8454f,
   wallColor: 0xd9cdb8,
   crowdColors: [0xd0142c, 0xd0142c, 0xa80f24, 0xf4f4f6, 0xf4f4f6, 0xf4f4f6, 0x22252c, 0x6a7180],
-  boards: ['DAGHE MUNEGU', 'MONACO', 'ALLEZ MONACO'],
   defaultText: 'MONACO',
   defaultTextSize: 0.8,
   openingTifo: [

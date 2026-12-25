@@ -45,7 +45,6 @@ export const madrid = stadiumFromPlan({
   seatColor: 0x1d3f86,
   wallColor: 0xb9bcc0,
   crowdColors: [0xf4f4f6, 0xf4f4f6, 0xf4f4f6, 0xe2e4ea, 0x1e3f94, 0x24262c, 0x4a4f5c, 0x8a6f4a],
-  boards: ['HALA MADRID', 'MADRID', 'VAMOS MADRID'],
   defaultText: 'MADRID',
   openingTifo: [
     { pattern: 'stripes', zone: `s${SUR}`, tier: 'all', colors: [white, blue, white], count: 13 },

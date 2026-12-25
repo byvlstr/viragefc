@@ -24,7 +24,6 @@ export const paris2 = stadiumFromPlan({
   seatColor: 0xe6e8ea,
   wallColor: 0xc9cacb,
   crowdColors: [0x14265f, 0x14265f, 0x1c3a8c, 0x7fb6e6, 0xf2f2f4, 0xf2f2f4, 0x20232b, 0x5c6472],
-  boards: ['ALLEZ PARIS', 'PARIS 2', 'ALLEZ LE PFC'],
   defaultText: 'PARIS',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [navy, sky, navy], count: 9 },

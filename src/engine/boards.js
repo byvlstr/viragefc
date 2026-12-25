@@ -3,8 +3,8 @@ import { evenPositions, scaleU, sweepAlongCurve } from './geometry.js';
 import { PITCH_HALF_LENGTH, PITCH_HALF_WIDTH } from './pitch.js';
 
 const BOARD_HEIGHT = 0.9;
-/** Length covered by one pass of the three slogans. */
-const SLOGAN_LENGTH = 29;
+/** Length covered by one pass of the texture: three sponsors. */
+const PASS_LENGTH = 29;
 
 /** LED boards around the pitch, with a gap in front of the dugouts. */
 export function addPitchBoards(root, { benchSide }, materials) {
@@ -18,7 +18,7 @@ export function addPitchBoards(root, { benchSide }, materials) {
     root.add(panel);
   };
   const addBoard = (width, boardX, boardZ, heading) => {
-    addPanel(width, width / SLOGAN_LENGTH, [boardX, 0.47, boardZ], heading);
+    addPanel(width, width / PASS_LENGTH, [boardX, 0.47, boardZ], heading);
     const back = new THREE.Mesh(
       new THREE.BoxGeometry(width, BOARD_HEIGHT, 0.12),
       materials.blackPanel,
@@ -32,7 +32,7 @@ export function addPitchBoards(root, { benchSide }, materials) {
     const heading = side < 0 ? 0 : Math.PI;
     if (side === benchSide) {
       for (const half of [-1, 1]) {
-        addPanel(SLOGAN_LENGTH, 1, [half * 32, 0.47, side * z], heading);
+        addPanel(PASS_LENGTH, 1, [half * 32, 0.47, side * z], heading);
       }
     } else {
       addBoard(96, 0, side * z, heading);

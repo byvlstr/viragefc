@@ -40,7 +40,6 @@ export const lille = stadiumFromPlan({
   seatColorAt: (seat) => [0xa4a9ae, 0x8d9298, 0x777c83][seat.tier],
   wallColor: 0xaeb1b4,
   crowdColors: [0xd41c2a, 0xd41c2a, 0xb01522, 0xf2f2f4, 0xf2f2f4, 0x1d2a55, 0x22252c, 0x6d7480],
-  boards: ['ALLEZ LILLE', 'LILLE', 'LES DOGUES'],
   defaultText: 'LILLE',
   openingTifo: [
     { pattern: 'stripes', zone: 's1', tier: 'all', colors: [red, white, red], count: 13 },
