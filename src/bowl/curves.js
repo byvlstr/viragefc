@@ -176,25 +176,33 @@ export function convexOutline({ points, landmarks, reach = 60, margin }) {
 
 /** Four straight, separate stands with open corners. `t` is interpolated across the gaps. */
 export function splitStands({ halfLength, halfWidth }) {
+  const alongPitch = { front: halfWidth, halfSpan: halfLength };
+  const acrossPitch = { front: halfLength, halfSpan: halfWidth };
+  return separateStands([alongPitch, acrossPitch, alongPitch, acrossPitch]);
+}
+
+/**
+ * Same as `splitStands`, for stands of different lengths. For each side, clockwise from the top:
+ * `front`, distance from the centre spot to the first row, and `halfSpan`, half of its length.
+ */
+export function separateStands(sides) {
   const cornerLength = 12;
-  const segmentLength = (segment) => {
-    if (segment % 2) return cornerLength;
-    return segment % 4 ? 2 * halfWidth : 2 * halfLength;
-  };
-  const total = 4 * cornerLength + 4 * halfLength + 4 * halfWidth;
+  const segmentLength = (segment) => (segment % 2 ? cornerLength : 2 * sides[segment / 2].halfSpan);
+  const total = 4 * cornerLength + sides.reduce((sum, side) => sum + 2 * side.halfSpan, 0);
 
   const straightPoint = (t, offset) => {
     const segment = Math.floor(t);
-    const fraction = t - segment;
+    const { front, halfSpan } = sides[segment / 2];
+    const along = 2 * halfSpan * (t - segment);
     switch (segment) {
       case 0:
-        return [-halfLength + 2 * halfLength * fraction, -halfWidth - offset, 0, -1];
+        return [-halfSpan + along, -front - offset, 0, -1];
       case 2:
-        return [halfLength + offset, -halfWidth + 2 * halfWidth * fraction, 1, 0];
+        return [front + offset, -halfSpan + along, 1, 0];
       case 4:
-        return [halfLength - 2 * halfLength * fraction, halfWidth + offset, 0, 1];
+        return [halfSpan - along, front + offset, 0, 1];
       default:
-        return [-halfLength - offset, halfWidth - 2 * halfWidth * fraction, -1, 0];
+        return [-front - offset, halfSpan - along, -1, 0];
     }
   };
 

@@ -88,5 +88,20 @@
     "seats": 30179,
     "blocks": 73,
     "hash": "0d87489a6fbcb1f7"
+  },
+  "strasbourg": {
+    "seats": 32086,
+    "blocks": 17,
+    "hash": "ad9a76a7af930d39"
+  },
+  "liverpool": {
+    "seats": 61110,
+    "blocks": 98,
+    "hash": "017dc69b93f63fb1"
+  },
+  "milan": {
+    "seats": 75890,
+    "blocks": 250,
+    "hash": "c4e597e4d4cab793"
   }
 }

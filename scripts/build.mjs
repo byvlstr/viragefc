@@ -20,8 +20,8 @@ const read = (...path) => readFile(source(...path), 'utf8');
 const TITLE = 'Virage FC';
 const DESCRIPTION = 'Composez vos tifos et vivez-les en 3D depuis la pelouse.';
 const SEARCH_TEXT =
-  'Virage FC, un simulateur 3D de tifos dans dix-huit stades, en France (Brest, Le Mans, Lens, Lille, Lorient, Lyon, ' +
-  'Marseille, Nice, Rennes, Toulouse, Troyes et deux à Paris), à Monaco, en Allemagne (Dortmund, Leverkusen et Munich) et en Espagne (Madrid). On se place au centre de la pelouse pour ' +
+  'Virage FC, un simulateur 3D de tifos dans vingt et un stades, en France (Brest, Le Mans, Lens, Lille, Lorient, Lyon, ' +
+  'Marseille, Nice, Rennes, Strasbourg, Toulouse, Troyes et deux à Paris), à Monaco, en Allemagne (Dortmund, Leverkusen et Munich), en Espagne (Madrid), en Angleterre (Liverpool) et en Italie (Milan). On se place au centre de la pelouse pour ' +
   "regarder à 360°, on marche, on tire au but, on s'assoit sur n'importe quel siège, puis on " +
   'compose un tifo feuille par feuille, avec motif, texte et banderole, et on le voit se lever ' +
   'dans une vraie ambiance de stade. Rendu réaliste de jour, au crépuscule ou de nuit, comme dans ' +

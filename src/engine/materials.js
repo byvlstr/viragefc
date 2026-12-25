@@ -285,6 +285,9 @@ export function createMaterials() {
       emissiveIntensity: 0.05,
     }),
 
+    // Liverpool
+    orangeBrick: doubleSided({ color: 0xb0623c, roughness: 0.9, envMapIntensity: 0.55 }),
+
     // Monaco and dense city districts
     roofTile: doubleSided({
       color: 0xc9654c,

@@ -9,6 +9,7 @@ const contains = (intervals, along) => intervals.some(([from, to]) => along > fr
 
 /**
  * A stand made of straight rows whose number changes along the way.
+ * Its outer walls go down to the ground, or to `section.wallsFrom` metres.
  * Also records in `section.frontSpans` where the first row exists.
  */
 export function polygonalStand(section, curve) {
@@ -18,6 +19,7 @@ export function polygonalStand(section, curve) {
   section.frontSpans = frontSpans(cells);
 
   const pointAt = (along, rowOffset) => curve.pointAt(section.toT(along), rowOffset);
+  const wallsFrom = section.wallsFrom ?? 0;
   const floor = section.tier ? baseHeight - 1.1 : 0;
   const isCut = (cell, row) =>
     cell.cutouts.some((cutout) => row >= cutout.fromRow && row < cutout.toRow);
@@ -92,7 +94,7 @@ export function polygonalStand(section, curve) {
         addWall(mesh, {
           from: backA,
           to: backB,
-          low: 0,
+          low: wallsFrom,
           high: height + 1,
           normal: [facing[0], 0, facing[1]],
           color: TINT.gable,
@@ -111,7 +113,7 @@ export function polygonalStand(section, curve) {
         addWall(mesh, {
           from,
           to,
-          low: isMissing ? 0 : otherHeight,
+          low: isMissing ? wallsFrom : otherHeight,
           high: height + parapet,
           normal: [-from[3] * sign, 0, from[2] * sign],
           color: isMissing ? TINT.standEnd : TINT.sideWall,

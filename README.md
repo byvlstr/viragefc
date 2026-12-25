@@ -31,6 +31,7 @@ The game is in French.
 | 🇫🇷 Lens       | 38,223 |
 | 🇫🇷 Nice       | 36,151 |
 | 🇫🇷 Toulouse   | 33,130 |
+| 🇫🇷 Strasbourg | 32,086 |
 | 🇩🇪 Leverkusen | 30,179 |
 | 🇫🇷 Rennes     | 29,786 |
 | 🇫🇷 Le Mans    | 25,068 |
@@ -41,6 +42,8 @@ The game is in French.
 | 🇪🇸 Madrid     | 83,232 |
 | 🇩🇪 Dortmund   | 81,348 |
 | 🇩🇪 Munich     | 75,074 |
+| 🇮🇹 Milan      | 75,890 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool  | 61,110 |
 | 🇲🇨 Monaco     | 16,352 |
 
 ## Run it yourself
