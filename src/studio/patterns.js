@@ -37,6 +37,15 @@ function bands({ context, width, height, colors, count }) {
   }
 }
 
+/** Horizontal bands of the two main colours. The lowest count gives exactly two bands. */
+function twoColorBands({ context, width, height, colors, count }) {
+  const total = Math.max(2, Math.round(count / 1.6));
+  for (let i = 0; i < total; i++) {
+    const y = Math.floor((i * height) / total);
+    fillRect(context, colors[i % 2], 0, y, width, Math.ceil(height / total) + 1);
+  }
+}
+
 function checkers({ context, width, height, colors, count }) {
   const size = width / (count * 2);
   for (let row = 0; row * size < height; row++) {
@@ -147,7 +156,18 @@ function image({ context, width, height, image: source, imageSize, pixelSize }) 
 }
 
 /** `clear` is not here: it removes the sheets instead of painting them. */
-const PATTERNS = { solid, stripes, bands, checkers, diagonal, sunburst, chevrons, text, image };
+const PATTERNS = {
+  solid,
+  stripes,
+  bands,
+  twoColorBands,
+  checkers,
+  diagonal,
+  sunburst,
+  chevrons,
+  text,
+  image,
+};
 
 export function paintPattern(name, options) {
   options.context.imageSmoothingEnabled = true;

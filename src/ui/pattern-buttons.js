@@ -23,6 +23,7 @@ const PATTERN_BUTTONS = [
   ['solid', 'Uni', rect(0, 0, 50, 40)],
   ['stripes', 'Bandes', rect(0, 0, 10, 40) + rect(20, 0, 10, 40) + rect(40, 0, 10, 40)],
   ['bands', 'Rayures', rect(0, 0, 50, 14) + rect(0, 27, 50, 13, MEDIUM)],
+  ['twoColorBands', 'Bicolore', rect(0, 0, 50, 10) + rect(0, 20, 50, 10)],
   ['checkers', 'Damier', checkersIcon()],
   ['diagonal', 'Diagonale', path('M0 40h10L42 0H32zM22 40h10L64 0H54z')],
   [

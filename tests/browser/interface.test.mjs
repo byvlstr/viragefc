@@ -122,6 +122,19 @@ test('the studio applies a pattern, a text, and undoes them', async () => {
   assert.deepEqual(page.problems, []);
 });
 
+test('the two-colour bands use the two main colours, down to two bands', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  await page.selectOption('#zone', 'all');
+  await slide(page, '#pattern-count', 3);
+  await page.click('[data-pattern=twoColorBands]');
+  const expected = await page.evaluate(() =>
+    ['color-1', 'color-2'].map((id) => parseInt(document.getElementById(id).value.slice(1), 16)),
+  );
+  const colors = new Set(await readColors(page));
+  assert.deepEqual([...colors].sort(), expected.sort());
+});
+
 test('the brush paints seats and the eraser removes them', async () => {
   const page = await open();
   await page.evaluate(() => {

@@ -179,7 +179,7 @@ A tifo is a display made by the fans in the stands of a football stadium, usuall
 
 ## What players can do
 
-- Fill a stand, a tier or the whole stadium with patterns: plain, stripes, bands, checkers, diagonal, sunburst, chevrons
+- Fill a stand, a tier or the whole stadium with patterns: plain, stripes, bands, two-colour bands, checkers, diagonal, sunburst, chevrons
 - Write a text, turn their own image into coloured sheets or into a banner, or paint seat by seat with a brush
 - Raise the tifo and watch it from the pitch, from a drone, or from any seat
 - Choose daylight, sunset or night, light flares, and choose the sound of the crowd
