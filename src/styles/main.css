@@ -1,10 +1,13 @@
 /* The order matters: see responsive.css. */
+@import './fonts.css';
 @import './base.css';
 @import './controls.css';
 @import './loading.css';
 @import './intro.css';
 @import './hud.css';
 @import './sound-menu.css';
+@import './season-menu.css';
+@import './legal-notice.css';
 @import './stadium-picker.css';
 @import './studio.css';
 @import './film.css';

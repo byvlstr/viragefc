@@ -48,6 +48,20 @@
     </button>
     <button class="primary-button" id="enter-pitch">Entrer sur la pelouse</button>
   </div>
+  <button class="text-button" data-open-legal>Mentions légales</button>
+  <button
+    class="season-button"
+    data-open-season
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="season-menu"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20c.7-4 3.5-6 7.5-6s6.8 2 7.5 6" />
+    </svg>
+    Ma saison
+  </button>
 </section>
 
 <header class="top-bar">
@@ -142,6 +156,20 @@
       </svg>
     </button>
   </div>
+
+  <button
+    class="season-button"
+    data-open-season
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="season-menu"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20c.7-4 3.5-6 7.5-6s6.8 2 7.5 6" />
+    </svg>
+    Ma saison
+  </button>
 </header>
 
 <aside id="seat-card" hidden>
@@ -192,6 +220,116 @@
   </label>
   <button class="button" id="test-goal-sound">Écouter le son du but</button>
 </section>
+
+<section id="season-menu" role="dialog" aria-label="Ma saison" hidden>
+  <div class="panel-header">
+    <h2>Ma saison</h2>
+    <button class="icon-button" id="close-season-menu" aria-label="Fermer">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <div class="season-options">
+    <button class="option" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+      </svg>
+      <span><b>Mon tifo hebdo</b>Bientôt dispo</span>
+    </button>
+    <button class="option" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" />
+      </svg>
+      <span><b>Mes votes</b>Bientôt dispo</span>
+    </button>
+    <button class="option" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
+        />
+      </svg>
+      <span><b>Classement</b>Bientôt dispo</span>
+    </button>
+    <button class="option" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg>
+      <span><b>Ma carte supporter</b>Bientôt dispo</span>
+    </button>
+    <hr />
+    <button class="option" id="open-creation">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M4 20c3 0 5-1 5-3.5a2.5 2.5 0 0 0-5 0C4 18 3.5 19 3 19.5M9 14L19 4l1.5 1.5L11 16"
+        />
+      </svg>
+      <span><b>Mode création</b>Compose ton tifo librement</span>
+    </button>
+  </div>
+  <button class="text-button" data-open-legal>Mentions légales</button>
+</section>
+
+<dialog id="legal-notice" aria-labelledby="legal-title">
+  <div class="panel-header">
+    <h2 id="legal-title">Mentions légales et confidentialité</h2>
+    <button class="icon-button" id="close-legal-notice" aria-label="Fermer">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <div class="legal-text" tabindex="0">
+    <h3>Éditeur</h3>
+    <p>
+      Virage FC est un site personnel et gratuit, sans publicité à ce jour. Éditeur et directeur de
+      la publication : Valentin Lungenstrass.
+    </p>
+    <p>Contact : <a href="mailto:contact@viragefc.com">contact@viragefc.com</a></p>
+
+    <h3>Hébergement</h3>
+    <p>
+      GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA
+      94107, États-Unis. Téléphone : +1 877 448 4820.
+    </p>
+
+    <h3>Tifos créés par les utilisateurs</h3>
+    <p>
+      Virage FC n'est pas responsable des tifos créés par les utilisateurs. Chaque création relève
+      de la seule responsabilité de son auteur.
+    </p>
+
+    <h3>Stades et indépendance</h3>
+    <p>
+      Les stades sont seulement inspirés de stades réels : ils ne leur correspondent pas
+      parfaitement.
+    </p>
+    <p>Virage FC n'est ni affilié aux clubs, ligues et stades représentés, ni approuvé par eux.</p>
+
+    <h3>Confidentialité</h3>
+    <p>
+      Pas de compte, pas de cookie, pas de publicité et pas de mesure d'audience. Tes tifos et tes
+      réglages sont enregistrés dans ton navigateur, sur ton appareil. Les images que tu ajoutes y
+      restent aussi. Tu peux tout effacer en supprimant les données du site dans ton navigateur.
+    </p>
+    <p>
+      Pour afficher le site et le protéger, GitHub reçoit et enregistre l'adresse IP des visiteurs,
+      aux États-Unis notamment (intérêt légitime). Les détails et les durées sont dans la
+      <a
+        href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement"
+        target="_blank"
+        rel="noopener"
+        >déclaration de confidentialité de GitHub</a
+      >.
+    </p>
+    <p>
+      Si tu nous écris, ton adresse email sert seulement à te répondre. Tu peux demander l'accès à
+      tes données, leur rectification ou leur suppression, ou t'opposer à leur utilisation, à
+      <a href="mailto:contact@viragefc.com">contact@viragefc.com</a>. Tu peux aussi adresser une
+      réclamation à la <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>.
+    </p>
+
+    <h3>Sites du même créateur</h3>
+    <p>
+      <a href="https://funligues.com" target="_blank" rel="noopener">FunLigues</a> : des ligues de
+      classement entre amis, mieux qu'une Tier list.
+    </p>
+  </div>
+</dialog>
 
 <section id="film" role="dialog" aria-label="Vidéo 360°" hidden>
   <div id="film-making">

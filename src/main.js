@@ -2,7 +2,9 @@ import { prefersCalm } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
 import { byId, showToast } from './ui/dom.js';
+import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
+import { SeasonMenu } from './ui/season-menu.js';
 import { SeatCard } from './ui/seat-card.js';
 import { SoundMenu } from './ui/sound-menu.js';
 import { StadiumPicker } from './ui/stadium-picker.js';
@@ -26,14 +28,26 @@ function setUpInterface(game) {
   setUpToolbar(game);
   const studio = new Studio(game);
   const seatCard = new SeatCard(game, studio);
-  const soundMenu = new SoundMenu(game, { onOpen: () => picker.close() });
-  const picker = new StadiumPicker(game, { onOpen: () => soundMenu.close() });
+  const legalNotice = new LegalNotice();
+  const closeMenus = () => {
+    for (const menu of [soundMenu, picker, seasonMenu]) menu.close();
+  };
+  const soundMenu = new SoundMenu(game, {
+    onOpen: () => {
+      picker.close();
+      seasonMenu.close();
+    },
+  });
+  const picker = new StadiumPicker(game, { onOpen: closeMenus });
+  const seasonMenu = new SeasonMenu({
+    onOpen: closeMenus,
+    onCreate: () => {
+      enter();
+      studio.open();
+    },
+  });
   game.addEventListener('goal', () => showToast('But !'));
 
-  const closeMenus = () => {
-    soundMenu.close();
-    picker.close();
-  };
   const canvas = byId('stage');
   game.input = new Input({
     canvas,
@@ -48,7 +62,7 @@ function setUpInterface(game) {
       raise: () => studio.raise(),
       showPitch: () => game.showView('pitch'),
       showDrone: () => game.showView('drone'),
-      areBlocked: () => game.isFilming,
+      areBlocked: () => game.isFilming || legalNotice.isOpen,
     },
   });
   canvas.addEventListener('pointerdown', closeMenus);
@@ -58,17 +72,23 @@ function setUpInterface(game) {
 
   const intro = byId('intro');
   intro.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('button')) picker.close();
+    if (!event.target.closest('button')) closeMenus();
   });
-  byId('enter-pitch').onclick = () => {
+  /** Leaves the welcome screen, once. */
+  const enter = () => {
+    if (intro.hidden) return;
     byId('stadium-picker').hidden = true;
     intro.hidden = true;
     document.body.classList.add('is-playing');
     game.enterPitch();
     soundMenu.startLastAmbience();
+  };
+  byId('enter-pitch').onclick = () => {
+    enter();
     setTimeout(() => studio.raise(), prefersCalm ? 100 : 2300);
   };
-  return { studio, picker, soundMenu, seatCard };
+  byId('toggle-studio').addEventListener('click', closeMenus);
+  return { studio, picker, soundMenu, seasonMenu, seatCard };
 }
 
 /** The tifo texts and the screens are drawn with this font: wait for it, but not for long. */

@@ -9,7 +9,12 @@ import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support
 const SITE = new URL('../../dist/site/', import.meta.url);
 /** What a visitor downloads before the game appears, compressed. */
 const MAX_PAGE_SIZE = 450_000;
-const TYPES = { html: 'text/html', mp3: 'audio/mpeg', svg: 'image/svg+xml' };
+const TYPES = {
+  html: 'text/html',
+  mp3: 'audio/mpeg',
+  svg: 'image/svg+xml',
+  woff2: 'font/woff2',
+};
 let browser;
 let server;
 let address;
@@ -43,6 +48,19 @@ test('the page is small and holds no sound', async () => {
   const page = await readFile(new URL('index.html', SITE));
   assert.ok(!page.includes('data:audio'));
   assert.ok(gzipSync(page).length < MAX_PAGE_SIZE);
+});
+
+test('the font comes from the site, and nothing from another one', async () => {
+  const page = await openGame(browser, { stadium: 'angers', address });
+  const { files, isFontLoaded } = await page.evaluate(() => ({
+    files: performance.getEntriesByType('resource').map((file) => file.name),
+    isFontLoaded: [...document.fonts].some(
+      (font) => font.family.includes('Saira') && font.status === 'loaded',
+    ),
+  }));
+  assert.ok(isFontLoaded);
+  const isOutside = (name) => name.startsWith('http') && !name.startsWith(address);
+  assert.deepEqual(files.filter(isOutside), []);
 });
 
 test('the sounds come after the game, then play', async () => {

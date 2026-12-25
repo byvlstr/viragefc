@@ -55,6 +55,31 @@
   #sound-menu {
     max-height: calc(100% - 140px);
   }
+  .top-bar .toolbar {
+    order: 1;
+    margin-left: 0;
+  }
+  #season-menu {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+    padding: max(14px, env(safe-area-inset-top, 0px)) var(--gutter-right) var(--gutter-bottom)
+      var(--gutter-left);
+  }
+  #season-menu h2 {
+    font-size: 26px;
+  }
+  #season-menu .option {
+    min-height: 64px;
+  }
+  #season-menu .text-button {
+    margin-top: auto;
+  }
+  #intro .text-button {
+    position: static;
+    margin: 10px 0 -14px;
+  }
   .primary-button {
     padding: 0 16px;
   }
@@ -68,6 +93,19 @@
     transform: translateY(102%);
   }
   body.is-studio-open .bottom-bar {
+    display: none;
+  }
+}
+
+/* The longest city name and "Ma saison" stay on one line. */
+@media (max-width: 409px) {
+  .top-bar .season-button svg {
+    display: none;
+  }
+}
+
+@media (max-width: 379px) {
+  .top-bar .stadium-plan {
     display: none;
   }
 }

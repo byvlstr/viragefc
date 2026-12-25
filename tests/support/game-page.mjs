@@ -39,7 +39,6 @@ export async function openGame(browser, { stadium, enter = false, ...options } =
     const isProblem = message.type() === 'error' && !message.text().includes('ERR_');
     if (isProblem) page.problems.push(message.text());
   });
-  await page.route(/fonts\.googleapis\.com/, (route) => route.abort());
   const parameters = { fix: 1, ff: 1, dpr: 0.1, q: 'low', ...options.parameters };
   if (stadium) parameters.s = stadium;
   const address = options.address ?? pathToFileURL(gameFile);

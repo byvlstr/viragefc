@@ -31,4 +31,5 @@ The drum, the hand claps, the kick and the echo of the stadium are synthesised b
 
 - [three.js](https://threejs.org) (MIT) draws the 3D scenes.
 - [Saira Semi Condensed](https://fonts.google.com/specimen/Saira+Semi+Condensed) (SIL Open Font
-  License) is loaded from Google Fonts. The "Virage FC" wordmark was drawn from it.
+  License) is in `src/fonts`, with its licence, and served by the site itself. The "Virage FC"
+  wordmark was drawn from it.

@@ -372,3 +372,46 @@ test('on a phone, the picture and the panels fit the screen', async () => {
   await page.click('#raise-from-studio');
   assert.equal(await page.evaluate(() => window.virage.ui.studio.isOpen), false);
 });
+
+test('the season menu greys out what is not ready, and leads to the creation mode', async () => {
+  const page = await open({ enter: false });
+  await page.click('#intro [data-open-season]');
+  const options = await page.$$eval('#season-menu .option', (list) =>
+    list.map((option) => [option.querySelector('b').textContent, option.disabled]),
+  );
+  assert.deepEqual(options, [
+    ['Mon tifo hebdo', true],
+    ['Mes votes', true],
+    ['Classement', true],
+    ['Ma carte supporter', true],
+    ['Mode création', false],
+  ]);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#season-menu'));
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-creation');
+  assert.ok(await page.isHidden('#season-menu'));
+  assert.ok(await page.isHidden('#intro'));
+  assert.ok(await page.evaluate(() => window.virage.ui.studio.isOpen));
+  assert.ok(await page.isHidden('.top-bar [data-open-season]'));
+  await page.click('#close-studio');
+  assert.ok(await page.isVisible('.top-bar [data-open-season]'));
+  assert.deepEqual(page.problems, []);
+});
+
+test('the legal notice opens from the welcome screen and from the season menu', async () => {
+  const page = await open({ enter: false });
+  await page.click('#intro [data-open-legal]');
+  assert.ok(await page.isVisible('#legal-title'));
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#legal-title'));
+  await page.click('#enter-pitch');
+  await page.click('.top-bar [data-open-season]');
+  await page.click('#season-menu [data-open-legal]');
+  const isStudioOpen = () => page.evaluate(() => window.virage.ui.studio.isOpen);
+  assert.ok(await page.isVisible('#legal-notice a[href="https://funligues.com"]'));
+  await page.click('#close-legal-notice');
+  assert.ok(await page.isVisible('#season-menu'));
+  assert.equal(await isStudioOpen(), false);
+  assert.deepEqual(page.problems, []);
+});

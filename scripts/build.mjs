@@ -1,9 +1,9 @@
 /**
  * Builds the game into a single HTML file.
  *
- *  - dist/virage-fc.html      complete page, sounds included, opens on its own
- *  - dist/site/               the website: page, sounds loaded after it, search engine and AI files,
- *                             images
+ *  - dist/virage-fc.html      complete page, sounds and font included, opens on its own
+ *  - dist/site/               the website: page, font, sounds loaded after the game, search engine
+ *                             and AI files, images
  *  - dist/virage-fc.body.html the same page without the page skeleton, for hosts that add their own
  *
  * `npm run watch` builds again at every change.
@@ -22,8 +22,6 @@ const read = (...path) => readFile(source(...path), 'utf8');
 
 const TITLE = 'Virage FC';
 const DESCRIPTION = 'Composez vos tifos et vivez-les en 3D depuis la pelouse.';
-const FONT =
-  'https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;800&display=swap';
 
 async function dataUri(type, ...path) {
   const content = await readFile(source(...path));
@@ -56,7 +54,7 @@ ${body}</body>
 </html>
 `;
 
-const look = (styles) => `<link rel="stylesheet" href="${FONT}">\n<style>${styles}</style>`;
+const look = (styles) => `<style>${styles}</style>`;
 const gameContent = async (script) => `${await markup()}
 <script>${script.replaceAll('</script', '<\\/script')}</script>
 `;
@@ -82,12 +80,10 @@ async function writeSite({ script, styles, files }) {
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${look(styles)}`;
   const body = `${noScriptContent()}\n${await gameContent(script)}`;
   await rm(site, { recursive: true, force: true });
-  await mkdir(join(site, 'sounds'), { recursive: true });
+  await mkdir(join(site, 'assets'), { recursive: true });
   await writeFile(join(site, 'index.html'), htmlPage(siteHead, body));
   for (const { path, contents } of files) await writeFile(path, contents);
   for (const [name, content] of Object.entries(siteFiles())) {
@@ -96,18 +92,18 @@ ${look(styles)}`;
   for (const name of SITE_IMAGES) await copyFile(source('brand', name), join(site, name));
 }
 
-/** `soundLoader` says what becomes of the recordings, see https://esbuild.github.io/content-types */
-const createContext = (writePages, soundLoader) =>
+/** `assetLoader`: what becomes of sounds and fonts, see https://esbuild.github.io/content-types */
+const createContext = (writePages, assetLoader) =>
   esbuild.context({
     entryPoints: { game: source('main.js'), styles: source('styles', 'main.css') },
     outdir: site,
-    assetNames: 'sounds/[name]-[hash]',
+    assetNames: 'assets/[name]-[hash]',
     bundle: true,
     minify: true,
     format: 'iife',
     target: 'es2022',
     write: false,
-    loader: { '.mp3': soundLoader },
+    loader: { '.mp3': assetLoader, '.woff2': assetLoader },
     plugins: [
       {
         name: 'pages',
@@ -119,7 +115,7 @@ const createContext = (writePages, soundLoader) =>
             await writePages({
               script: output('.js'),
               styles: output('.css'),
-              files: outputFiles.filter((file) => file.path.endsWith('.mp3')),
+              files: outputFiles.filter((file) => !/\.(js|css)$/.test(file.path)),
             });
           });
         },
