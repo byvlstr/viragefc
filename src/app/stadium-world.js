@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { roundedRectangle } from '../bowl/curves.js';
-import { buildSectionBowl } from '../bowl/section-bowl.js';
-import { buildTracedBowl } from '../bowl/traced-bowl.js';
+import { buildBowl } from '../bowl/index.js';
 import { Ball } from '../engine/ball.js';
 import { addPitchBoards, addTierBoards } from '../engine/boards.js';
 import { Crowd } from '../engine/crowd.js';
@@ -34,7 +33,7 @@ export class StadiumWorld {
     const seatCount = stadium.officialCapacity.toLocaleString('fr-FR');
 
     await onProgress(`Pose des ${seatCount} sièges…`, 15);
-    this.bowl = stadium.usesSections ? buildSectionBowl(stadium) : buildTracedBowl(stadium);
+    this.bowl = buildBowl(stadium);
     const { bowl } = this;
     applyStadiumColors(materials, stadium);
     const context = { bowl, root, materials };

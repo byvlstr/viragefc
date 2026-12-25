@@ -14,30 +14,6 @@ async function loadPlaywright() {
 
 const { chromium } = await loadPlaywright();
 
-export const STADIUM_KEYS = [
-  'lyon',
-  'nice',
-  'psg',
-  'lens',
-  'marseille',
-  'munich',
-  'paris2',
-  'monaco',
-  'rennes',
-  'lille',
-  'lorient',
-  'brest',
-  'toulouse',
-  'lemans',
-  'troyes',
-  'madrid',
-  'dortmund',
-  'leverkusen',
-  'strasbourg',
-  'liverpool',
-  'milan',
-];
-
 export const launchBrowser = () =>
   chromium.launch({
     args: [

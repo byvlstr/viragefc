@@ -2,16 +2,13 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { openBaseline } from '../support/baseline.mjs';
 import { hashNumbers } from '../support/hash.mjs';
-import { importSource } from '../../scripts/import-source.mjs';
+import { updatedReadme } from '../../scripts/stadium-table.mjs';
+import { buildBowl, COUNTRIES, STADIUMS } from '../support/stadiums.mjs';
 
-const { STADIUMS, COUNTRIES, buildSectionBowl, buildTracedBowl } = await importSource(`
-  export { STADIUMS, COUNTRIES } from './stadiums/index.js';
-  export { buildSectionBowl } from './bowl/section-bowl.js';
-  export { buildTracedBowl } from './bowl/traced-bowl.js';
-`);
 const baseline = await openBaseline('seats');
 /** Largest accepted difference with the published capacity. */
 const CAPACITY_TOLERANCE = 0.015;
+const seatCounts = {};
 const COLOR = /^#[0-9a-f]{6}$/;
 
 /** Seats that share the same place, found with a 10 cm grid. */
@@ -23,8 +20,8 @@ function countOverlaps(seats) {
 }
 
 for (const [key, stadium] of Object.entries(STADIUMS)) {
-  const bowl = stadium.usesSections ? buildSectionBowl(stadium) : buildTracedBowl(stadium);
-  const { seats, blocks } = bowl;
+  const { seats, blocks } = buildBowl(stadium);
+  seatCounts[key] = seats.length;
 
   test(`${key}: the description is complete`, () => {
     assert.equal(stadium.key, key);
@@ -72,5 +69,10 @@ for (const [key, stadium] of Object.entries(STADIUMS)) {
     else assert.deepEqual(current, baseline.get(key));
   });
 }
+
+test('the table of the README is up to date', async () => {
+  const { current, expected } = await updatedReadme({ STADIUMS, COUNTRIES }, seatCounts);
+  assert.equal(current, expected, 'run `npm run readme`');
+});
 
 after(() => baseline.isUpdating && baseline.save());

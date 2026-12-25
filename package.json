@@ -14,6 +14,7 @@
     "watch": "node scripts/build.mjs --watch",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "readme": "node scripts/stadium-table.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:browser": "npm run build && node --test --test-concurrency=1 \"tests/browser/*.test.mjs\"",
     "test:update": "npm run build && UPDATE_BASELINE=1 node --test tests/unit/stadiums.test.mjs tests/browser/scenes.test.mjs"

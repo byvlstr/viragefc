@@ -7,9 +7,9 @@ import {
   openGame,
   seatOnScreen,
   settle,
-  STADIUM_KEYS,
   waitUntilLoaded,
 } from '../support/game-page.mjs';
+import { STADIUMS } from '../support/stadiums.mjs';
 
 const PIXEL = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAIAAAB1kpiRAAAAF0lEQVR4nGOQsp+CBzFcU9DDgxgGUDcAKMc9/4R5tekAAAAASUVORK5CYII=',
@@ -56,9 +56,13 @@ test('the stadium picker searches, moves with the keyboard and changes stadium',
   const page = await open();
   await page.click('.top-bar [data-open-stadiums]');
   const cities = () => page.$$eval('.stadium-item b', (list) => list.map((b) => b.textContent));
-  assert.equal((await cities()).length, STADIUM_KEYS.length);
+  assert.equal((await cities()).length, Object.keys(STADIUMS).length);
+  const germanCities = Object.values(STADIUMS)
+    .filter(({ country }) => country === 'de')
+    .map(({ city }) => city)
+    .sort();
   await page.fill('#stadium-search', 'allemagne');
-  assert.deepEqual(await cities(), ['Dortmund', 'Leverkusen', 'Munich']);
+  assert.deepEqual(await cities(), germanCities);
   await page.fill('#stadium-search', 'zzz');
   assert.ok(await page.isVisible('#stadium-none'));
   await page.fill('#stadium-search', 'monaco');

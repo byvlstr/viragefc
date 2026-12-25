@@ -4,9 +4,10 @@
  */
 import { importSource } from './import-source.mjs';
 
-const { STADIUMS, COUNTRIES } = await importSource(
-  `export { STADIUMS, COUNTRIES } from './stadiums/index.js';`,
-);
+const { STADIUMS, COUNTRIES } = await importSource(`
+  export { STADIUMS } from './stadiums/index.js';
+  export { COUNTRIES } from './stadiums/countries.js';
+`);
 
 const SITE_URL = 'https://viragefc.com/';
 const REPOSITORY_URL = 'https://github.com/byvlstr/viragefc';
@@ -30,6 +31,28 @@ const FEATURES = [
 ];
 
 const stadiums = Object.values(STADIUMS).sort((a, b) => b.officialCapacity - a.officialCapacity);
+
+/** « en France (Brest, Lyon et Nice), à Monaco et en Espagne (Madrid) » */
+function stadiumsByCountry() {
+  const list = new Intl.ListFormat('fr');
+  const parts = Object.entries(COUNTRIES).map(([code, { name, place }]) => {
+    const cities = stadiums
+      .filter(({ country }) => country === code)
+      .map(({ city }) => city)
+      .sort((a, b) => a.localeCompare(b, 'fr'));
+    return cities.join() === name ? place : `${place} (${list.format(cities)})`;
+  });
+  return list.format(parts);
+}
+
+/** Describes the game to the search of the hosts that show it inside their own page. */
+export const SEARCH_TEXT =
+  `Virage FC, un simulateur 3D de tifos dans ${stadiums.length} stades, ${stadiumsByCountry()}. ` +
+  'On se place au centre de la pelouse pour ' +
+  "regarder à 360°, on marche, on tire au but, on s'assoit sur n'importe quel siège, puis on " +
+  'compose un tifo feuille par feuille, avec motif, texte et banderole, et on le voit se lever ' +
+  'dans une vraie ambiance de stade. Rendu réaliste de jour, au crépuscule ou de nuit, comme dans ' +
+  'un jeu de football.';
 
 const escapeHtml = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -65,7 +88,7 @@ const structuredData = {
       featureList: FEATURES,
       gameLocation: stadiums.map(({ city, country }) => ({
         '@type': 'Place',
-        name: `${city}, ${COUNTRIES[country]}`,
+        name: `${city}, ${COUNTRIES[country].name}`,
       })),
       author: { '@id': `${SITE_URL}#author` },
       license: `${REPOSITORY_URL}/blob/main/LICENSE`,
@@ -121,7 +144,7 @@ export function headTags() {
 /** Shown instead of the 3D game to visitors and robots without JavaScript. */
 export function noScriptContent() {
   const items = (list) => list.map((text) => `<li>${escapeHtml(text)}</li>`).join('');
-  const places = stadiums.map(({ city, country }) => `${city} (${COUNTRIES[country]})`);
+  const places = stadiums.map(({ city, country }) => `${city} (${COUNTRIES[country].name})`);
   return `<noscript>
 <style>#loading,#intro{display:none!important}html,body{overflow:auto!important}</style>
 <main style="max-width:42em;margin:auto;padding:24px">
@@ -135,13 +158,11 @@ export function noScriptContent() {
 </noscript>`;
 }
 
-const englishCountry = new Intl.DisplayNames('en', { type: 'region' });
-
 /** Facts for AI assistants, see https://llmstxt.org */
 function llmsText() {
   const list = stadiums.map(
     ({ city, country, officialCapacity }) =>
-      `- ${city} (${englishCountry.of(country.toUpperCase())}): ${officialCapacity.toLocaleString('en-US')} seats`,
+      `- ${city} (${COUNTRIES[country].english}): ${officialCapacity.toLocaleString('en-US')} seats`,
   );
   return `# ${NAME}
 

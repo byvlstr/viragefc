@@ -46,13 +46,3 @@ const all = [
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */
 export const STADIUMS = Object.fromEntries(all.map((stadium) => [stadium.key, stadium]));
-
-/** Countries in the order of the picker. */
-export const COUNTRIES = {
-  fr: 'France',
-  mc: 'Monaco',
-  de: 'Allemagne',
-  es: 'Espagne',
-  en: 'Angleterre',
-  it: 'Italie',
-};

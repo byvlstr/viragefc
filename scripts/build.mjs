@@ -11,7 +11,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { headTags, noScriptContent, SITE_IMAGES, siteFiles } from './site.mjs';
+import { headTags, noScriptContent, SEARCH_TEXT, SITE_IMAGES, siteFiles } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = (...path) => join(root, 'src', ...path);
@@ -19,13 +19,6 @@ const read = (...path) => readFile(source(...path), 'utf8');
 
 const TITLE = 'Virage FC';
 const DESCRIPTION = 'Composez vos tifos et vivez-les en 3D depuis la pelouse.';
-const SEARCH_TEXT =
-  'Virage FC, un simulateur 3D de tifos dans vingt et un stades, en France (Brest, Le Mans, Lens, Lille, Lorient, Lyon, ' +
-  'Marseille, Nice, Rennes, Strasbourg, Toulouse, Troyes et deux à Paris), à Monaco, en Allemagne (Dortmund, Leverkusen et Munich), en Espagne (Madrid), en Angleterre (Liverpool) et en Italie (Milan). On se place au centre de la pelouse pour ' +
-  "regarder à 360°, on marche, on tire au but, on s'assoit sur n'importe quel siège, puis on " +
-  'compose un tifo feuille par feuille, avec motif, texte et banderole, et on le voit se lever ' +
-  'dans une vraie ambiance de stade. Rendu réaliste de jour, au crépuscule ou de nuit, comme dans ' +
-  'un jeu de football.';
 const FONT =
   'https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;800&display=swap';
 

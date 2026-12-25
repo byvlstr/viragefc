@@ -1,5 +1,6 @@
 import { isTouchDevice } from '../app/environment.js';
-import { COUNTRIES, STADIUMS } from '../stadiums/index.js';
+import { COUNTRIES } from '../stadiums/countries.js';
+import { STADIUMS } from '../stadiums/index.js';
 import { all, byId, createElement, formatNumber, setExpanded, setPressed } from './dom.js';
 import { stadiumPlan } from './stadium-plan.js';
 
@@ -14,7 +15,11 @@ const simplify = (text) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-const createFlag = (country) => createElement('i', { className: `flag flag-${country}` });
+function createFlag(country) {
+  const flag = createElement('i', { className: 'flag' });
+  flag.style.background = COUNTRIES[country].flag;
+  return flag;
+}
 
 /** List of stadiums grouped by country. It fills itself from the stadium descriptions. */
 export class StadiumPicker {
@@ -76,7 +81,7 @@ export class StadiumPicker {
   render() {
     const query = simplify(this.search.value.trim());
     const found = this.stadiums
-      .filter(({ city, country }) => simplify(`${city} ${COUNTRIES[country]}`).includes(query))
+      .filter(({ city, country }) => simplify(`${city} ${COUNTRIES[country].name}`).includes(query))
       .sort(
         (a, b) =>
           countryOrder.indexOf(a.country) - countryOrder.indexOf(b.country) ||
@@ -96,7 +101,7 @@ export class StadiumPicker {
   createCountryTitle(country) {
     return createElement('h4', {
       className: 'country',
-      children: [createFlag(country), COUNTRIES[country]],
+      children: [createFlag(country), COUNTRIES[country].name],
     });
   }
 
