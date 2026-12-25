@@ -106,6 +106,7 @@ export class Game extends EventTarget {
       },
     });
     this.world = world;
+    this.lighting.stadiumMaterials = world.stadiumMaterials;
     this.sound.setEnds(
       world.middleOfSide(stadium.homeSide),
       world.middleOfSide((stadium.homeSide + 2) % 4),

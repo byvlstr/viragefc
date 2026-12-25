@@ -1,5 +1,6 @@
 import { parabolicRise } from '../../bowl/rise.js';
 import tracedBlocks from './blocks.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { buildSurroundings } from './surroundings.js';
 
@@ -53,6 +54,7 @@ export const lyon = {
   ],
   landscape: { seed: 7 },
   usesAsphaltPodium: true,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 

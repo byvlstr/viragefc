@@ -31,10 +31,7 @@ const TIMES = {
       boxes: 0.35,
       roofLining: 0.2,
       facade: 0,
-      louvre: 0.03,
       glassSkin: 0.02,
-      redPolycarbonate: 0.02,
-      whiteArch: 0.05,
       boards: 1,
       screens: 1.15,
     },
@@ -65,10 +62,7 @@ const TIMES = {
       boxes: 0.9,
       roofLining: 0.14,
       facade: 0.35,
-      louvre: 0.12,
       glassSkin: 0.1,
-      redPolycarbonate: 0.35,
-      whiteArch: 0.22,
       boards: 1.25,
       screens: 1.2,
     },
@@ -99,10 +93,7 @@ const TIMES = {
       boxes: 1.1,
       roofLining: 0.08,
       facade: 0.8,
-      louvre: 0.17,
       glassSkin: 0.3,
-      redPolycarbonate: 0.9,
-      whiteArch: 0.5,
       boards: 1.25,
       screens: 1.2,
     },
@@ -126,6 +117,8 @@ export class Lighting {
   constructor(viewport, materials) {
     this.viewport = viewport;
     this.materials = materials;
+    /** Materials of the stadium on screen, see `createMaterials` in its folder. */
+    this.stadiumMaterials = {};
     this.environmentGenerator = new THREE.PMREMGenerator(viewport.renderer);
 
     const { shadow } = this.sun;
@@ -187,17 +180,7 @@ export class Lighting {
   applyGlow({ glow, redNeon, ceilingSlit, cushionFacade, cushionRoof }) {
     const { materials } = this;
     materials.lamp.color.setRGB(1, 1, 0.97).multiplyScalar(glow.lamps);
-    for (const name of [
-      'membrane',
-      'etfe',
-      'boxes',
-      'roofLining',
-      'facade',
-      'louvre',
-      'glassSkin',
-      'redPolycarbonate',
-      'whiteArch',
-    ]) {
+    for (const name of ['membrane', 'etfe', 'boxes', 'roofLining', 'facade', 'glassSkin']) {
       materials[name].emissiveIntensity = glow[name];
     }
     materials.plainFacade.emissiveIntensity = glow.facade;
@@ -211,6 +194,10 @@ export class Lighting {
     materials.cushionFacade.color.set(cushionFacade.color);
     materials.cushionFacade.emissiveIntensity = cushionFacade.glow;
     materials.cushionRoof.color.set(cushionRoof);
+    for (const material of Object.values(this.stadiumMaterials)) {
+      const { glow: intensities } = material.userData;
+      if (intensities) material.emissiveIntensity = intensities[this.time];
+    }
   }
 
   /** The sky is photographed once to light and reflect in every material. */

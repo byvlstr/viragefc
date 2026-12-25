@@ -1,6 +1,7 @@
 import { stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { buildSurroundings, isFreeForBuildings, isFreeForTrees } from './surroundings.js';
 
@@ -69,6 +70,7 @@ export const madrid = stadiumFromPlan({
     trees: { count: 900, isFree: isFreeForTrees },
   },
   surroundingsOffset: 63,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 

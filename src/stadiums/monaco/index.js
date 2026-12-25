@@ -1,6 +1,7 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import { hills } from '../../engine/landscape.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { buildTrack } from './track.js';
 
@@ -65,6 +66,7 @@ export const monaco = stadiumFromPlan({
     trees: { clearance: 66 },
     podiumWidth: 300,
   },
+  createMaterials,
   buildRoof,
   buildTrack,
 

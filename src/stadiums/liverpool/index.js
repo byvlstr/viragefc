@@ -1,3 +1,4 @@
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { ANFIELD_ROAD, curve, KOP, MAIN, outlines, sections } from './sections.js';
 import { buildSurroundings, isFreeForTrees } from './surroundings.js';
@@ -44,6 +45,7 @@ export const liverpool = {
   },
   usesAsphaltPodium: true,
   surroundingsOffset: 48,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 

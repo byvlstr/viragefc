@@ -23,7 +23,10 @@ export class StadiumWorld {
   root = new THREE.Group();
 
   constructor({ stadium, materials, animation, quality }) {
-    Object.assign(this, { stadium, materials, animation, quality });
+    /** Those that only this stadium uses. */
+    this.stadiumMaterials = stadium.createMaterials?.() ?? {};
+    Object.assign(this, { stadium, animation, quality });
+    this.materials = { ...materials, ...this.stadiumMaterials };
     this.key = stadium.key;
   }
 
@@ -96,5 +99,10 @@ export class StadiumWorld {
       if (object.geometry && !object.userData.isGeometryShared) object.geometry.dispose();
       if (object.isInstancedMesh) object.dispose();
     });
+    for (const material of Object.values(this.stadiumMaterials)) {
+      material.map?.dispose();
+      material.alphaMap?.dispose();
+      material.dispose();
+    }
   }
 }

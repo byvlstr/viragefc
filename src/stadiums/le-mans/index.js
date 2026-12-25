@@ -1,6 +1,7 @@
 import { alignFront, stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { buildSurroundings, isFreeForTrees } from './surroundings.js';
 
@@ -79,6 +80,7 @@ export const leMans = stadiumFromPlan({
   },
   usesAsphaltPodium: true,
   surroundingsOffset: 32,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 

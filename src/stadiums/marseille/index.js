@@ -1,5 +1,6 @@
 import { superellipse } from '../../bowl/curves.js';
 import { hills } from '../../engine/landscape.js';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { curve, halfLength, halfWidth, outlines, sections } from './sections.js';
 
@@ -77,6 +78,7 @@ export const marseille = {
       [-70, -70],
     ],
   }),
+  createMaterials,
   buildRoof,
 
   usesSections: true,

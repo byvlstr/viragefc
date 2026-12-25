@@ -27,6 +27,13 @@ export function grainTexture() {
   return drawTexture(256, 256, draw, { isColor: false, anisotropy: 0 });
 }
 
+/** Grain for the ground, repeated over a large surface. */
+export function groundGrain() {
+  const grain = grainTexture();
+  grain.repeat.set(60, 60);
+  return grain;
+}
+
 /** Lit hospitality boxes with silhouettes behind the glass. */
 export function hospitalityBoxTexture() {
   return drawTexture(256, 96, (context) => {

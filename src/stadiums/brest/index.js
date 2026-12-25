@@ -1,5 +1,6 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 
 const palette = ['#d6142a', '#ffffff', '#17181b'];
@@ -61,6 +62,7 @@ export const brest = stadiumFromPlan({
     trees: { count: 900 },
   },
   surroundingsOffset: 28,
+  createMaterials,
   buildRoof,
 
   plan,

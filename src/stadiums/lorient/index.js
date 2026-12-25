@@ -1,5 +1,6 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 
 const palette = ['#f26a1b', '#111214', '#ffffff'];
@@ -67,6 +68,7 @@ export const lorient = stadiumFromPlan({
   ],
   landscape: { trees: { count: 1500, clearance: 40 } },
   surroundingsOffset: 34,
+  createMaterials,
   buildRoof,
 
   plan,

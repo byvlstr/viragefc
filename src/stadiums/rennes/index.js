@@ -1,5 +1,6 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 
 const palette = ['#d5121f', '#111214', '#ffffff'];
@@ -72,6 +73,7 @@ export const rennes = stadiumFromPlan({
     { t: 6.5, mount: 'hanging', offset: 15, height: 23.5, width: 9.2 },
   ],
   landscape: { trees: { count: 1300 } },
+  createMaterials,
   buildRoof,
 
   plan,

@@ -1,5 +1,6 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 
 const palette = ['#14265f', '#ffffff', '#7fb6e6'];
@@ -41,6 +42,7 @@ export const paris2 = stadiumFromPlan({
     { t: 5.5, mount: 'hanging', offset: 14, height: 20, width: 9 },
   ],
   landscape: { city: { clearance: [150, 140], roofColor: 0x9aa3ad } },
+  createMaterials,
   buildRoof,
 
   plan,

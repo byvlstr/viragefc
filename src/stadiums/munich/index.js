@@ -1,3 +1,4 @@
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { curve, sections } from './sections.js';
 import { buildSurroundings } from './surroundings.js';
@@ -51,6 +52,7 @@ export const munich = {
   landscape: { trees: { count: 1900, clearance: 122, spread: 250 } },
   surroundingsOffset: 61,
   surroundingsCurve: curve,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 

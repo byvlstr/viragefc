@@ -1,5 +1,6 @@
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
+import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
 import { buildSurroundings, isFreeForTrees } from './surroundings.js';
 
@@ -108,6 +109,7 @@ export const toulouse = stadiumFromPlan({
   ],
   landscape: { trees: { count: 1700, clearance: 26, spread: 380, isFree: isFreeForTrees } },
   surroundingsOffset: 34,
+  createMaterials,
   buildRoof,
   buildSurroundings,
 
