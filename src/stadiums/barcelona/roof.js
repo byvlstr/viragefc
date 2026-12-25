@@ -22,17 +22,17 @@ const COLOR = {
 
 /** Terraces, from the lowest: height of the floor and how far its white edge goes. */
 const TERRACES = [
-  { floor: 15, edge: 13.4 },
-  { floor: 28, edge: 14.4 },
-  { floor: 41, edge: 15.6 },
+  { floor: 11.5, edge: 13.4 },
+  { floor: 21.8, edge: 14.4 },
+  { floor: 32.1, edge: 15.6 },
 ];
 /** Depth of the slats under each terrace. */
-const SOFFIT = { inner: 5, drop: 9.6 };
+const SOFFIT = { inner: 5, drop: 7.6 };
 /** Roof ring: from its outer edge to where the canvas starts. */
-const RING = { outer: 16.4, inner: -10, outerRise: 7, innerRise: 9 };
+const RING = { outer: 16.4, inner: -7, outerRise: 3.6, innerRise: 6.2 };
 /** Oval opening: a low ring that carries the screens and a smaller one at the top of the canvas. */
-const LOW_OVAL = { halfLength: 68, halfWidth: 52, height: 53 };
-const TOP_OVAL = { halfLength: 58, halfWidth: 43, height: 75 };
+const LOW_OVAL = { halfLength: 66, halfWidth: 51, height: 45.5 };
+const TOP_OVAL = { halfLength: 58, halfWidth: 44, height: 63 };
 const FOLDS = 64;
 
 export function buildRoof({ bowl, root, materials }) {
@@ -140,7 +140,7 @@ function addUpperFacade(kit, back, eaves) {
     const [from, to] = [(i + 0.08) / boxes, (i + 0.86) / boxes];
     const at = (u, offset, y) =>
       kit.at(curve.fromArcLength(mix(from, to, u) * perimeter, back), back + offset, y);
-    const [low, high] = [floor, floor + 5.4];
+    const [low, high] = [floor, floor + 4.6];
     const options = { columns: 12 };
     kit.addGrid(materials.blueEdge, (u, v) => at(u, 8.4, mix(low, high, v)), options);
     kit.addGrid(materials.blueEdge, (u, v) => at(u, mix(1, 8.4, v), high), options);
@@ -149,7 +149,7 @@ function addUpperFacade(kit, back, eaves) {
     }
   }
   for (const t of evenPositions(curve, back, 60)) {
-    steel.add(kit.at(t, back, eaves), kit.at(t, back + 0.6, eaves + 6.4), 0.5, 0.5, COLOR.post);
+    steel.add(kit.at(t, back, eaves), kit.at(t, back + 0.6, eaves + 4.6), 0.5, 0.5, COLOR.post);
   }
 }
 
@@ -167,11 +167,20 @@ function addRoofRing(kit, back, eaves) {
     ],
     materials.solarRing,
   );
+  // Pale underside above the last rows, blue outside.
   kit.addSweep(
     around,
     [
       [inner, high + 0.6],
       [inner, high - 0.7],
+      [back + 1, mix(low, high, 0.6) - 1],
+    ],
+    materials.paleSoffit,
+  );
+  kit.addSweep(
+    around,
+    [
+      [back + 1, mix(low, high, 0.6) - 1],
       [outer - 3, low - 1.3],
       [outer, low - 0.6],
       [outer - 0.6, low + 0.9],
@@ -236,7 +245,7 @@ function addCanvas(kit, back, eaves) {
     Array.from({ length: rows }, (__, j) => {
       const v = j / (rows - 1);
       const [x, y, z] = canvasPoint(kit, back, eaves, i / 2, v);
-      const depth = i % 2 ? 2.6 * Math.sin(Math.PI * Math.min(1, v * 0.9 + 0.06)) : 0;
+      const depth = i % 2 ? 3.8 * Math.sin(Math.PI * Math.min(1, v * 0.9 + 0.06)) : 0;
       return [x, y - depth, z];
     }),
   );
@@ -302,7 +311,7 @@ function addOvalRings(kit) {
 function addBoxRing(kit, second) {
   const { curve, materials, steel } = kit;
   const offset = second.backOffset - 0.2;
-  const [low, high] = [second.topHeight + 0.6, 37.4];
+  const [low, high] = [second.topHeight + 0.4, 30.5];
   const count = 150;
   const positions = evenPositions(curve, offset, count);
   const glass = new TexturedMesh();
@@ -329,7 +338,7 @@ function addBoxRing(kit, second) {
 /** Three large screens hung inside the low oval, leaning towards the pitch. */
 function addScreenPanels(kit) {
   const { materials } = kit;
-  const [width, height] = [25, 14];
+  const [width, height] = [26, 9];
   for (const angle of [0, Math.PI, -Math.PI / 2]) {
     const [x, y, z] = ovalPoint(LOW_OVAL, angle, 0.93);
     const group = new THREE.Group();

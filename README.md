@@ -26,7 +26,7 @@ The game is in French.
 
 | Stadium       |   Seats |
 | ------------- | ------: |
-| 🇪🇸 Barcelone  | 105,278 |
+| 🇪🇸 Barcelone  | 104,762 |
 | 🇪🇸 Madrid     |  83,232 |
 | 🇩🇪 Dortmund   |  81,348 |
 | 🇮🇹 Milan      |  75,890 |

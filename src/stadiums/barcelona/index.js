@@ -12,11 +12,14 @@ const LATERAL = 0;
 const GOL_SUD = 1;
 const GOL_NORD = 3;
 
-/** Where each tier starts and stops, in metres behind the first row. */
+/**
+ * Where each tier starts and stops, in metres behind the first row. The ring that carries the roof,
+ * at the back, is 830 m long; the building is 40 m high above a pitch dug about 9 m deep.
+ */
 const DEPTHS = [
-  [0, 26.8],
-  [25, 57],
-  [51, 76],
+  [0, 25.4],
+  [23.4, 52],
+  [46, 71],
 ];
 const fitTier = (tier, blocks, length) => fitBetween(blocks, ...DEPTHS[tier], length);
 
@@ -98,9 +101,9 @@ export const barcelona = stadiumFromPlan({
   plan,
   planReach: 140,
   planDepthScale: 0.75,
-  rowDepth: 0.8,
-  seatPitch: 0.5,
-  aisleHalfWidth: 0.58,
+  rowDepth: 0.76,
+  seatPitch: 0.49,
+  aisleHalfWidth: 0.55,
   planMargin: 3,
   frontRow: [
     [-46, -40],
@@ -136,8 +139,8 @@ export const barcelona = stadiumFromPlan({
       includes: isDeck(0),
       arrange: (blocks, length) => fitTier(0, blocks, length),
       baseHeight: 1.1,
-      slope: 0.285,
-      curvature: 0.0022,
+      slope: 0.215,
+      curvature: 0.0018,
     },
     {
       tier: 1,
@@ -147,10 +150,10 @@ export const barcelona = stadiumFromPlan({
         return fitTier(1, stackRings(rings, { offset: 0, gap: 0.9, length }), length);
       },
       hasLedBand: true,
-      baseHeight: 16.4,
-      wallsFrom: 15.2,
-      slope: 0.37,
-      curvature: 0.0013,
+      baseHeight: 12.8,
+      wallsFrom: 11.7,
+      slope: 0.3,
+      curvature: 0.0012,
       vomitoryRow: 14,
     },
     {
@@ -158,10 +161,10 @@ export const barcelona = stadiumFromPlan({
       includes: isDeck(3),
       arrange: (blocks, length) => fitTier(2, blocks, length),
       hasLedBand: true,
-      baseHeight: 38.4,
-      wallsFrom: 37,
-      slope: 0.495,
-      curvature: 0.001,
+      baseHeight: 31.4,
+      wallsFrom: 30.2,
+      slope: 0.41,
+      curvature: 0.0015,
       vomitoryRow: 5,
     },
   ],
