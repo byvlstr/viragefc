@@ -38,6 +38,8 @@ export class Game extends EventTarget {
   messageTime = 0;
   /** The studio is open: the picture makes room for it. */
   isPanelOpen = false;
+  /** The video is being made, see video/tour.js: the picture is not free. */
+  isFilming = false;
   lastFrame = performance.now();
 
   constructor(canvas) {
@@ -313,7 +315,7 @@ export class Game extends EventTarget {
   frame(now) {
     const realSeconds = (now - this.lastFrame) / 1000;
     this.lastFrame = now;
-    if (!this.world || this.isLoading) return;
+    if (!this.world || this.isLoading || this.isFilming) return;
     const seconds = Math.min(0.05, realSeconds);
     this.updateAnimations(seconds, now);
     this.updateCamera(seconds, now);
@@ -324,6 +326,14 @@ export class Game extends EventTarget {
     if (document.visibilityState === 'visible' && !urlOptions.hasFixedResolution) {
       this.adaptiveResolution.update(realSeconds);
     }
+  }
+
+  /** Same as `frame`, but the camera and the clock are those of the video. */
+  drawFilmFrame(seconds) {
+    this.updateAnimations(seconds, this.lastFrame);
+    this.world.ball.update(seconds);
+    this.followCamera();
+    this.viewport.render(seconds, this.lastFrame);
   }
 
   updateAnimations(seconds, now) {
@@ -344,7 +354,7 @@ export class Game extends EventTarget {
     world.flares.update({
       seconds,
       now,
-      pixelHeight: innerHeight * viewport.pixelRatio,
+      pixelHeight: viewport.size.height * viewport.pixelRatio,
       isDaytime: this.timeOfDay === 'jour',
     });
     world.bannerCloths.setFullyRaised(animation.reveal.value >= 0.97);

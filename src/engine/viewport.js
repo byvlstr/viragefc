@@ -54,6 +54,8 @@ export class Viewport {
   /** 0 panel closed … 1 panel open: the picture is shifted to stay centred. */
   panelShift = 0;
   bloom = null;
+  /** Size of the video being made: { width, height }, or null for the size of the window. */
+  filmSize = null;
 
   /** `pixelRatioFactor` lowers the resolution during the automated tests. */
   constructor({ canvas, quality, pixelRatioFactor = 1 }) {
@@ -74,6 +76,16 @@ export class Viewport {
 
   get canvas() {
     return this.renderer.domElement;
+  }
+
+  /** Size of the picture, before the pixel ratio. */
+  get size() {
+    return this.filmSize ?? { width: innerWidth, height: innerHeight };
+  }
+
+  setFilmSize(size) {
+    this.filmSize = size;
+    this.resize();
   }
 
   setQuality(quality) {
@@ -98,12 +110,13 @@ export class Viewport {
   resize() {
     const highest = Math.min(devicePixelRatio, MAX_PIXEL_RATIO[this.quality]);
     const base = this.quality === 'low' ? 1 : highest;
-    this.pixelRatio = base * this.pixelRatioFactor * this.resolutionScale;
+    const { width, height } = this.size;
+    this.pixelRatio = this.filmSize ? 1 : base * this.pixelRatioFactor * this.resolutionScale;
     this.renderer.setPixelRatio(this.pixelRatio);
-    this.renderer.setSize(innerWidth, innerHeight, false);
+    this.renderer.setSize(width, height, false);
     this.composer.setPixelRatio(this.pixelRatio);
-    this.composer.setSize(innerWidth, innerHeight);
-    this.camera.aspect = innerWidth / innerHeight;
+    this.composer.setSize(width, height);
+    this.camera.aspect = width / height;
     this.updateProjection();
   }
 
@@ -126,7 +139,7 @@ export class Viewport {
     } else {
       camera.fov = fieldOfView;
     }
-    if (panelShift > 0.001) {
+    if (panelShift > 0.001 && !this.filmSize) {
       const isWide = innerWidth >= WIDE_SCREEN;
       const shiftX = isWide ? panelShift * 174 : 0;
       const shiftY = isWide ? 0 : panelShift * innerHeight * 0.3;

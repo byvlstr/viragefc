@@ -3,6 +3,7 @@ import { WIDE_SCREEN } from '../engine/viewport.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { byId, formatNumber, setPressed, showToast } from './dom.js';
 import { saveFile } from './download.js';
+import { FilmPanel } from './film-panel.js';
 import { createPatternButtons } from './pattern-buttons.js';
 import { ZoneMarker } from './zone-marker.js';
 
@@ -365,6 +366,10 @@ export class Studio {
     byId('export-seat-plan').onclick = () =>
       saveFile(`plan-feuilles-${this.tifo.key}.csv`, this.tifo.toSeatPlan(), 'text/csv');
     byId('export-photo').onclick = () => this.takePhoto();
+    this.filmPanel = new FilmPanel(this.game, {
+      onStart: () => this.marker.hide(),
+      onEnd: () => this.showMarker(),
+    });
     onFileChosen(byId('import-tifo'), (file) => this.openTifo(file));
   }
 

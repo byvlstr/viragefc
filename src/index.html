@@ -193,6 +193,21 @@
   <button class="button" id="test-goal-sound">Écouter le son du but</button>
 </section>
 
+<section id="film" role="dialog" aria-label="Vidéo 360°" hidden>
+  <div id="film-making">
+    <p id="film-message" role="status"></p>
+    <div class="progress"><div id="film-bar"></div></div>
+  </div>
+  <div id="film-ready">
+    <video id="film-video" autoplay loop muted playsinline></video>
+    <div class="film-actions">
+      <button class="primary-button" id="share-film">Partager</button>
+      <button class="primary-button" id="save-film">Enregistrer</button>
+    </div>
+  </div>
+  <button class="button" id="close-film">Annuler</button>
+</section>
+
 <div id="toast" role="status" hidden></div>
 
 <nav class="bottom-bar">
@@ -320,6 +335,7 @@
   <h3>Exporter</h3>
   <div class="two-columns">
     <button class="button full-row" id="export-photo">Photo PNG</button>
+    <button class="button" id="export-video" hidden>Vidéo 360°</button>
     <button class="button" id="export-seat-plan">Plan par siège</button>
     <button class="button" id="export-tifo">Enregistrer</button>
     <label class="button file-button full-row">

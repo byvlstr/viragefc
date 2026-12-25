@@ -47,8 +47,17 @@ export class SoundMenu {
     }
   }
 
+  get lastAmbience() {
+    return storage.get(STORAGE.sound) ?? DEFAULT_AMBIENCE;
+  }
+
+  /** Downloads the recordings once the game is visible, unless the visitor chose silence. */
+  preload() {
+    if (this.lastAmbience) this.game.sound.preload();
+  }
+
   /** Browsers only allow sound after a click: called when the visitor enters. */
   startLastAmbience() {
-    this.choose(storage.get(STORAGE.sound) ?? DEFAULT_AMBIENCE);
+    this.choose(this.lastAmbience);
   }
 }

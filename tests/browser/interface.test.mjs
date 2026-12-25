@@ -242,6 +242,43 @@ test('the photo and the seat plan are downloaded', async () => {
   }
 });
 
+test('the tifo becomes a vertical video, and the view comes back', async () => {
+  const page = await open();
+  await page.click('[data-view=drone]');
+  await settle(page, 400);
+  await page.click('#toggle-studio');
+  await page.waitForSelector('#export-video', { state: 'visible' });
+  const readView = () =>
+    page.evaluate(() => {
+      const { camera, canvas } = window.virage.game.viewport;
+      return [camera.position.toArray(), camera.fov, canvas.width, canvas.height].flat();
+    });
+  const view = await readView();
+  await page.evaluate(() => window.virage.ui.studio.filmPanel.film({ duration: 0.2 }));
+  const film = await page.evaluate(async () => {
+    const { file, video } = window.virage.ui.studio.filmPanel;
+    if (video.readyState < 1) await new Promise((resolve) => (video.onloadedmetadata = resolve));
+    const { videoWidth, videoHeight, duration } = video;
+    return { name: file.name, type: file.type, videoWidth, videoHeight, duration };
+  });
+  assert.equal(film.name, 'tifo-lyon.mp4');
+  assert.equal(film.type, 'video/mp4');
+  assert.deepEqual([film.videoWidth, film.videoHeight], [720, 1280]);
+  assert.ok(Math.abs(film.duration - 0.2) < 0.02);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-film')]);
+  assert.equal(download.suggestedFilename(), 'tifo-lyon.mp4');
+  await page.click('#close-film');
+  assert.ok(await page.isHidden('#film'));
+  (await readView()).forEach((value, i) => assert.ok(Math.abs(value - view[i]) < 0.01));
+
+  // "Annuler" stops at once and leaves nothing behind.
+  await page.click('#export-video');
+  await page.click('#close-film');
+  await page.waitForSelector('#film', { state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.virage.game.isFilming), false);
+  assert.deepEqual(page.problems, []);
+});
+
 test('raising the tifo ends with every sheet up', async () => {
   const page = await open({ reducedMotion: 'no-preference' });
   await page.click('#raise');

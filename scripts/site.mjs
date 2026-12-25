@@ -27,7 +27,7 @@ const FEATURES = [
   'Vues depuis la pelouse, un drone ou n’importe quel siège',
   'Ambiance sonore de stade, fumigènes, jour, soir et nuit',
   'Tirs au but avec le ballon',
-  'Sauvegarde du tifo, photo PNG et plan des feuilles par siège',
+  'Sauvegarde du tifo, photo PNG, vidéo 360° et plan des feuilles par siège',
 ];
 
 const stadiums = Object.values(STADIUMS).sort((a, b) => b.officialCapacity - a.officialCapacity);
@@ -184,7 +184,7 @@ A tifo is a display made by the fans in the stands of a football stadium, usuall
 - Raise the tifo and watch it from the pitch, from a drone, or from any seat
 - Choose daylight, sunset or night, light flares, and choose the sound of the crowd
 - Walk on the pitch and take shots at goal
-- Save a tifo, reopen it, export a photo, or export a spreadsheet with the colour of the sheet for every seat
+- Save a tifo, reopen it, export a photo or a vertical 360° video, or export a spreadsheet with the colour of the sheet for every seat
 
 ## Stadiums (published capacity)
 

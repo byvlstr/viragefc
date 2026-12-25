@@ -1,4 +1,4 @@
-import { loadClips } from './clips.js';
+import { decodeClips, fetchClips } from './clips.js';
 
 const between = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -60,6 +60,8 @@ export class StadiumSound {
     [60, 8, 0],
   ];
   clips = {};
+  /** Recordings being downloaded, as a promise. */
+  recordings = null;
   playingChants = [];
 
   get isOn() {
@@ -68,8 +70,21 @@ export class StadiumSound {
 
   /* ---- Set-up ---- */
 
-  /** Browsers only allow this after a click. */
-  async start() {
+  /** Downloads the recordings; a failure is only reported when they are needed. */
+  preload() {
+    this.recordings ??= fetchClips();
+    this.recordings.catch(() => {
+      this.recordings = null;
+    });
+  }
+
+  async loadClips() {
+    this.preload();
+    this.clips = await decodeClips(this.context, await this.recordings);
+  }
+
+  /** Browsers only allow this after a click, and some only during it. */
+  createContext() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) throw new Error('Web Audio is not available');
     const context = new AudioContext();
@@ -111,8 +126,8 @@ export class StadiumSound {
       return panner;
     });
     this.placeEnds();
+    context.resume();
 
-    this.clips = await loadClips(context);
     setInterval(() => this.tick(), 300);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) context.suspend();
@@ -171,8 +186,16 @@ export class StadiumSound {
   /** `name` is a key of AMBIENCES, or null for silence. */
   async setAmbience(name) {
     this.requested = name;
-    if (name && !this.context) this.ready = this.start();
-    if (this.ready) await this.ready;
+    if (name) {
+      if (!this.context) this.createContext();
+      this.ready ??= this.loadClips();
+      try {
+        await this.ready;
+      } catch (error) {
+        this.ready = null; // the next choice tries again
+        throw error;
+      }
+    }
     if (this.requested !== name || !this.context) return;
     this.ambience = name && AMBIENCES[name];
     const now = this.context.currentTime;

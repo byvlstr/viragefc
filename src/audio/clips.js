@@ -13,7 +13,10 @@ import roar3 from './clips/roar-3.mp3';
 import roar4 from './clips/roar-4.mp3';
 import surge from './clips/surge.mp3';
 
-/** Crowd recordings, embedded in the page as base64. Credits: docs/credits.md */
+/**
+ * Crowd recordings: files next to the page on the website, embedded in the page that works on its
+ * own (see scripts/build.mjs). Credits: docs/credits.md
+ */
 const CLIPS = {
   chant2,
   chant3,
@@ -31,19 +34,32 @@ const CLIPS = {
   surge,
 };
 
-function decodeBase64(text) {
-  const binary = atob(text);
+const EMBEDDED = /^data:[^,]*;base64,/;
+
+async function readClip(address) {
+  if (!EMBEDDED.test(address)) {
+    const response = await fetch(address);
+    if (!response.ok) throw new Error(`Missing recording: ${address}`);
+    return response.arrayBuffer();
+  }
+  const binary = atob(address.replace(EMBEDDED, ''));
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes.buffer;
 }
 
-/** Decodes every clip: { name: AudioBuffer }. */
-export async function loadClips(context) {
-  const entries = Object.entries(CLIPS).map(async ([name, base64]) => {
+/** Gets every recording: [[name, ArrayBuffer], …]. */
+export const fetchClips = () =>
+  Promise.all(
+    Object.entries(CLIPS).map(async ([name, address]) => [name, await readClip(address)]),
+  );
+
+/** Decodes the recordings, which can only be done once: { name: AudioBuffer }. */
+export async function decodeClips(context, recordings) {
+  const entries = recordings.map(async ([name, data]) => {
     // Callback form: older versions of Safari return no promise here.
     const buffer = await new Promise((resolve, reject) => {
-      context.decodeAudioData(decodeBase64(base64), resolve, reject);
+      context.decodeAudioData(data, resolve, reject);
     });
     return [name, buffer];
   });

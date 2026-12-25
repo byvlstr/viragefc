@@ -16,7 +16,7 @@ Available on the web and compatible with smartphones
 - 🏟️ **Watch it rise** from the pitch, from a drone, or from any seat in the stadium
 - 🥁 **Feel the atmosphere** with chants, drums, flares, and daylight, sunset or night
 - ⚽ **Take a shot** and hear the crowd celebrate your goal
-- 💾 **Keep your work**: save your tifo, export a photo, or get the colour of the sheet for every seat
+- 💾 **Keep your work**: save your tifo, export a photo or a vertical 360° video, or get the colour of the sheet for every seat
 
 The game is in French.
 

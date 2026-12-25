@@ -36,6 +36,7 @@ src/
   studio/        the tifo: patterns, banner, saved files
   ui/            menus and panels
   audio/         crowd sound
+  video/         vertical video of a tifo
   styles/        style sheets
   brand/         logo
 scripts/         build
@@ -57,7 +58,8 @@ own folder. See [Adding a stadium](adding-a-stadium.md).
 
 ## The website
 
-Every push to `main` runs the checks, builds `dist/site` and publishes it on GitHub Pages at
+The page is `index.html`; the sounds are separate files, loaded once the game is visible. Every push
+to `main` runs the checks, builds `dist/site` and publishes it on GitHub Pages at
 [viragefc.com](https://viragefc.com) (`.github/workflows/publish.yml`).
 
 What search engines, social networks and AI assistants read (title, description, structured data,

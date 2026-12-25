@@ -26,7 +26,7 @@ export const launchBrowser = () =>
 
 /**
  * Opens the built game on a stadium and waits until it is ready. `page.problems` lists the errors
- * seen since then.
+ * seen since then. `address` opens another page than the one that works on its own.
  */
 export async function openGame(browser, { stadium, enter = false, ...options } = {}) {
   const page = await browser.newPage({
@@ -42,7 +42,8 @@ export async function openGame(browser, { stadium, enter = false, ...options } =
   await page.route(/fonts\.googleapis\.com/, (route) => route.abort());
   const parameters = { fix: 1, ff: 1, dpr: 0.1, q: 'low', ...options.parameters };
   if (stadium) parameters.s = stadium;
-  await page.goto(`${pathToFileURL(gameFile)}?${new URLSearchParams(parameters)}`);
+  const address = options.address ?? pathToFileURL(gameFile);
+  await page.goto(`${address}?${new URLSearchParams(parameters)}`);
   await waitUntilLoaded(page);
   if (enter) {
     await page.click('#enter-pitch');

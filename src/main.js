@@ -48,6 +48,7 @@ function setUpInterface(game) {
       raise: () => studio.raise(),
       showPitch: () => game.showView('pitch'),
       showDrone: () => game.showView('drone'),
+      areBlocked: () => game.isFilming,
     },
   });
   canvas.addEventListener('pointerdown', closeMenus);
@@ -83,6 +84,7 @@ async function start() {
   await loadFonts();
   await game.loadStadium(game.firstStadium);
   game.startLoop();
+  ui.soundMenu.preload();
   // For the automated tests and the browser console.
   window.virage = { game, ui };
 }

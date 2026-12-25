@@ -17,7 +17,7 @@ export class Input {
 
   /**
    * `brush`: { isActive, begin(), paint(point), end() }
-   * `actions`: { tap(point), kick(), raise(), showPitch(), showDrone() }
+   * `actions`: { tap(point), kick(), raise(), showPitch(), showDrone(), areBlocked() }
    */
   constructor({ canvas, rig, brush, actions }) {
     Object.assign(this, { canvas, rig, brush, actions });
@@ -116,7 +116,7 @@ export class Input {
     const { keys, rig, actions } = this;
     const isOnPitch = () => rig.view === 'pitch';
     addEventListener('keydown', (event) => {
-      if (isTyping(event)) return;
+      if (isTyping(event) || actions.areBlocked()) return;
       keys.add(event.code);
       if (event.code === 'Space') {
         if (event.target.tagName === 'BUTTON') return;
