@@ -24,33 +24,37 @@ The game is in French.
 
 <!-- stadiums -->
 
-| Stadium       |   Seats |
-| ------------- | ------: |
-| 🇪🇸 Barcelone  | 104,762 |
-| 🇪🇸 Madrid     |  83,232 |
-| 🇩🇪 Dortmund   |  81,348 |
-| 🇮🇹 Milan      |  75,890 |
-| 🇩🇪 Munich     |  75,074 |
-| 🇫🇷 Marseille  |  67,206 |
-| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool  |  61,110 |
-| 🇫🇷 Lyon       |  59,270 |
-| 🇫🇷 Lille      |  50,194 |
-| 🇫🇷 Paris      |  47,932 |
-| 🇫🇷 Lens       |  38,223 |
-| 🇫🇷 Nice       |  36,151 |
-| 🇫🇷 Toulouse   |  33,130 |
-| 🇫🇷 Strasbourg |  32,086 |
-| 🇩🇪 Leverkusen |  30,179 |
-| 🇫🇷 Rennes     |  29,786 |
-| 🇫🇷 Le Havre   |  25,184 |
-| 🇫🇷 Le Mans    |  25,068 |
-| 🇫🇷 Troyes     |  20,410 |
-| 🇫🇷 Paris 2    |  20,045 |
-| 🇫🇷 Angers     |  19,823 |
-| 🇫🇷 Auxerre    |  18,556 |
-| 🇫🇷 Lorient    |  18,096 |
-| 🇲🇨 Monaco     |  16,352 |
-| 🇫🇷 Brest      |  15,155 |
+| Stadium            |   Seats |
+| ------------------ | ------: |
+| 🇪🇸 Barcelone       | 104,762 |
+| 🇪🇸 Madrid          |  83,232 |
+| 🇩🇪 Dortmund        |  81,348 |
+| 🇮🇹 Milan           |  75,890 |
+| 🇩🇪 Munich          |  75,074 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Red  |  73,796 |
+| 🇫🇷 Marseille       |  67,206 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Red      |  60,911 |
+| 🇫🇷 Lyon            |  59,270 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Blue |  53,302 |
+| 🇫🇷 Lille           |  50,194 |
+| 🇫🇷 Paris           |  47,932 |
+| 🇩🇪 Leipzig         |  47,583 |
+| 🇫🇷 Lens            |  38,223 |
+| 🇫🇷 Nice            |  36,151 |
+| 🇫🇷 Toulouse        |  33,130 |
+| 🇫🇷 Strasbourg      |  32,086 |
+| 🇩🇪 Leverkusen      |  30,179 |
+| 🇫🇷 Rennes          |  29,786 |
+| 🇫🇷 Le Havre        |  25,184 |
+| 🇫🇷 Le Mans         |  25,068 |
+| 🇫🇷 Troyes          |  20,410 |
+| 🇫🇷 Paris 2         |  20,045 |
+| 🇫🇷 Angers          |  19,823 |
+| 🇫🇷 Auxerre         |  18,556 |
+| 🇫🇷 Lorient         |  18,096 |
+| 🇲🇨 Monaco          |  16,352 |
+| 🇫🇷 Brest           |  15,155 |
 
 <!-- /stadiums -->
 

@@ -1,0 +1,11 @@
+import { addAvenue, isOutsideAreas } from '../../engine/outdoors.js';
+
+/** [x, z, width, depth] */
+const STREET = [0, 178, 330, 12];
+
+export const isFreeForTrees = (x, z) => isOutsideAreas([STREET], x, z, 7);
+
+/** Only what touches the stadium: the podium comes from the settings, then one street. */
+export function buildSurroundings({ root, materials }) {
+  addAvenue(root, materials, STREET);
+}

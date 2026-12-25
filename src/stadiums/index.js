@@ -3,15 +3,19 @@ import { auxerre } from './auxerre/index.js';
 import { barcelona } from './barcelona/index.js';
 import { brest } from './brest/index.js';
 import { leHavre } from './le-havre/index.js';
+import { leipzig } from './leipzig/index.js';
 import { leMans } from './le-mans/index.js';
 import { dortmund } from './dortmund/index.js';
 import { lens } from './lens/index.js';
 import { leverkusen } from './leverkusen/index.js';
 import { lille } from './lille/index.js';
 import { liverpool } from './liverpool/index.js';
+import { londonRed } from './london-red/index.js';
 import { lorient } from './lorient/index.js';
 import { lyon } from './lyon/index.js';
 import { madrid } from './madrid/index.js';
+import { manchesterBlue } from './manchester-blue/index.js';
+import { manchesterRed } from './manchester-red/index.js';
 import { marseille } from './marseille/index.js';
 import { milan } from './milan/index.js';
 import { monaco } from './monaco/index.js';
@@ -50,6 +54,10 @@ const all = [
   barcelona,
   angers,
   leHavre,
+  manchesterBlue,
+  londonRed,
+  manchesterRed,
+  leipzig,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

@@ -190,7 +190,7 @@ A tifo is a display made by the fans in the stands of a football stadium, usuall
 
 ${list.join('\n')}
 
-"Paris 2" is a second stadium in Paris. Stadiums are named after their city only.
+Stadiums are named after their city only. "Paris 2" is a second stadium in Paris; a colour tells apart those of Manchester and London.
 
 ## Links
 

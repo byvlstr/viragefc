@@ -123,5 +123,25 @@
     "seats": 25184,
     "blocks": 73,
     "hash": "abea440f1b3e1a46"
+  },
+  "manchester-blue": {
+    "seats": 53302,
+    "blocks": 165,
+    "hash": "96b13d6ed3349426"
+  },
+  "london-red": {
+    "seats": 60911,
+    "blocks": 191,
+    "hash": "ca901eaafbaee172"
+  },
+  "manchester-red": {
+    "seats": 73796,
+    "blocks": 134,
+    "hash": "211bb253c3833153"
+  },
+  "leipzig": {
+    "seats": 47583,
+    "blocks": 64,
+    "hash": "dd82e4073481adb6"
   }
 }
