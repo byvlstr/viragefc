@@ -7,7 +7,7 @@ import { after, afterEach, before, test } from 'node:test';
 import { openBaseline } from '../support/baseline.mjs';
 import { closePages, launchBrowser, openGame } from '../support/game-page.mjs';
 import { hashNumbers } from '../support/hash.mjs';
-import { STADIUMS } from '../support/stadiums.mjs';
+import { TESTED_KEYS } from '../support/stadiums.mjs';
 
 const baseline = await openBaseline('scenes');
 let browser;
@@ -67,7 +67,7 @@ function describeScene(hashSource) {
   return Object.fromEntries(Object.entries(kinds).sort());
 }
 
-for (const stadium of Object.keys(STADIUMS)) {
+for (const stadium of TESTED_KEYS) {
   test(`${stadium}: the scene has not changed`, async () => {
     const page = await openGame(browser, { stadium, parameters: { fresh: 1, time: 'soir' } });
     const scene = await page.evaluate(describeScene, hashNumbers.toString());

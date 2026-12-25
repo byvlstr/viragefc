@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { evenPositions, sweepAlongCurve } from '../../engine/geometry.js';
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -24,8 +25,6 @@ const CORNER_TOWERS = [1.5, 3.5, 5.5, 7.5];
 const SIDE_TOWERS = [7.98, 0.5, 1.02, 2.2, 2.8, 6.2, 6.8];
 /** The Arancio side has no third tier. */
 const OPEN_SIDE = { from: 3.55, to: 5.45 };
-
-const mix = (from, to, share) => from + (to - from) * share;
 
 export function buildRoof({ bowl, root, materials }) {
   const kit = new RoofKit({ curve: bowl.curve, root, materials });

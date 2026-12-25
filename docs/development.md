@@ -9,6 +9,8 @@ npm run lint           # code style
 npm test               # curves and seats, a few seconds
 npx playwright install chromium   # once, for the next line
 npm run test:browser   # plays the game in a real browser, several minutes
+npm run test:stadium milan   # everything about one stadium, about a minute
+npm run readme         # writes the table of stadiums of the README
 ```
 
 `tests/baseline` holds the fingerprint of every seat and every object of the stadiums, so a
@@ -26,7 +28,7 @@ npm run test:update    # records the new fingerprints: check the differences bef
 src/
   main.js        starts the game and connects the menus to it
   app/           the game: loading a stadium, camera, keyboard and touch, main loop
-  stadiums/      one folder per stadium: description, seating plan, roof
+  stadiums/      one folder per stadium: description, seating plan, roof, own materials
   bowl/          works out where each seat goes
   stands/        concrete: steps, aisles, entrances, walls
   roofs/         parts shared by several roofs

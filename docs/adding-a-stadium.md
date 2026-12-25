@@ -23,21 +23,21 @@ python3 tools/plan_to_game.py blocks.json src/stadiums/nantes/plan.json '{"12": 
 
 Create `src/stadiums/nantes/index.js`. `paris-2` is the simplest model. The main settings are:
 
-| Setting                       | Meaning                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `key`                         | Short name used in saved files. Never change it afterwards.                                                   |
-| `country`                     | `fr`, `mc` or `de`; new ones go in `src/stadiums/index.js` and need a flag in `src/styles/stadium-picker.css` |
-| `sides`                       | Names of the stands: top, right, bottom, left of the plan                                                     |
-| `endSides`, `homeSide`        | The two ends, and the one of the home fans                                                                    |
-| `benchSide`                   | 1 when the dugouts are at the bottom of the plan, -1 at the top                                               |
-| `palette`, `accent`, `boards` | Colours of the tifo, of the interface, and texts of the LED boards                                            |
-| `openingTifo`                 | Tifo shown at the first visit                                                                                 |
-| `landmarks`                   | Eight points of the front row: middle of the top side, corner, middle of the right side, corner… clockwise    |
-| `levels`                      | One entry per tier: which blocks, height of the first row, slope                                              |
-| `screens`, `landscape`        | Giant screens (`src/engine/screens.js`), city, trees and hills                                                |
+| Setting                       | Meaning                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `key`                         | Short name used in saved files. Never change it afterwards.                                                |
+| `country`                     | Code of the country: see `src/stadiums/countries.js`, and add it there if it is new                        |
+| `sides`                       | Names of the stands: top, right, bottom, left of the plan                                                  |
+| `endSides`, `homeSide`        | The two ends, and the one of the home fans                                                                 |
+| `benchSide`                   | 1 when the dugouts are at the bottom of the plan, -1 at the top                                            |
+| `palette`, `accent`, `boards` | Colours of the tifo, of the interface, and texts of the LED boards                                         |
+| `openingTifo`                 | Tifo shown at the first visit                                                                              |
+| `landmarks`                   | Eight points of the front row: middle of the top side, corner, middle of the right side, corner… clockwise |
+| `levels`                      | One entry per tier: which blocks, height of the first row, slope                                           |
+| `screens`, `landscape`        | Giant screens (`src/engine/screens.js`), city, trees and hills                                             |
 
-Add the stadium to the list in `src/stadiums/index.js`. The picker, the menus and the tests find it
-on their own; add its key to `STADIUM_KEYS` in `tests/support/game-page.mjs`.
+Add the stadium to the list in `src/stadiums/index.js`. The picker, the menus, the website and the
+tests find it on their own.
 
 ## 3. Match the capacity
 
@@ -62,10 +62,22 @@ do most of the work:
 (`buildSurroundings`, see Munich), track (`buildTrack`, see Monaco) or extras (`buildExtras`, see
 the nets in Nice).
 
+Materials shared by several stadiums are in `src/engine/materials.js`. When the stadium needs one of
+its own, create `materials.js` in its folder, export `createMaterials` and add it to the description:
+see Rennes, whose material also glows at night.
+
 ## 5. Check
 
+While you work, test this stadium only. `--update` records its fingerprints:
+
 ```sh
-npm run lint && npm run test:update && npm test && npm run test:browser
+npm run test:stadium nantes -- --update
+```
+
+Before publishing, update the table of the README and run everything:
+
+```sh
+npm run readme && npm run lint && npm test && npm run test:browser
 ```
 
 ## Other ways to describe the stands

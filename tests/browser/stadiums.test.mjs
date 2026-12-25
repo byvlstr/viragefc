@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { launchBrowser, openGame, settle } from '../support/game-page.mjs';
-import { STADIUMS } from '../support/stadiums.mjs';
+import { TESTED_KEYS } from '../support/stadiums.mjs';
 
 const IMAGE =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAIAAAB1kpiRAAAAF0lEQVR4nGOQsp+CBzFcU9DDgxgGUDcAKMc9/4R5tekAAAAASUVORK5CYII=';
@@ -13,7 +13,7 @@ before(async () => {
 });
 after(() => browser.close());
 
-for (const stadium of Object.keys(STADIUMS)) {
+for (const stadium of TESTED_KEYS) {
   test(stadium, async (t) => {
     const page = await openGame(browser, { stadium, enter: true, parameters: { fresh: 1 } });
     t.after(() => page.close());

@@ -1,4 +1,5 @@
 import { TexturedMesh } from '../../engine/geometry.js';
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -13,7 +14,6 @@ const COLOR = {
   red: 0xc4121f,
 };
 
-const mix = (from, to, share) => from + (to - from) * share;
 /** `along` follows the stand, `away` goes to its back. */
 const TOP = (along, away, y) => [along, y, -away];
 const RIGHT = (along, away, y) => [away, y, along];

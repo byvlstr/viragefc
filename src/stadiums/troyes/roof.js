@@ -1,3 +1,4 @@
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -26,8 +27,6 @@ const MASTS = [
 const VITOUX = (along, away, y) => [along, y, -away];
 const SEINE = (along, away, y) => [-away, y, along];
 const CHAMPAGNE = (along, away, y) => [away, y, along];
-
-const mix = (from, to, share) => from + (to - from) * share;
 
 export function buildRoof({ bowl, root, materials }) {
   const kit = new RoofKit({ curve: bowl.curve, root, materials });

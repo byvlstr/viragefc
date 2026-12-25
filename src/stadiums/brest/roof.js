@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { geometryFrom, gridIndices, TexturedMesh } from '../../engine/geometry.js';
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -40,8 +41,6 @@ export function buildRoof({ bowl, root, materials }) {
   addNeighbours(kit);
   kit.finish({ lampWidth: 1.1 });
 }
-
-const mix = (a, b, share) => a + (b - a) * share;
 
 /** Main stand of 2010: smooth white roof, translucent gables, red wall towards the street. */
 function addPenHuelRoof(kit) {

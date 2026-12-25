@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TexturedMesh } from '../../engine/geometry.js';
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
 
 /*
@@ -15,8 +16,6 @@ const COLOR = {
   concrete: 0xc6c6c3,
   frame: 0xb9bdc0,
 };
-
-const mix = (from, to, share) => from + (to - from) * share;
 
 /** Low roof, clockwise from the Sud-Ouest corner to the Sud-Est one: [x, z] of both edges. */
 const LOW_ROOF = [
