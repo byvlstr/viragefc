@@ -1,4 +1,5 @@
 import { auxerre } from './auxerre/index.js';
+import { barcelona } from './barcelona/index.js';
 import { brest } from './brest/index.js';
 import { leMans } from './le-mans/index.js';
 import { dortmund } from './dortmund/index.js';
@@ -44,6 +45,7 @@ const all = [
   liverpool,
   milan,
   auxerre,
+  barcelona,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

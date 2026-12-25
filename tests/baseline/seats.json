@@ -108,5 +108,10 @@
     "seats": 18556,
     "blocks": 34,
     "hash": "ef23fcbe6973a1e3"
+  },
+  "barcelona": {
+    "seats": 105278,
+    "blocks": 193,
+    "hash": "835306ca05e3bf67"
   }
 }

@@ -24,30 +24,31 @@ The game is in French.
 
 <!-- stadiums -->
 
-| Stadium       |  Seats |
-| ------------- | -----: |
-| 🇪🇸 Madrid     | 83,232 |
-| 🇩🇪 Dortmund   | 81,348 |
-| 🇮🇹 Milan      | 75,890 |
-| 🇩🇪 Munich     | 75,074 |
-| 🇫🇷 Marseille  | 67,206 |
-| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool  | 61,110 |
-| 🇫🇷 Lyon       | 59,270 |
-| 🇫🇷 Lille      | 50,194 |
-| 🇫🇷 Paris      | 47,932 |
-| 🇫🇷 Lens       | 38,223 |
-| 🇫🇷 Nice       | 36,151 |
-| 🇫🇷 Toulouse   | 33,130 |
-| 🇫🇷 Strasbourg | 32,086 |
-| 🇩🇪 Leverkusen | 30,179 |
-| 🇫🇷 Rennes     | 29,786 |
-| 🇫🇷 Le Mans    | 25,068 |
-| 🇫🇷 Troyes     | 20,410 |
-| 🇫🇷 Paris 2    | 20,045 |
-| 🇫🇷 Auxerre    | 18,556 |
-| 🇫🇷 Lorient    | 18,096 |
-| 🇲🇨 Monaco     | 16,352 |
-| 🇫🇷 Brest      | 15,155 |
+| Stadium       |   Seats |
+| ------------- | ------: |
+| 🇪🇸 Barcelone  | 105,278 |
+| 🇪🇸 Madrid     |  83,232 |
+| 🇩🇪 Dortmund   |  81,348 |
+| 🇮🇹 Milan      |  75,890 |
+| 🇩🇪 Munich     |  75,074 |
+| 🇫🇷 Marseille  |  67,206 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool  |  61,110 |
+| 🇫🇷 Lyon       |  59,270 |
+| 🇫🇷 Lille      |  50,194 |
+| 🇫🇷 Paris      |  47,932 |
+| 🇫🇷 Lens       |  38,223 |
+| 🇫🇷 Nice       |  36,151 |
+| 🇫🇷 Toulouse   |  33,130 |
+| 🇫🇷 Strasbourg |  32,086 |
+| 🇩🇪 Leverkusen |  30,179 |
+| 🇫🇷 Rennes     |  29,786 |
+| 🇫🇷 Le Mans    |  25,068 |
+| 🇫🇷 Troyes     |  20,410 |
+| 🇫🇷 Paris 2    |  20,045 |
+| 🇫🇷 Auxerre    |  18,556 |
+| 🇫🇷 Lorient    |  18,096 |
+| 🇲🇨 Monaco     |  16,352 |
+| 🇫🇷 Brest      |  15,155 |
 
 <!-- /stadiums -->
 

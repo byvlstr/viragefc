@@ -4,6 +4,8 @@
  * reality. Used by the `arrange` option of the levels, see plan-bowl.js.
  */
 const STEP = 1;
+/** Share of the depth of a tier within which a block belongs to its first row. */
+const FRONT_SLACK = 0.1;
 
 /** Lowest (`pick` = Math.min) or highest offset of the blocks at each metre of the ring. */
 function edgeOf(blocks, length, pick) {
@@ -67,6 +69,21 @@ export function stackRings(rings, { offset, gap, length }) {
     if (ring.length) stacked = [...stacked, ...placeBehind(ring, stacked, gap, length)];
   }
   return stacked;
+}
+
+/** Stretches a tier so that it goes from `front` to `back` all around, whatever the plan shows. */
+export function fitBetween(blocks, front, back, length) {
+  const aligned = alignFront(blocks, 0, length);
+  const depth = edgeOf(aligned, length, Math.max);
+  return aligned.map((block) => ({
+    ...block,
+    polygon: block.polygon.map(([along, offset]) => {
+      const share = Math.min(1, offset / depth(along));
+      // Corner blocks that start slightly behind their neighbours join the first row.
+      if (share < FRONT_SLACK) return [along, front];
+      return [along, front + share * (back - front)];
+    }),
+  }));
 }
 
 /** Makes blocks shallower or deeper, measured from the first row of the stadium. */
