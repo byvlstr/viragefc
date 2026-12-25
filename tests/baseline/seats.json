@@ -118,5 +118,10 @@
     "seats": 19823,
     "blocks": 53,
     "hash": "2b62a279cb6b2b03"
+  },
+  "le-havre": {
+    "seats": 25184,
+    "blocks": 73,
+    "hash": "abea440f1b3e1a46"
   }
 }

@@ -42,6 +42,7 @@ The game is in French.
 | 🇫🇷 Strasbourg |  32,086 |
 | 🇩🇪 Leverkusen |  30,179 |
 | 🇫🇷 Rennes     |  29,786 |
+| 🇫🇷 Le Havre   |  25,184 |
 | 🇫🇷 Le Mans    |  25,068 |
 | 🇫🇷 Troyes     |  20,410 |
 | 🇫🇷 Paris 2    |  20,045 |
