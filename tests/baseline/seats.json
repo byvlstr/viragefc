@@ -103,5 +103,10 @@
     "seats": 75890,
     "blocks": 250,
     "hash": "c4e597e4d4cab793"
+  },
+  "auxerre": {
+    "seats": 18556,
+    "blocks": 34,
+    "hash": "ef23fcbe6973a1e3"
   }
 }

@@ -44,6 +44,7 @@ The game is in French.
 | 🇫🇷 Le Mans    | 25,068 |
 | 🇫🇷 Troyes     | 20,410 |
 | 🇫🇷 Paris 2    | 20,045 |
+| 🇫🇷 Auxerre    | 18,556 |
 | 🇫🇷 Lorient    | 18,096 |
 | 🇲🇨 Monaco     | 16,352 |
 | 🇫🇷 Brest      | 15,155 |
