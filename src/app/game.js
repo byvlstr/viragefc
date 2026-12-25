@@ -16,6 +16,7 @@ const RESTING_HYPE = 0.12;
 /** Time needed to raise the whole tifo, in seconds. */
 const RAISE_DURATION = 6.5;
 const RESET_AFTER_GOAL = 5200;
+const GROUND = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -212,12 +213,25 @@ export class Game extends EventTarget {
     this.showView('pitch');
   }
 
-  /** Seat or stand point under a screen position, or null. */
-  standPointAt({ x, y }) {
+  raycasterAt({ x, y }) {
     const pointer = new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(pointer, this.viewport.camera);
+    return raycaster;
+  }
+
+  /** Seat or stand point under a screen position, or null. */
+  standPointAt(screenPoint) {
+    const raycaster = this.raycasterAt(screenPoint);
     return raycaster.intersectObjects(this.world.standMeshes, false)[0]?.point ?? null;
+  }
+
+  /** Point of the pitch under a screen position, or null. */
+  pitchPointAt(screenPoint) {
+    const { ray } = this.raycasterAt(screenPoint);
+    const point = ray.intersectPlane(GROUND, new THREE.Vector3());
+    const { walkX, walkZ } = this.world.pitch;
+    return point && Math.abs(point.x) <= walkX && Math.abs(point.z) <= walkZ ? point : null;
   }
 
   seatAt(screenPoint) {
@@ -255,9 +269,18 @@ export class Game extends EventTarget {
 
   /* ---- Ball ---- */
 
-  kick() {
+  kick(yaw = this.rig.yaw) {
     const { rig, world } = this;
-    if (world.ball.kick(rig.position, rig.yaw, rig.pitch)) this.sound.playKick();
+    if (world.ball.kick(rig.position, yaw, rig.pitch)) this.sound.playKick();
+  }
+
+  /** Shoots towards the pitch point that was touched. Returns false when there is none. */
+  kickTowards(screenPoint) {
+    const { rig } = this;
+    const target = rig.view === 'pitch' ? this.pitchPointAt(screenPoint) : null;
+    if (!target) return false;
+    this.kick(Math.atan2(rig.position.x - target.x, rig.position.z - target.z));
+    return true;
   }
 
   celebrateGoal() {

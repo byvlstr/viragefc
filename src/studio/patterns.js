@@ -6,6 +6,7 @@
  *  - colors: the three colours of the studio
  *  - count: number of repeats
  *  - text, textSize (0–1), maxTextWidth: for the text only
+ *  - image, imageSize (0–1), pixelSize: for the image only, see below
  */
 const FULL_CIRCLE = 7;
 
@@ -119,8 +120,34 @@ function text({ context, width, height, colors, text: content, textSize, maxText
   context.restore();
 }
 
+/** Averages an image down to a few pixels, by halves so that no detail is skipped. */
+function shrinkTo(original, columns, rows) {
+  let source = original;
+  for (;;) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(columns, Math.ceil(source.width / 2));
+    canvas.height = Math.max(rows, Math.ceil(source.height / 2));
+    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+    if (canvas.width === columns && canvas.height === rows) return canvas;
+    source = canvas;
+  }
+}
+
+/** Mosaic of an image, whole and centred. `pixelSize` is the side of its squares on the canvas. */
+function image({ context, width, height, image: source, imageSize, pixelSize }) {
+  const ratio = source.width / source.height;
+  const drawnHeight = Math.min(height, width / ratio) * imageSize;
+  const drawnWidth = drawnHeight * ratio;
+  const toCount = (length) => Math.max(1, Math.round(length / pixelSize));
+  const mosaic = shrinkTo(source, toCount(drawnWidth), toCount(drawnHeight));
+  const x = (width - drawnWidth) / 2;
+  const y = (height - drawnHeight) / 2;
+  context.imageSmoothingEnabled = false;
+  context.drawImage(mosaic, x, y, drawnWidth, drawnHeight);
+}
+
 /** `clear` is not here: it removes the sheets instead of painting them. */
-const PATTERNS = { solid, stripes, bands, checkers, diagonal, sunburst, chevrons, text };
+const PATTERNS = { solid, stripes, bands, checkers, diagonal, sunburst, chevrons, text, image };
 
 export function paintPattern(name, options) {
   options.context.imageSmoothingEnabled = true;

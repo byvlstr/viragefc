@@ -12,7 +12,7 @@ Available on the web and compatible with smartphones
 
 ## What you can do
 
-- 🎨 **Create your tifo** with patterns, text, a banner made from your own image, or a brush that paints seat by seat
+- 🎨 **Create your tifo** with patterns, text, your own image turned into coloured sheets or into a banner, or a brush that paints seat by seat
 - 🏟️ **Watch it rise** from the pitch, from a drone, or from any seat in the stadium
 - 🥁 **Feel the atmosphere** with chants, drums, flares, and daylight, sunset or night
 - ⚽ **Take a shot** and hear the crowd celebrate your goal
@@ -45,6 +45,7 @@ The game is in French.
 | 🇫🇷 Le Mans    |  25,068 |
 | 🇫🇷 Troyes     |  20,410 |
 | 🇫🇷 Paris 2    |  20,045 |
+| 🇫🇷 Angers     |  19,823 |
 | 🇫🇷 Auxerre    |  18,556 |
 | 🇫🇷 Lorient    |  18,096 |
 | 🇲🇨 Monaco     |  16,352 |

@@ -40,7 +40,10 @@ function setUpInterface(game) {
     rig: game.rig,
     brush: studio.brush,
     actions: {
-      tap: (point) => seatCard.showSeatAt(point),
+      tap: (point) => {
+        if (game.kickTowards(point)) seatCard.hide();
+        else seatCard.showSeatAt(point);
+      },
       kick: () => game.kick(),
       raise: () => studio.raise(),
       showPitch: () => game.showView('pitch'),

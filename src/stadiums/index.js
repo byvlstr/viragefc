@@ -1,3 +1,4 @@
+import { angers } from './angers/index.js';
 import { auxerre } from './auxerre/index.js';
 import { barcelona } from './barcelona/index.js';
 import { brest } from './brest/index.js';
@@ -46,6 +47,7 @@ const all = [
   milan,
   auxerre,
   barcelona,
+  angers,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

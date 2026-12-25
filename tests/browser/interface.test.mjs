@@ -145,6 +145,39 @@ test('the brush paints seats and the eraser removes them', async () => {
   assert.equal(await countSheets(page), 0);
 });
 
+test('an image becomes coloured sheets, with a size and a pixel size', async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    const { tifo } = window.virage.game.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+  });
+  await page.click('#toggle-studio');
+  assert.ok(await page.isDisabled('#image-size'));
+  const file = { name: 'image.png', mimeType: 'image/png', buffer: PIXEL };
+  await page.setInputFiles('#sheet-image', file);
+  await page.waitForFunction(() => window.virage.game.world.tifo.countSheets() > 0);
+  const large = await countSheets(page);
+  await slide(page, '#image-size', 50);
+  const small = await countSheets(page);
+  assert.ok(small < large * 0.4, `${small} / ${large}`);
+  const countColors = async () => new Set(await readColors(page)).size;
+  await slide(page, '#pixel-size', 0.5);
+  const fine = await countColors();
+  await slide(page, '#pixel-size', 4);
+  assert.ok((await countColors()) <= fine);
+  // Every change replaced the image: a single undo empties the stand.
+  await page.click('#undo');
+  assert.equal(await countSheets(page), 0);
+  assert.equal(await page.evaluate(() => window.virage.game.world.tifo.banners.size), 0);
+
+  const broken = { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('x') };
+  await page.setInputFiles('#sheet-image', broken);
+  await page.waitForFunction(() =>
+    document.getElementById('toast').textContent.includes("n'a pas pu être lue"),
+  );
+  assert.equal(await countSheets(page), 0);
+});
+
 test('an image becomes a banner that can be resized and removed', async () => {
   const page = await open();
   await page.click('#toggle-studio');
@@ -230,12 +263,30 @@ test('the keyboard walks, shoots and changes view', async () => {
   assert.ok(await isPressed(page, '[data-view=drone]'));
 });
 
+test('touching the pitch shoots, without a button', async () => {
+  const page = await open();
+  await settle(page, 600);
+  const { width, height } = page.viewportSize();
+  const touch = async () => {
+    await page.mouse.click(width / 2, height * 0.8);
+    return page.evaluate(() => window.virage.game.world.ball.velocity.length());
+  };
+  assert.ok((await touch()) > 5 || (await touch()) > 5);
+  assert.ok(await page.isHidden('#seat-card'));
+  assert.equal(await page.locator('#kick').count(), 0);
+});
+
 test('time, crowd, flares, sound and quality follow their buttons', async () => {
   const page = await open();
-  for (const time of ['jour', 'nuit', 'soir']) {
-    await page.click(`[data-time=${time}]`);
-    assert.equal(await page.evaluate(() => window.virage.game.lighting.time), time);
-    assert.ok(await isPressed(page, `[data-time=${time}]`));
+  const readTime = () => page.evaluate(() => window.virage.game.lighting.time);
+  const times = ['jour', 'soir', 'nuit'];
+  const start = times.indexOf(await readTime());
+  for (const step of [1, 2, 3]) {
+    const time = times[(start + step) % 3];
+    await page.click('#toggle-time');
+    assert.equal(await readTime(), time);
+    assert.ok(await page.isVisible(`#toggle-time [data-time=${time}]`));
+    assert.equal(await page.getAttribute('#toggle-time', 'aria-label'), `Moment : ${time}`);
   }
   await page.click('#toggle-crowd');
   const isCrowdVisible = () =>

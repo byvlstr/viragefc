@@ -153,8 +153,11 @@ export class Tifo {
     this.showSheets(indices);
   }
 
-  /** Fills a zone with a pattern (see patterns.js), or empties it with 'clear'. */
-  apply({ pattern, zone, tier, colors, text, count, textSize = 1 }) {
+  /**
+   * Fills a zone with a pattern (see patterns.js), or empties it with 'clear'.
+   * `image`: { source: canvas, size: 0–1, pixelSize: metres }, for the pattern 'image'.
+   */
+  apply({ pattern, zone, tier, colors, text, count, textSize = 1, image }) {
     const sides = this.sidesOf(zone);
     const isSelected = (seat) =>
       (tier === 'all' || seat.tier === Number(tier)) && sides.includes(seat.side);
@@ -167,9 +170,10 @@ export class Tifo {
       this.showAll();
       return;
     }
-    const options = { pattern, tier, colors, text, count, textSize, isSelected };
-    // A pattern on the whole stadium runs all around it; a text is repeated on each side.
-    if (zone === 'all' && pattern !== 'text') this.paintAround(options);
+    const options = { pattern, tier, colors, text, count, textSize, image, isSelected };
+    // A pattern on the whole stadium runs all around it; a text or an image is repeated on each side.
+    const isRepeated = pattern === 'text' || pattern === 'image';
+    if (zone === 'all' && !isRepeated) this.paintAround(options);
     else for (const side of sides) this.paintSide(side, options);
     this.showAll();
   }
@@ -210,7 +214,8 @@ export class Tifo {
   }
 
   /** Paints the pattern on a canvas as large as the area, then gives each seat its colour. */
-  paintArea({ pattern, colors, text, count, textSize, width, levels, isInArea, across, rangeOf }) {
+  paintArea({ width, levels, isInArea, across, rangeOf, ...options }) {
+    const { pattern, colors, text, count, textSize, image } = options;
     const canvas = document.createElement('canvas');
     canvas.width = Math.min(2048, Math.round(width * PIXELS_PER_METRE));
     canvas.height = Math.max(8, Math.round((levels * 0.92 * canvas.width) / width));
@@ -224,6 +229,11 @@ export class Tifo {
       count,
       textSize,
       maxTextWidth: (MAX_TEXT_WIDTH * canvas.width) / width,
+      ...(image && {
+        image: image.source,
+        imageSize: image.size,
+        pixelSize: (image.pixelSize * canvas.width) / width,
+      }),
     });
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     const toPixel = (fraction, size) =>

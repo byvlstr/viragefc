@@ -82,10 +82,6 @@ body:not(.is-playing) #joystick {
   }
 }
 
-body:not([data-mode='pitch']) #kick {
-  display: none;
-}
-
 #seat-card {
   position: fixed;
   z-index: 3;

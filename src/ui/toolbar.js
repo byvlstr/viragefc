@@ -1,11 +1,21 @@
 import { all, byId, setPressed, showToast } from './dom.js';
 
-/** Time of day, views, and the round buttons at the top right. */
+/** Times of day, in the order of the button. */
+const TIMES = ['jour', 'soir', 'nuit'];
+
+/** Views, and the round buttons at the top right. */
 export function setUpToolbar(game) {
-  const timeButtons = all('[data-time]');
-  for (const button of timeButtons) button.onclick = () => game.setTime(button.dataset.time);
+  const timeButton = byId('toggle-time');
+  timeButton.onclick = () => {
+    const next = (TIMES.indexOf(game.timeOfDay) + 1) % TIMES.length;
+    game.setTime(TIMES[next]);
+  };
   game.addEventListener('timechange', () => {
-    for (const button of timeButtons) setPressed(button, button.dataset.time === game.timeOfDay);
+    for (const icon of timeButton.querySelectorAll('svg')) {
+      icon.toggleAttribute('hidden', icon.dataset.time !== game.timeOfDay);
+    }
+    timeButton.title = `Moment : ${game.timeOfDay}`;
+    timeButton.setAttribute('aria-label', timeButton.title);
   });
 
   const viewButtons = all('[data-view]');
@@ -42,5 +52,4 @@ export function setUpToolbar(game) {
     showFlares();
   };
   game.addEventListener('loaded', showFlares);
-  byId('kick').onclick = () => game.kick();
 }

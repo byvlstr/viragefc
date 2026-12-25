@@ -22,7 +22,7 @@ const SOCIAL_CARD_TEXT = 'Menu de Virage FC, avec le stade de Lyon en 3D et son 
 
 const FEATURES = [
   'Création de tifos siège par siège, au pinceau',
-  'Motifs, textes et banderoles à partir d’une image',
+  'Motifs, textes, images en feuilles et banderoles',
   'Lever du tifo animé, feuille par feuille',
   'Vues depuis la pelouse, un drone ou n’importe quel siège',
   'Ambiance sonore de stade, fumigènes, jour, soir et nuit',
@@ -180,7 +180,7 @@ A tifo is a display made by the fans in the stands of a football stadium, usuall
 ## What players can do
 
 - Fill a stand, a tier or the whole stadium with patterns: plain, stripes, bands, checkers, diagonal, sunburst, chevrons
-- Write a text, hang a banner made from their own image, or paint seat by seat with a brush
+- Write a text, turn their own image into coloured sheets or into a banner, or paint seat by seat with a brush
 - Raise the tifo and watch it from the pitch, from a drone, or from any seat
 - Choose daylight, sunset or night, light flares, and choose the sound of the crowd
 - Walk on the pitch and take shots at goal

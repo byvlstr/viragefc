@@ -113,5 +113,10 @@
     "seats": 104762,
     "blocks": 192,
     "hash": "a7b99355693cccca"
+  },
+  "angers": {
+    "seats": 19823,
+    "blocks": 53,
+    "hash": "2b62a279cb6b2b03"
   }
 }

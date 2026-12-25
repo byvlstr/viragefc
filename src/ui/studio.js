@@ -26,7 +26,9 @@ export class Studio {
   brushButton = byId('brush');
   brushColorInput = byId('brush-color');
   marker = new ZoneMarker();
-  /** What was painted last, to redraw a text when its size changes. */
+  /** Image to put on the sheets, as a canvas. */
+  sheetImage = null;
+  /** What was painted last, to redraw a text or an image when its size changes. */
   lastPattern = null;
   isResizingBanner = false;
   brush = {
@@ -34,7 +36,7 @@ export class Studio {
     radius: 2.2,
     /** null is the eraser */
     color: '#ffffff',
-    begin: () => this.tifo.remember(),
+    begin: () => this.rememberTifo(),
     paint: (point) => this.paintAt(point),
     end: () => this.game.saveTifo(),
   };
@@ -48,6 +50,7 @@ export class Studio {
     byId('quality').onchange = (event) => game.setQuality(event.target.value);
     this.setUpZone();
     this.setUpPatterns();
+    this.setUpSheetImage();
     this.setUpBanner();
     this.setUpBrush();
     this.setUpRaise();
@@ -191,11 +194,7 @@ export class Studio {
     createPatternButtons((pattern) => this.applyPattern(pattern));
     byId('apply-text').onclick = () => this.applyPattern('text');
     byId('clear-zone').onclick = () => this.applyPattern('clear');
-    byId('text-size').onchange = () => {
-      if (this.lastPattern !== this.patternKey('text')) return;
-      this.tifo.undo();
-      this.applyPattern('text');
-    };
+    byId('text-size').onchange = () => this.redoPattern('text');
     byId('undo').onclick = () => {
       this.lastPattern = null;
       this.tifo.undo();
@@ -205,6 +204,19 @@ export class Studio {
 
   patternKey(pattern) {
     return [pattern, this.zone.value, this.tier.value].join('|');
+  }
+
+  /** Before a change that is not a pattern. */
+  rememberTifo() {
+    this.lastPattern = null;
+    this.tifo.remember();
+  }
+
+  /** Replaces the last pattern after a change of its settings, instead of piling up. */
+  redoPattern(pattern) {
+    if (this.lastPattern !== this.patternKey(pattern)) return;
+    this.tifo.undo();
+    this.applyPattern(pattern);
   }
 
   applyPattern(pattern) {
@@ -219,11 +231,32 @@ export class Studio {
       text: byId('tifo-text').value,
       count: Number(byId('pattern-count').value),
       textSize: percent(byId('text-size')),
+      image: {
+        source: this.sheetImage,
+        size: percent(byId('image-size')),
+        pixelSize: Number(byId('pixel-size').value),
+      },
     });
     this.lastPattern = this.patternKey(pattern);
     this.tifo.setRaiseOrder(byId('raise-order').value);
     this.game.showTifoRaised();
     this.refresh();
+  }
+
+  /* ---- Image on the sheets ---- */
+
+  setUpSheetImage() {
+    const controls = ['apply-image', 'image-size', 'pixel-size'].map(byId);
+    const [applyButton, ...sliders] = controls;
+    onFileChosen(byId('sheet-image'), async (file) => {
+      const image = await readImage(file);
+      if (!image) return;
+      this.sheetImage = shrinkImage(image);
+      for (const control of controls) control.disabled = false;
+      this.applyPattern('image');
+    });
+    applyButton.onclick = () => this.applyPattern('image');
+    for (const slider of sliders) slider.onchange = () => this.redoPattern('image');
   }
 
   /* ---- Banner ---- */
@@ -232,7 +265,7 @@ export class Studio {
     this.bannerSize.oninput = () => {
       if (!this.tifo.bannerIn(this.zone.value)) return;
       if (!this.isResizingBanner) {
-        this.tifo.remember();
+        this.rememberTifo();
         this.isResizingBanner = true;
       }
       this.tifo.resizeBanner(this.zone.value, percent(this.bannerSize));
@@ -242,16 +275,12 @@ export class Studio {
       this.game.saveTifo();
     };
     byId('remove-banner').onclick = () => {
-      this.tifo.remember();
+      this.rememberTifo();
       this.tifo.removeBanner(this.zone.value);
       this.showBannerControls();
       this.game.saveTifo();
     };
-    byId('banner-image').onchange = (event) => {
-      const [file] = event.target.files;
-      event.target.value = '';
-      if (file) this.hangImage(file);
-    };
+    onFileChosen(byId('banner-image'), (file) => this.hangImage(file));
   }
 
   showBannerControls() {
@@ -261,21 +290,18 @@ export class Studio {
     if (banner) this.bannerSize.value = Math.round(banner.size * 100);
   }
 
-  hangImage(file) {
-    const image = new Image();
-    image.onload = () => {
-      const zone = this.zone.value;
-      this.aimAt(zone, { turnsCamera: true });
-      const size = this.bannerSize.disabled ? DEFAULT_BANNER_SIZE : percent(this.bannerSize);
-      this.tifo.remember();
-      this.tifo.setBanner(zone, this.tier.value, shrinkImage(image), size);
-      this.game.showTifoRaised();
-      this.showBannerControls();
-      this.game.saveTifo();
-      URL.revokeObjectURL(image.src);
-    };
-    image.onerror = () => showToast("Cette image n'a pas pu être lue");
-    image.src = URL.createObjectURL(file);
+  async hangImage(file) {
+    const image = await readImage(file);
+    if (!image) return;
+    const zone = this.zone.value;
+    this.aimAt(zone, { turnsCamera: true });
+    const size = this.bannerSize.disabled ? DEFAULT_BANNER_SIZE : percent(this.bannerSize);
+    const src = shrinkImage(image, PASTED_BACKGROUND).toDataURL('image/jpeg', 0.86);
+    this.rememberTifo();
+    this.tifo.setBanner(zone, this.tier.value, src, size);
+    this.game.showTifoRaised();
+    this.showBannerControls();
+    this.game.saveTifo();
   }
 
   /* ---- Brush ---- */
@@ -339,11 +365,7 @@ export class Studio {
     byId('export-seat-plan').onclick = () =>
       saveFile(`plan-feuilles-${this.tifo.key}.csv`, this.tifo.toSeatPlan(), 'text/csv');
     byId('export-photo').onclick = () => this.takePhoto();
-    byId('import-tifo').onchange = (event) => {
-      const [file] = event.target.files;
-      event.target.value = '';
-      if (file) this.openTifo(file);
-    };
+    onFileChosen(byId('import-tifo'), (file) => this.openTifo(file));
   }
 
   takePhoto() {
@@ -363,7 +385,7 @@ export class Studio {
         await this.game.loadStadium(key);
         this.game.showView('drone');
       }
-      this.tifo.remember();
+      this.rememberTifo();
       const result = this.tifo.load(content);
       if (!result) throw new Error('Unreadable tifo');
       this.refresh();
@@ -376,15 +398,41 @@ export class Studio {
   }
 }
 
-/** Keeps the saved tifo small. */
-function shrinkImage(image) {
+/** The same file can be chosen twice in a row. */
+function onFileChosen(input, onChoose) {
+  input.onchange = () => {
+    const [file] = input.files;
+    input.value = '';
+    if (file) onChoose(file);
+  };
+}
+
+/** Returns null, with a message, when the file is not an image. */
+async function readImage(file) {
+  const image = new Image();
+  image.src = URL.createObjectURL(file);
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    showToast("Cette image n'a pas pu être lue");
+    return null;
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+}
+
+/** Copies an image on a canvas of a reasonable size. Without `background` it stays transparent. */
+function shrinkImage(image, background) {
   const scale = Math.min(1, MAX_IMAGE_SIZE / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(image.width * scale));
   canvas.height = Math.max(1, Math.round(image.height * scale));
   const context = canvas.getContext('2d');
-  context.fillStyle = PASTED_BACKGROUND;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  if (background) {
+    context.fillStyle = background;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', 0.86);
+  return canvas;
 }

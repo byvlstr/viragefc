@@ -43,6 +43,10 @@
   stroke-linejoin: round;
 }
 
+.icon-button svg[hidden] {
+  display: none;
+}
+
 .icon-button[aria-pressed='false'] {
   opacity: 0.5;
 }
