@@ -21,6 +21,7 @@
     "test:update": "npm run build && UPDATE_BASELINE=1 node --test tests/unit/stadiums.test.mjs tests/browser/scenes.test.mjs"
   },
   "dependencies": {
+    "qrcode-generator": "2.0.4",
     "three": "0.180.0"
   },
   "devDependencies": {

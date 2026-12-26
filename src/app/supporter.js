@@ -1,0 +1,80 @@
+import { STORAGE, storage } from './environment.js';
+import { callServer } from './server.js';
+
+/** Letters and length of the secret codes, see the server. */
+const CODE = /^[0-9A-HJKMNP-TV-Z]{24}$/;
+const LINK_NAME = 'carte';
+
+/** Finds the code in what was typed, pasted or scanned: a code with spaces or dashes, or a link. */
+export function readCode(text) {
+  const code = text
+    .split(`#${LINK_NAME}=`)
+    .at(-1)
+    .replace(/[\s-]/g, '')
+    .toUpperCase()
+    // Never used in codes: they can only be a digit, misread.
+    .replace(/O/g, '0')
+    .replace(/[IL]/g, '1');
+  return CODE.test(code) ? code : null;
+}
+
+/** "ABCD-EFGH-…", easier to copy by hand. */
+export const formatCode = (code) => code.match(/.{4}/g).join('-');
+
+/** What follows # is never sent to a server when the link is opened. */
+export const linkTo = (code) =>
+  `${location.origin}${location.pathname}#${LINK_NAME}=${formatCode(code)}`;
+
+/** The code of the link that opened the page, removed from the address and from the history. */
+export function takeCodeFromAddress() {
+  if (!location.hash.startsWith(`#${LINK_NAME}=`)) return null;
+  const code = readCode(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  return code;
+}
+
+/** The player of this device, known by a supporter card. Sends `change` when it changes. */
+export class Supporter extends EventTarget {
+  /** { code, nickname, stadium }, or null. */
+  card = null;
+
+  constructor() {
+    super();
+    try {
+      const card = JSON.parse(storage.get(STORAGE.card));
+      if (CODE.test(card?.code)) this.card = card;
+    } catch {
+      // Unreadable: as if there were no card.
+    }
+  }
+
+  keep(card) {
+    this.card = card;
+    if (card) storage.set(STORAGE.card, JSON.stringify(card));
+    else storage.remove(STORAGE.card);
+    this.dispatchEvent(new Event('change'));
+  }
+
+  async create({ nickname, stadium }) {
+    const body = { nickname, stadium };
+    this.keep(await callServer('cards', { method: 'POST', body }));
+  }
+
+  async connect(code) {
+    this.keep({ code, ...(await callServer('card', { cardCode: code })) });
+  }
+
+  disconnect() {
+    this.keep(null);
+  }
+
+  /** Checks the card at each visit. Without the server, the player stays connected. */
+  async refresh() {
+    if (!this.card) return;
+    try {
+      await this.connect(this.card.code);
+    } catch (error) {
+      if (error.code === 'code') this.disconnect();
+    }
+  }
+}

@@ -70,6 +70,14 @@ At the first visit the game takes the language of the device, or French. Visitor
 
 What search engines read (`scripts/site.mjs`) is in French only.
 
+## The season and its server
+
+The game works without a server. The season needs one, in a private repository: its address is in
+`src/app/server.js`, and `src/app/supporter.js` holds the supporter card of the device. The code of a
+card is in its link after `#`, so that it is never sent when the page is opened.
+
+`tests/browser/connection.test.mjs` plays with a small imitation of this server.
+
 ## The website
 
 The page is `index.html`; the font and the sounds are separate files, and the sounds are loaded once

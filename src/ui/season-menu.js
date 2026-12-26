@@ -1,28 +1,23 @@
 import { all, byId, setExpanded } from './dom.js';
 
+/** Views of the menu, and the button that leads to each one. */
+const VIEWS = { settings: 'open-settings', connection: 'open-connection', card: 'open-card' };
+
 /** Menu of the season. What is not ready yet is greyed out in the page. */
 export class SeasonMenu {
   menu = byId('season-menu');
   openButtons = all('[data-open-season]');
   opener = null;
 
-  /** `onCreate` opens the studio, from any screen. */
+  /** `onCreate` opens the studio, from any screen. `onShow` receives the name of each new view. */
   constructor({ onOpen, onCreate }) {
     this.onOpen = onOpen;
     for (const button of this.openButtons) {
       button.onclick = () => (this.isOpen ? this.close() : this.open(button));
     }
-    for (const id of ['close-season-menu', 'close-season-menu-from-settings']) {
-      byId(id).onclick = () => this.close();
-    }
-    byId('open-settings').onclick = () => {
-      this.showSettings(true);
-      byId('close-settings').focus();
-    };
-    byId('close-settings').onclick = () => {
-      this.showSettings(false);
-      byId('open-settings').focus();
-    };
+    for (const button of all('[data-season-close]')) button.onclick = () => this.close();
+    for (const button of all('[data-season-back]')) button.onclick = () => this.show(null);
+    for (const [view, id] of Object.entries(VIEWS)) byId(id).onclick = () => this.show(view);
     byId('open-creation').onclick = () => {
       this.close();
       onCreate();
@@ -33,25 +28,33 @@ export class SeasonMenu {
     return !this.menu.hidden;
   }
 
-  open(opener) {
+  open(opener = this.openButtons.find((button) => button.offsetParent)) {
     this.onOpen();
     this.opener = opener;
-    this.showSettings(false);
     this.menu.hidden = false;
+    this.show(null);
     for (const button of this.openButtons) setExpanded(button, true);
-    byId('close-season-menu').focus();
   }
 
-  showSettings(isShown) {
-    byId('season-home').hidden = isShown;
-    byId('settings').hidden = !isShown;
+  /** `view`: a key of VIEWS, or null for the menu itself. */
+  show(view) {
+    const previous = Object.keys(VIEWS).find((name) => !byId(name).hidden);
+    byId('season-home').hidden = view !== null;
+    for (const name of Object.keys(VIEWS)) byId(name).hidden = name !== view;
+    this.menu.scrollTop = 0;
+    const opener = previous && byId(VIEWS[previous]);
+    if (view) byId(view).querySelector('[data-season-back]').focus();
+    else if (opener?.offsetParent) opener.focus();
+    else byId('season-home').querySelector('[data-season-close]').focus();
+    this.menu.dispatchEvent(new CustomEvent('viewshown', { detail: view }));
   }
 
   close() {
     if (!this.isOpen) return;
+    this.show(null);
     this.menu.hidden = true;
     for (const button of this.openButtons) setExpanded(button, false);
-    this.opener.focus();
+    this.opener?.focus();
     this.opener = null;
   }
 }

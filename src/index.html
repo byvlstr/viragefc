@@ -206,32 +206,40 @@
   <div class="season-view" id="season-home">
     <div class="panel-header">
       <h2 data-text="common.season"></h2>
-      <button class="icon-button" id="close-season-menu" data-label="common.close">
+      <button class="icon-button" data-season-close data-label="common.close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
     <div class="season-options">
-      <button class="option" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
-        ><span><b data-text="season.tifo"></b><span data-text="season.soon"></span></span>
-      </button>
-      <button class="option" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
-        ><span><b data-text="season.votes"></b><span data-text="season.soon"></span></span>
-      </button>
-      <button class="option" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
-          /></svg
-        ><span><b data-text="season.ranking"></b><span data-text="season.soon"></span></span>
-      </button>
-      <button class="option" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg
-        ><span><b data-text="season.card"></b><span data-text="season.soon"></span></span>
-      </button>
+      <div class="connect" id="disconnected">
+        <button class="primary-button red" id="open-connection" data-text="season.connect"></button>
+        <p class="hint" data-text="season.connectDetails"></p>
+      </div>
+      <div class="season-options" id="connected" hidden>
+        <button class="option" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
+          ><span><b data-text="season.tifo"></b><span data-text="season.soon"></span></span>
+        </button>
+        <button class="option" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"
+            /></svg
+          ><span><b data-text="season.votes"></b><span data-text="season.soon"></span></span>
+        </button>
+        <button class="option" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
+            /></svg
+          ><span><b data-text="season.ranking"></b><span data-text="season.soon"></span></span>
+        </button>
+        <button class="option" id="open-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg
+          ><span><b data-text="season.card"></b><span id="card-summary"></span></span>
+        </button>
+      </div>
       <hr />
       <button class="option" id="open-creation">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -267,16 +275,91 @@
   </div>
   <div class="season-view" id="settings" hidden>
     <div class="panel-header">
-      <button class="icon-button" id="close-settings" data-label="common.back">
+      <button class="icon-button" data-season-back data-label="common.back">
         <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
       </button>
       <h2 data-text="settings.title"></h2>
-      <button class="icon-button" id="close-season-menu-from-settings" data-label="common.close">
+      <button class="icon-button" data-season-close data-label="common.close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
     <h3 id="language-title" data-text="settings.language"></h3>
     <div class="segmented" id="languages" role="group" aria-labelledby="language-title"></div>
+  </div>
+  <div class="season-view" id="connection" hidden>
+    <div class="panel-header">
+      <button class="icon-button" data-season-back data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="connection.title"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <form id="use-card" novalidate>
+      <h3 data-text="connection.existing"></h3>
+      <p class="hint" data-text="connection.existingDetails"></p>
+      <label class="field"
+        ><span data-text="connection.code"></span
+        ><input
+          type="text"
+          id="card-code"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+      /></label>
+      <button class="button" data-text="connection.use"></button>
+    </form>
+    <hr />
+    <form id="create-card" novalidate>
+      <h3 data-text="connection.new"></h3>
+      <label class="field"
+        ><span data-text="connection.nickname"></span
+        ><input type="text" id="card-nickname" maxlength="20" autocomplete="off"
+      /></label>
+      <label class="field"
+        ><span data-text="connection.stadium"></span
+        ><select id="card-stadium"></select
+      ></label>
+      <button class="primary-button red" data-text="connection.create"></button>
+    </form>
+    <p id="connection-error" role="alert" hidden></p>
+  </div>
+  <div class="season-view" id="card" hidden>
+    <div class="panel-header">
+      <button class="icon-button" data-season-back data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="season.card"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="supporter-card" id="card-front">
+      <svg class="logo-icon" viewBox="0 0 512 512" aria-hidden="true">
+        <use href="#logo-icon" />
+      </svg>
+      <i class="stadium-plan" id="card-plan" aria-hidden="true"></i>
+      <div>
+        <span data-text="card.supporter"></span><b id="card-name"></b><span id="card-city"></span>
+      </div>
+    </div>
+    <div class="supporter-card" id="card-back" hidden>
+      <div class="qr" role="img" data-label="card.qr">
+        <i id="card-qr" aria-hidden="true"></i
+        ><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-icon" /></svg>
+      </div>
+      <code id="card-secret"></code>
+    </div>
+    <button class="button" id="flip-card"></button>
+    <div id="card-tools" hidden>
+      <p class="hint" data-text="card.keep"></p>
+      <div class="two-columns">
+        <button class="button" id="save-card" data-text="card.saveImage"></button
+        ><button class="button" id="copy-card" data-text="card.copyLink"></button>
+      </div>
+    </div>
+    <button class="text-button" id="disconnect" data-text="card.disconnect"></button>
   </div>
 </section>
 
@@ -300,6 +383,7 @@
     <p data-text="legal.independence"></p>
     <h3 data-text="legal.privacy"></h3>
     <p data-text="legal.privacyText"></p>
+    <p data-text="legal.cardPrivacy"></p>
     <p data-text="legal.hostPrivacy"></p>
     <p data-text="legal.rights"></p>
     <h3 data-text="legal.sameAuthor"></h3>

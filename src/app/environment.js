@@ -32,6 +32,7 @@ export const STORAGE = {
   quality: 'tifo3d-q',
   sound: 'tifo3d-snd2',
   language: 'tifo3d-lang',
+  card: 'tifo3d-card',
   tifo: (stadiumKey) => `tifo3d-${stadiumKey}`,
   /** Copy of a tifo made before it was adjusted to a new stadium plan. */
   previousTifo: (stadiumKey) => `tifo3d-avant-${stadiumKey}`,
@@ -44,6 +45,13 @@ export const storage = {
       return localStorage.getItem(key);
     } catch {
       return null;
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Nothing was kept.
     }
   },
   set(key, value) {

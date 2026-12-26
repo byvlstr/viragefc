@@ -74,15 +74,15 @@
   gap: 10px;
 }
 
-#settings .panel-header {
-  gap: 4px;
-}
-
-#season-menu #settings h2 {
+#season-menu [data-season-back] + h2 {
   margin-right: auto;
 }
 
-#settings h3 {
+.season-view:not(#season-home) .panel-header {
+  gap: 4px;
+}
+
+.season-view h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
@@ -98,16 +98,38 @@
   font-weight: 800;
 }
 
-.season-options {
-  display: grid;
-  gap: 8px;
-}
-
-.season-options hr {
+.season-view hr {
   width: 100%;
   margin: 4px 0;
   border: 0;
   border-top: 1px solid var(--line);
+}
+
+.connect,
+#card-tools,
+#connection form {
+  display: grid;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 15px;
+  color: #c9ced6;
+}
+
+#connection-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff;
+  color: #a3121e;
+  font-weight: 600;
+}
+
+.season-options {
+  display: grid;
+  gap: 8px;
 }
 
 #season-menu .option {

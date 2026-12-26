@@ -379,11 +379,13 @@ test('the season menu greys out what is not ready, and leads to the creation mod
   const options = await page.$$eval('#season-menu .option', (list) =>
     list.map((option) => [option.querySelector('b').textContent, option.disabled]),
   );
+  assert.ok(await page.isVisible('#open-connection'));
+  assert.ok(await page.isHidden('#connected'));
   assert.deepEqual(options, [
     ['Mon tifo hebdo', true],
     ['Mes votes', true],
     ['Classement', true],
-    ['Ma carte supporter', true],
+    ['Ma carte supporter', false],
     ['Mode création', false],
     ['Paramètres', false],
   ]);
@@ -441,7 +443,7 @@ test('the game follows the language of the device, then the choice made in the s
   await page.click('#languages [lang=fr]');
   assert.ok(await isPressed(page, '#languages [lang=fr]'));
   assert.equal(await text('#settings h2'), 'Paramètres');
-  await page.click('#close-settings');
+  await page.click('#settings [data-season-back]');
   assert.ok(await page.isVisible('#season-home'));
   await page.keyboard.press('Escape');
   assert.equal(await text('#enter-pitch'), 'Entrer sur la pelouse');

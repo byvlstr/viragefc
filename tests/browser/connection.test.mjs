@@ -1,0 +1,133 @@
+/** Creates a supporter card and comes back with it, with an imitation of the private server. */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { after, afterEach, before, beforeEach, test } from 'node:test';
+import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support/game-page.mjs';
+
+const SITE = new URL('../../dist/site/', import.meta.url);
+const CODE = '0123456789ABCDEFGHJKMNPQ';
+let browser;
+let server;
+let address;
+let cards;
+let isServerDown;
+
+async function answer({ method, url, headers }, body) {
+  const path = new URL(url, 'http://localhost').pathname;
+  if (!path.startsWith('/api/')) {
+    const type = path.endsWith('.woff2') ? 'font/woff2' : 'text/html';
+    return [200, await readFile(new URL(path.slice(1) || 'index.html', SITE)), type];
+  }
+  if (isServerDown) return [502, 'Bad gateway'];
+  if (method === 'POST' && path === '/api/cards') {
+    cards.set(CODE, JSON.parse(body));
+    return [201, JSON.stringify({ code: CODE, ...cards.get(CODE) })];
+  }
+  const card = path === '/api/card' && cards.get(headers.authorization?.slice(7));
+  return card ? [200, JSON.stringify(card)] : [401, '{"error":"code"}'];
+}
+
+before(async () => {
+  browser = await launchBrowser();
+  server = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    const [status, content, type] = await answer(request, body).catch(() => [404, '']);
+    response.writeHead(status, { 'content-type': type ?? 'application/json' }).end(content);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  address = `http://127.0.0.1:${server.address().port}/`;
+});
+beforeEach(() => {
+  cards = new Map();
+  isServerDown = false;
+});
+afterEach(() => closePages(browser));
+after(async () => {
+  await browser.close();
+  server.close();
+});
+
+const open = (options) => openGame(browser, { stadium: 'angers', address, ...options });
+const openConnection = async (page) => {
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-connection');
+};
+const waitForError = async (page) => {
+  await page.waitForSelector('#connection-error', { state: 'visible' });
+  return page.textContent('#connection-error');
+};
+
+test('a visitor creates a card, sees its code, and is still connected later', async () => {
+  const page = await open();
+  await openConnection(page);
+  assert.equal(await page.inputValue('#card-stadium'), 'angers');
+  await page.click('#create-card button');
+  assert.match(await waitForError(page), /pseudo/);
+  await page.fill('#card-nickname', 'Gone <b>69</b>');
+  await page.selectOption('#card-stadium', 'lyon');
+  await page.click('#create-card button');
+  await page.waitForSelector('#card-back', { state: 'visible' });
+  assert.equal(await page.textContent('#card-secret'), '0123-4567-89AB-CDEF-GHJK-MNPQ');
+  assert.ok(await page.isVisible('#card-qr svg'));
+
+  await page.click('#flip-card');
+  assert.equal(await page.textContent('#card-name'), 'Gone <b>69</b>');
+  assert.ok(await page.isHidden('#card-secret'));
+
+  await page.reload();
+  await waitUntilLoaded(page);
+  await page.click('#intro [data-open-season]');
+  assert.ok(await page.isHidden('#open-connection'));
+  assert.equal(await page.textContent('#card-summary'), 'Gone <b>69</b>, Lyon');
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.click('#open-card');
+  await page.click('#disconnect');
+  assert.ok(await page.isVisible('#open-connection'));
+  assert.equal(await page.textContent('#card-secret'), '');
+  assert.deepEqual(page.problems, []);
+});
+
+test('a card is used with its code or its link, and errors are explained', async () => {
+  cards.set(CODE, { nickname: 'Kop', stadium: 'lens' });
+  const page = await open();
+  await openConnection(page);
+  const use = async (text) => {
+    await page.fill('#card-code', text);
+    await page.click('#use-card button');
+  };
+  await use('0123');
+  assert.match(await waitForError(page), /pas complet/);
+  await use('Z'.repeat(24));
+  await page.waitForFunction(() =>
+    document.getElementById('connection-error').textContent.includes('Aucune carte'),
+  );
+  isServerDown = true;
+  await use(CODE);
+  await page.waitForFunction(() =>
+    document.getElementById('connection-error').textContent.includes('impossible'),
+  );
+  isServerDown = false;
+  // O and I are read as 0 and 1.
+  await use(' oi23-4567-89ab-cdef-ghjk-mnpq ');
+  await page.waitForSelector('#connected', { state: 'visible' });
+
+  isServerDown = true;
+  await page.reload();
+  await waitUntilLoaded(page);
+  await page.click('#intro [data-open-season]');
+  assert.ok(await page.isVisible('#connected'), 'stays connected without the server');
+});
+
+test('the link of a card connects, then disappears from the address', async () => {
+  cards.set(CODE, { nickname: 'Kop', stadium: 'lens' });
+  const page = await open();
+  await page.goto('about:blank');
+  await page.goto(`${address}?q=low&fix=1&dpr=0.1#carte=${CODE}`);
+  await waitUntilLoaded(page);
+  await page.waitForSelector('#connected', { state: 'visible' });
+  assert.ok(!page.url().includes(CODE));
+  assert.equal(await page.textContent('#card-summary'), 'Kop, Lens');
+});

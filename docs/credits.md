@@ -30,6 +30,7 @@ The drum, the hand claps, the kick and the echo of the stadium are synthesised b
 ## Code and font
 
 - [three.js](https://threejs.org) (MIT) draws the 3D scenes.
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) draws the QR codes.
 - [Saira Semi Condensed](https://fonts.google.com/specimen/Saira+Semi+Condensed) (SIL Open Font
   License) is in `src/fonts`, with its licence, and served by the site itself. The "Virage FC"
   wordmark was drawn from it.
