@@ -305,6 +305,8 @@
     "cardPrivacy": "Die Fankarte ist freiwillig. Wenn du eine erstellst, speichern wir deinen Spitznamen, dein Lieblingsstadion, das Erstellungsdatum, das Datum der letzten Nutzung, einen Fingerabdruck deines Geheimcodes, die Choreos, die du zum Wettbewerb sendest, und das Bild der letzten beim Hoster alwaysdata in Frankreich. Diese Daten dienen nur dazu, dich wiederzuerkennen und den Wettbewerb durchzuführen. Sie werden gelöscht, sobald du deine Karte löschst, oder nach 3 Jahren ohne Nutzung.",
     "hostPrivacy": "Um die Website anzuzeigen und zu schützen, empfängt und speichert GitHub die IP-Adresse der Besucher, unter anderem in den USA (berechtigtes Interesse). Einzelheiten und Speicherdauer stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).",
     "rights": "Wenn du uns schreibst, nutzen wir deine E-Mail-Adresse nur, um dir zu antworten. Unter contact[at]viragefc.com kannst du Auskunft über deine Daten, ihre Berichtigung oder ihre Löschung verlangen oder ihrer Nutzung widersprechen. Du kannst dich auch bei der französischen Datenschutzbehörde [CNIL](https://www.cnil.fr) beschweren.",
+    "ai": "Künstliche Intelligenz",
+    "aiText": "Der Code der Anwendung wurde mit KI erzeugt. Die funktionale Konzeption, die Tests und die Konfiguration der Architektur stammen von Menschen.",
     "sameAuthor": "Weitere Websites des Herausgebers",
     "sameAuthorText": "[FunLigues](https://funligues.com): Ranking-Ligen unter Freunden, besser als jede Tier List."
   },
