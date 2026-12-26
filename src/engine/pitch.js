@@ -45,6 +45,10 @@ function addTurf(root, halfX, halfZ, radius) {
     roughness: 0.95,
     metalness: 0,
     envMapIntensity: 0.35,
+    // Drawn as if a little closer: from high above, the ground 2 cm below would flicker through.
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
   });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
