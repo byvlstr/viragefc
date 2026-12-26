@@ -10,6 +10,8 @@ import { lens } from './lens/index.js';
 import { leverkusen } from './leverkusen/index.js';
 import { lille } from './lille/index.js';
 import { liverpool } from './liverpool/index.js';
+import { londonBlack } from './london-black/index.js';
+import { londonBlue } from './london-blue/index.js';
 import { londonRed } from './london-red/index.js';
 import { lorient } from './lorient/index.js';
 import { lyon } from './lyon/index.js';
@@ -58,6 +60,8 @@ const all = [
   londonRed,
   manchesterRed,
   leipzig,
+  londonBlue,
+  londonBlack,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

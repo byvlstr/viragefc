@@ -143,5 +143,15 @@
     "seats": 47748,
     "blocks": 64,
     "hash": "339a54a4540c8482"
+  },
+  "london-blue": {
+    "seats": 40136,
+    "blocks": 97,
+    "hash": "7a51d384da0141db"
+  },
+  "london-black": {
+    "seats": 62729,
+    "blocks": 187,
+    "hash": "e48563988f1f95fb"
   }
 }

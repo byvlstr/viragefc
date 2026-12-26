@@ -268,3 +268,27 @@ export function ballTexture() {
   };
   return drawTexture(256, 128, draw, { anisotropy: 0, repeat: false });
 }
+
+/** Tall panels in several greys, mixed like a mosaic. Each one shows the same way every time. */
+export function mosaicTexture() {
+  const [columns, rows] = [48, 16];
+  return drawTexture(768, 512, (context) => {
+    const [width, height] = [768 / columns, 512 / rows];
+    const shades = ['#f2f3f4', '#e3e5e7', '#d2d5d8', '#b4b8bd', '#8f949b', '#787d85'];
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    context.fillStyle = shades[1];
+    context.fillRect(0, 0, 768, 512);
+    for (let column = 0; column < columns; column++) {
+      for (let row = 0; row < rows;) {
+        const length = 1 + Math.floor(random() * 4);
+        context.fillStyle = shades[Math.floor(random() ** 1.3 * shades.length)];
+        context.fillRect(column * width, row * height, width - 1, length * height - 1);
+        row += length;
+      }
+    }
+  });
+}

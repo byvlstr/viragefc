@@ -33,6 +33,7 @@ The game is in French and German.
 | 🇩🇪 Munich          |  75,074 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Red  |  74,408 |
 | 🇫🇷 Marseille       |  67,206 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Black    |  62,729 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Red      |  60,911 |
 | 🇫🇷 Lyon            |  59,270 |
@@ -40,6 +41,7 @@ The game is in French and German.
 | 🇫🇷 Lille           |  50,194 |
 | 🇫🇷 Paris           |  47,932 |
 | 🇩🇪 Leipzig         |  47,748 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Blue     |  40,136 |
 | 🇫🇷 Lens            |  38,223 |
 | 🇫🇷 Nice            |  36,151 |
 | 🇫🇷 Toulouse        |  33,130 |
