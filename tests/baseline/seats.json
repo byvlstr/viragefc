@@ -153,5 +153,10 @@
     "seats": 62729,
     "blocks": 187,
     "hash": "e48563988f1f95fb"
+  },
+  "frankfurt": {
+    "seats": 59816,
+    "blocks": 279,
+    "hash": "84fa42fbe6ca6ba1"
   }
 }

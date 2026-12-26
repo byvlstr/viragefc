@@ -2,6 +2,7 @@ import { angers } from './angers/index.js';
 import { auxerre } from './auxerre/index.js';
 import { barcelona } from './barcelona/index.js';
 import { brest } from './brest/index.js';
+import { frankfurt } from './frankfurt/index.js';
 import { leHavre } from './le-havre/index.js';
 import { leipzig } from './leipzig/index.js';
 import { leMans } from './le-mans/index.js';
@@ -62,6 +63,7 @@ const all = [
   leipzig,
   londonBlue,
   londonBlack,
+  frankfurt,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */

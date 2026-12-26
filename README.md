@@ -36,6 +36,7 @@ The game is in French and German.
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Black    |  62,729 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Red      |  60,911 |
+| 🇩🇪 Francfort       |  59,816 |
 | 🇫🇷 Lyon            |  59,270 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Blue |  53,302 |
 | 🇫🇷 Lille           |  50,194 |
