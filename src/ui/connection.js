@@ -19,6 +19,8 @@ export class Connection {
   /** Promise of both sides of the card, as canvases. */
   sides = null;
   isBusy = false;
+  /** The game can be installed: see install-invitation.js. */
+  invitesToInstall = false;
 
   constructor(game, { seasonMenu, supporter }) {
     Object.assign(this, { game, seasonMenu, supporter });
@@ -30,13 +32,13 @@ export class Connection {
     byId('share-card').onclick = () => this.share();
     byId('favourite-stadium').onchange = (event) => this.changeStadium(event.target);
     byId('delete-card').onclick = () => this.deleteCard();
+    byId('show-new-code').onclick = () => this.showCode();
     byId('copy-card').onclick = () => this.copyLink();
     byId('disconnect').onclick = () => this.disconnect();
     seasonMenu.menu.addEventListener('viewshown', ({ detail }) => {
       if (detail === 'connection') this.prepareForms();
-      if (detail !== 'card') return;
-      this.showSide({ isBack: false });
-      this.draw();
+      if (detail === 'card') this.showSide({ isBack: false });
+      if (detail === 'card' || detail === 'newCard') this.draw();
     });
     this.supporter.addEventListener('change', () => this.showCard());
     onLanguageChange(() => {
@@ -138,8 +140,13 @@ export class Connection {
     await this.supporter.create({ nickname, stadium: byId('card-stadium').value });
     byId('card-nickname').value = '';
     this.welcome();
-    // The code is shown at once: it is the only way back.
     if (!this.seasonMenu.isOpen) this.seasonMenu.open();
+    if (this.invitesToInstall) this.seasonMenu.show('newCard');
+    else this.showCode();
+  }
+
+  /** The secret side of the card: it is the only way back. */
+  showCode() {
     this.seasonMenu.show('card');
     this.showSide({ isBack: true });
   }
@@ -158,20 +165,24 @@ export class Connection {
     if (card) byId('favourite-stadium').value = card.stadium;
     this.sides = null;
     // Else the former card would show for a moment.
-    for (const id of ['card-front', 'card-back-image']) byId(id).removeAttribute('src');
+    for (const id of ['card-front', 'card-back-image', 'new-card-front']) {
+      byId(id).removeAttribute('src');
+    }
     if (!card) {
       byId('card-secret').textContent = '';
       return;
     }
     const city = this.cityOf(card);
     byId('card-summary').textContent = [card.nickname, city].filter(Boolean).join(', ');
-    byId('card-front').alt = t('card.front', { nickname: card.nickname, city });
+    const description = t('card.front', { nickname: card.nickname, city });
+    byId('card-front').alt = description;
+    byId('new-card-front').alt = description;
     byId('card-secret').textContent = formatCode(card.code);
     if (this.isShown) this.draw();
   }
 
   get isShown() {
-    return this.seasonMenu.isOpen && !byId('card').hidden;
+    return this.seasonMenu.isOpen && !(byId('card').hidden && byId('newCard').hidden);
   }
 
   cityOf({ stadium }) {
@@ -195,7 +206,9 @@ export class Connection {
     const drawing = this.sides;
     const [front, back] = await drawing;
     if (this.sides === drawing) {
-      byId('card-front').src = front.toDataURL('image/jpeg', 0.92);
+      const picture = front.toDataURL('image/jpeg', 0.92);
+      byId('card-front').src = picture;
+      byId('new-card-front').src = picture;
       byId('card-back-image').src = back.toDataURL('image/png');
     }
     return [front, back];

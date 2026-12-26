@@ -6,6 +6,7 @@ const EYE_HEIGHT = 1.75;
 const SEATED_EYE_HEIGHT = 1.32;
 const WALK_SPEED = 3.4;
 const RUN_SPEED = 7.5;
+/** Point that the drone looks at when it arrives. */
 const DRONE_TARGET = new THREE.Vector3(0, 4, -8);
 /** Field of view of each view, in degrees. */
 const FIELD_OF_VIEW = { pitch: 62, drone: 46, seat: 60 };

@@ -70,6 +70,13 @@ At the first visit the game takes the language of the device, or French. Visitor
 
 What search engines read (`scripts/site.mjs`) is in French only.
 
+## Installation on the home screen
+
+`src/app/installation.js` says if the game can be installed, and how: with the window of the browser,
+or with steps to follow on an iPhone. `src/ui/install-invitation.js` invites players on the welcome
+screen from the second visit (again 30 days after a refusal), after the creation of a card, and in
+"Ma saison". An installed game on an iPhone has its own storage: it asks for the card once.
+
 ## The season and its server
 
 The game works without a server. The season needs one, in a private repository: its address is in

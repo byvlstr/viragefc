@@ -1,0 +1,188 @@
+/* Invitation to install the game on the home screen. */
+
+.app-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+#install-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px max(10px, env(safe-area-inset-bottom, 0px)) var(--gutter-left);
+  background: #fff;
+  color: #15181d;
+}
+
+#install-strip p,
+.install-box p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.25;
+}
+
+#install-strip p {
+  max-width: none;
+  font-size: 14px;
+  color: #4b535f;
+}
+
+#install-strip b,
+.install-box b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#install-strip b {
+  color: #15181d;
+}
+
+#install-strip .primary-button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+
+#install-strip .icon-button {
+  padding: 0 8px;
+}
+
+@media (max-width: 359px) {
+  #install-strip .app-icon {
+    display: none;
+  }
+}
+
+/* The welcome screen stays above the strip. */
+#intro.has-strip {
+  padding-bottom: calc(72px + max(5vh, 24px, env(safe-area-inset-bottom, 0px)));
+}
+
+#intro.has-strip > .text-button {
+  bottom: calc(72px + 24px);
+}
+
+#season-menu .option.highlight {
+  background: var(--logo-yellow);
+  color: #15181d;
+}
+
+#season-menu .option.highlight svg {
+  color: inherit;
+}
+
+#season-menu .option.highlight span {
+  color: #3b3410;
+}
+
+#season-menu .option.highlight b {
+  color: #15181d;
+}
+
+.install-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 15px;
+  color: #c9ced6;
+}
+
+.install-box b {
+  color: #fff;
+}
+
+.install-box .primary-button {
+  width: 100%;
+}
+
+#newCard > .hint {
+  text-align: center;
+}
+
+/* Panel at the bottom of the screen. */
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 20px 16px max(20px, env(safe-area-inset-bottom, 0px));
+  border: 0;
+  background: #1b1f25;
+  color: var(--ink);
+}
+
+.sheet[open] {
+  display: grid;
+  gap: 14px;
+}
+
+.sheet::backdrop {
+  background: rgba(12, 14, 17, 0.66);
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.sheet p {
+  margin: 0;
+}
+
+.sheet ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+/* Hidden steps are not counted. */
+.sheet li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 18px;
+  counter-increment: step;
+}
+
+.sheet li::before {
+  content: counter(step);
+  width: 14px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--logo-yellow);
+}
+
+.sheet li p {
+  flex: 1;
+}
+
+.sheet li svg {
+  width: 32px;
+  height: 32px;
+}
+
+.sheet li svg:not(.app-icon) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

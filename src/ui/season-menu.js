@@ -7,6 +7,8 @@ const VIEWS = {
   connection: 'open-connection',
   weekly: 'open-weekly',
   card: 'open-card',
+  /** Shown after the creation of a card. */
+  newCard: null,
 };
 
 /** Menu of the season. What is not ready yet is greyed out in the page. */
@@ -26,7 +28,9 @@ export class SeasonMenu {
     }
     for (const button of all('[data-season-close]')) button.onclick = () => this.close();
     for (const button of all('[data-season-back]')) button.onclick = () => this.show(null);
-    for (const [view, id] of Object.entries(VIEWS)) byId(id).onclick = () => this.show(view);
+    for (const [view, id] of Object.entries(VIEWS)) {
+      if (id) byId(id).onclick = () => this.show(view);
+    }
     byId('open-creation').onclick = () => {
       this.close();
       onCreate();
@@ -54,8 +58,8 @@ export class SeasonMenu {
     if (view && !previous) this.leaveView = openLayer(() => this.show(null));
     if (!view) this.leaveView?.();
     this.menu.scrollTop = 0;
-    const opener = previous && byId(VIEWS[previous]);
-    if (view) byId(view).querySelector('[data-season-back]').focus();
+    const opener = VIEWS[previous] && byId(VIEWS[previous]);
+    if (view) byId(view).querySelector('.panel-header button').focus();
     else if (opener?.offsetParent) opener.focus();
     else byId('season-home').querySelector('[data-season-close]').focus();
     this.menu.dispatchEvent(new CustomEvent('viewshown', { detail: view }));

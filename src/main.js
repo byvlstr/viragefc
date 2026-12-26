@@ -8,6 +8,7 @@ import { onLanguageChange, t, translatePage } from './texts/index.js';
 import { setUpBackButton } from './ui/back-button.js';
 import { Connection } from './ui/connection.js';
 import { byId, showToast } from './ui/dom.js';
+import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
 import { SeasonMenu } from './ui/season-menu.js';
@@ -57,6 +58,7 @@ function setUpInterface(game) {
   });
   const supporter = new Supporter();
   const connection = new Connection(game, { seasonMenu, supporter });
+  const invitation = new InstallInvitation({ connection, supporter, seasonMenu });
   const weeklyTifo = new WeeklyTifo(game, {
     contest: new Contest(supporter),
     supporter,
@@ -109,7 +111,7 @@ function setUpInterface(game) {
     setTimeout(() => studio.raise(), prefersCalm ? 100 : 2300);
   };
   byId('toggle-studio').addEventListener('click', closeMenus);
-  return { studio, picker, soundMenu, seasonMenu, seatCard, connection, weeklyTifo };
+  return { studio, picker, soundMenu, seasonMenu, seatCard, connection, weeklyTifo, invitation };
 }
 
 /** The tifo texts and the screens are drawn with this font: wait for it, but not for long. */
@@ -132,6 +134,7 @@ async function start() {
   game.startLoop();
   ui.soundMenu.preload();
   ui.connection.start();
+  ui.invitation.start();
   // For the automated tests and the browser console.
   window.virage = { game, ui, takeCardPhoto };
 }

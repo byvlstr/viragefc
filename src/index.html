@@ -62,6 +62,14 @@
     </svg>
     <span data-text="common.season"></span>
   </button>
+  <div id="install-strip" hidden>
+    <svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-icon" /></svg>
+    <p><b data-text="install.title"></b><span data-text="install.reason"></span></p>
+    <button class="primary-button send" data-install data-text="install.install"></button>
+    <button class="icon-button" id="refuse-install" data-label="common.close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
 </section>
 
 <header class="top-bar">
@@ -211,6 +219,12 @@
       </button>
     </div>
     <div class="season-options">
+      <button class="option highlight" id="open-install" data-install hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v11M8 10l4 4 4-4M5 17v3h14v-3" />
+        </svg>
+        <span><b data-text="install.menu"></b><span data-text="install.reason"></span></span>
+      </button>
       <div class="connect" id="disconnected">
         <button class="primary-button red" id="open-connection" data-text="season.connect"></button>
         <p class="hint" data-text="season.connectDetails"></p>
@@ -361,6 +375,22 @@
       <p class="hint" id="weekly-votes" data-text="weekly.votes" hidden></p>
     </div>
   </div>
+  <div class="season-view" id="newCard" hidden>
+    <div class="panel-header">
+      <h2 data-text="install.newCard"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <img class="supporter-card" id="new-card-front" alt="" />
+    <div class="install-box">
+      <svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-icon" /></svg>
+      <p><b data-text="install.boxTitle"></b><span data-text="install.boxText"></span></p>
+      <button class="primary-button send" data-install data-text="install.menu"></button>
+    </div>
+    <button class="button" id="show-new-code" data-text="card.showCode"></button>
+    <p class="hint" data-text="install.later"></p>
+  </div>
   <div class="season-view" id="card" hidden>
     <div class="panel-header">
       <button class="icon-button" data-season-back data-label="common.back">
@@ -392,6 +422,64 @@
     </div>
   </div>
 </section>
+
+<dialog class="sheet" id="install-steps" aria-labelledby="install-steps-title">
+  <div class="panel-header">
+    <h2 id="install-steps-title" data-text="install.title"></h2>
+    <button class="icon-button" data-close-sheet data-label="common.close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <ol>
+    <li id="copy-install-step">
+      <p data-text="install.copyStep"></p>
+      <button class="primary-button send" id="copy-install-code" data-text="install.copy"></button>
+    </li>
+    <li data-install-way="apple">
+      <p data-text="install.shareStep"></p>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" />
+      </svg>
+    </li>
+    <li data-install-way="apple">
+      <p data-text="install.homeStep"></p>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    </li>
+    <li data-install-way="apple">
+      <p data-text="install.addStep"></p>
+      <svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-icon" /></svg>
+    </li>
+    <li data-install-way="menu">
+      <p data-text="install.menuStep"></p>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3" />
+      </svg>
+    </li>
+    <li data-install-way="menu">
+      <p data-text="install.menuInstallStep"></p>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    </li>
+  </ol>
+  <p class="hint" data-install-way="apple" data-text="install.shareHint"></p>
+</dialog>
+
+<dialog class="sheet" id="install-welcome" aria-labelledby="install-welcome-title">
+  <div class="panel-header">
+    <h2 id="install-welcome-title" data-text="install.welcome"></h2>
+    <button class="icon-button" data-close-sheet data-label="common.close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <p data-text="install.welcomeText"></p>
+  <button class="primary-button send" id="paste-install-code" data-text="install.paste"></button>
+  <button class="button" id="install-without-card" data-text="connection.new"></button>
+</dialog>
 
 <dialog id="legal-notice" aria-labelledby="legal-title">
   <div class="panel-header">

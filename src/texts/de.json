@@ -10,7 +10,8 @@
     "save": "Speichern",
     "and": "und",
     "legal": "Impressum",
-    "season": "Meine Saison"
+    "season": "Meine Saison",
+    "cannotSave": "Speichern ist in dieser Ansicht nicht möglich"
   },
   "home": {
     "subtitle": "Das erste Fantasy-Fußballspiel mit selbst gestalteten Choreos",
@@ -130,6 +131,28 @@
     "delete": "Meine Karte löschen",
     "deleteWarning": "Deine Karte für immer löschen? Dein Profil wird gelöscht und kann nicht wiederhergestellt werden.",
     "deleted": "Deine Karte ist gelöscht"
+  },
+  "install": {
+    "title": "Installiere Virage FC",
+    "reason": "Vollbild, und du bleibst angemeldet",
+    "install": "Installieren",
+    "menu": "Virage FC installieren",
+    "newCard": "Deine Karte ist fertig",
+    "boxTitle": "Deine Saison immer griffbereit",
+    "boxText": "Installiere Virage FC: So bleibst du von Woche zu Woche angemeldet.",
+    "later": "Das geht auch später, unter Meine Saison.",
+    "copyStep": "Kopiere deinen Code",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "shareStep": "Tippe in deinem Browser auf „Teilen“",
+    "homeStep": "Wähle „Zum Home-Bildschirm“",
+    "addStep": "Tippe auf „Hinzufügen“",
+    "shareHint": "Je nach Gerät ist „Teilen“ unten, oben oder im Menü „…“.",
+    "menuStep": "Öffne das Menü deines Browsers",
+    "menuInstallStep": "Wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“",
+    "welcome": "Virage FC ist installiert",
+    "welcomeText": "Verwende deine Fankarte, um angemeldet zu bleiben.",
+    "paste": "Meinen Code einfügen"
   },
   "weekly": {
     "title": "Das Spiel der Woche",

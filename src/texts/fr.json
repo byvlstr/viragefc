@@ -10,7 +10,8 @@
     "save": "Enregistrer",
     "and": "et",
     "legal": "Mentions légales",
-    "season": "Ma saison"
+    "season": "Ma saison",
+    "cannotSave": "Enregistrement indisponible dans cette vue"
   },
   "home": {
     "subtitle": "Le premier jeu de fantasy football de tifos personnalisés",
@@ -130,6 +131,28 @@
     "delete": "Supprimer ma carte",
     "deleteWarning": "Supprimer ta carte pour toujours ? Ton profil sera effacé et ne pourra pas être retrouvé.",
     "deleted": "Ta carte est supprimée"
+  },
+  "install": {
+    "title": "Installe Virage FC",
+    "reason": "Plein écran, et tu restes connecté",
+    "install": "Installer",
+    "menu": "Installer Virage FC",
+    "newCard": "Ta carte est prête",
+    "boxTitle": "Garde ta saison à portée de main",
+    "boxText": "Installe Virage FC : tu restes connecté d'une semaine à l'autre.",
+    "later": "Tu peux aussi le faire plus tard, dans Ma saison.",
+    "copyStep": "Copie ton code",
+    "copy": "Copier",
+    "copied": "Copié",
+    "shareStep": "Touche « Partager » dans ton navigateur",
+    "homeStep": "Choisis « Sur l'écran d'accueil »",
+    "addStep": "Touche « Ajouter »",
+    "shareHint": "Selon l'appareil, « Partager » est en bas, en haut ou dans le menu « … ».",
+    "menuStep": "Ouvre le menu de ton navigateur",
+    "menuInstallStep": "Choisis « Installer » ou « Ajouter à l'écran d'accueil »",
+    "welcome": "Virage FC est installé",
+    "welcomeText": "Retrouve ta carte supporter pour rester connecté.",
+    "paste": "Coller mon code"
   },
   "weekly": {
     "title": "Le match de la semaine",

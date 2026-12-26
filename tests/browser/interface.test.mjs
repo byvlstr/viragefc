@@ -376,7 +376,7 @@ test('on a phone, the picture and the panels fit the screen', async () => {
 test('the season menu greys out what is not ready, and leads to the creation mode', async () => {
   const page = await open({ enter: false });
   await page.click('#intro [data-open-season]');
-  const options = await page.$$eval('#season-menu .option', (list) =>
+  const options = await page.$$eval('#season-menu .option:not(#open-install)', (list) =>
     list.map((option) => [option.querySelector('b').textContent, option.disabled]),
   );
   assert.ok(await page.isVisible('#open-connection'));
@@ -490,5 +490,58 @@ test('the back button closes one panel at a time, then leaves', async () => {
   assert.equal(await depth(), 1);
   await goBack();
   assert.equal(await page.evaluate(() => window.virage.ui.studio.isOpen), false);
+  assert.deepEqual(page.problems, []);
+});
+
+test('the video starts from where the visitor is', async () => {
+  const page = await open();
+  await settle(page, 600);
+  /** Films a few pictures, and returns where the camera was in the first one and half-way. */
+  const film = () =>
+    page.evaluate(async () => {
+      const { game, ui } = window.virage;
+      const { camera } = game.viewport;
+      const places = [];
+      const draw = game.drawFilmFrame;
+      game.drawFilmFrame = (seconds) => {
+        const { x, y, z } = camera.position;
+        const forward = camera.getWorldDirection(camera.position.clone());
+        places.push({ x, y, z, forward: [forward.x, forward.z] });
+        draw.call(game, seconds);
+      };
+      await ui.studio.filmPanel.film({ duration: 0.2 });
+      game.drawFilmFrame = draw;
+      ui.studio.filmPanel.close();
+      return [places[0], places[places.length / 2]];
+    });
+  const isNear = (a, b, distance = 0.5) => Math.abs(a - b) < distance;
+
+  await page.evaluate(() => {
+    const { rig } = window.virage.game;
+    rig.position.set(20, 1.75, 10);
+    rig.yaw = 1;
+  });
+  await settle(page);
+  let [start, middle] = await film();
+  assert.ok(isNear(start.x, 20) && isNear(start.z, 10));
+  assert.ok(isNear(start.forward[0] / Math.hypot(...start.forward), -Math.sin(1), 0.05));
+  assert.ok(isNear(middle.forward[0], -start.forward[0], 0.1), 'half a turn later');
+
+  await page.click('[data-view=drone]');
+  await settle(page, 600);
+  const drone = await page.evaluate(() => window.virage.game.viewport.camera.position.toArray());
+  [start, middle] = await film();
+  [start.x, start.y, start.z].forEach((value, i) => assert.ok(isNear(value, drone[i], 1)));
+  assert.ok(isNear(middle.x, -start.x, 2), 'on the other side of the stadium');
+
+  await page.click('[data-view=seat]');
+  await settle(page, 600);
+  const seat = await page.evaluate(() => window.virage.game.rig.position.toArray());
+  [start, middle] = await film();
+  assert.ok(isNear(start.x, seat[0]) && isNear(middle.z, seat[2]));
+  const toCentre = [-seat[0], -seat[2]].map((value) => value / Math.hypot(seat[0], seat[2]));
+  const length = Math.hypot(...middle.forward);
+  const cosine = (middle.forward[0] * toCentre[0] + middle.forward[1] * toCentre[1]) / length;
+  assert.ok(cosine > 0.98, 'faces the pitch half-way');
   assert.deepEqual(page.problems, []);
 });

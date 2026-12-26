@@ -350,3 +350,82 @@ test('the tifo of the week and the one of the creation mode are kept apart', asy
   assert.equal(await readColor(), 0x0000ff, 'the last one sent wins');
   assert.deepEqual(page.problems, []);
 });
+
+/** What Chrome does when the game can be installed. */
+const offerInstallation = (page, outcome) =>
+  page.evaluate((result) => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = async () => {
+      window.isPrompted = true;
+    };
+    event.userChoice = Promise.resolve({ outcome: result });
+    dispatchEvent(event);
+  }, outcome);
+
+test('players are invited to install the game, but not at once nor again after a refusal', async () => {
+  const page = await open();
+  const isInvited = () => page.isVisible('#install-strip');
+  await offerInstallation(page, 'dismissed');
+  assert.equal(await isInvited(), false, 'first visit');
+  const comeBack = async () => {
+    await page.reload();
+    await waitUntilLoaded(page);
+  };
+  await comeBack();
+  assert.equal(await isInvited(), false, 'the browser has not offered it yet');
+  await offerInstallation(page, 'dismissed');
+  assert.ok(await isInvited());
+  await page.click('#refuse-install');
+  assert.equal(await isInvited(), false);
+  await comeBack();
+  await offerInstallation(page, 'accepted');
+  assert.equal(await isInvited(), false, 'refused a moment ago');
+
+  // Still possible after the creation of a card, and in the menu.
+  await openConnection(page);
+  await page.fill('#card-nickname', 'Kop');
+  await page.click('#create-card button');
+  await page.waitForSelector('#newCard', { state: 'visible' });
+  await page.click('#show-new-code');
+  assert.ok(await page.isVisible('#card-secret'));
+  await page.click('#card [data-season-back]');
+  await page.click('#open-install');
+  assert.ok(await page.evaluate(() => window.isPrompted));
+  await page.waitForSelector('#open-install', { state: 'hidden' });
+  assert.deepEqual(page.problems, []);
+});
+
+test('on an iPhone the steps are explained, then the card is found again', async () => {
+  const userAgent =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+  cards.set(CODE, { number: 12, nickname: 'Kop', stadium: 'lens', createdOn: '2026-12-26' });
+  const page = await open({ userAgent });
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-install');
+  assert.equal(await page.locator('#install-steps li:visible').count(), 3, 'without a card');
+  await page.click('#install-steps [data-close-sheet]');
+  await page.click('#open-connection');
+  await page.fill('#card-code', CODE);
+  await page.click('#use-card button');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  await page.click('#open-install');
+  assert.equal(await page.locator('#install-steps li:visible').count(), 4);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.click('#copy-install-code');
+  await page.waitForFunction(
+    () => document.getElementById('copy-install-code').textContent === 'Copié',
+  );
+
+  // The installed game starts with its own, empty storage.
+  await page.evaluate(() => localStorage.clear());
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+  });
+  await page.reload();
+  await waitUntilLoaded(page);
+  await page.waitForSelector('#install-welcome', { state: 'visible' });
+  await page.click('#paste-install-code');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  assert.ok(await page.isHidden('#open-install'));
+  assert.deepEqual(page.problems, []);
+});

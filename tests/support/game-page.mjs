@@ -33,6 +33,7 @@ export async function openGame(browser, { stadium, enter = false, ...options } =
     viewport: options.viewport ?? { width: 900, height: 600 },
     reducedMotion: options.reducedMotion ?? 'reduce',
     locale: options.locale ?? 'fr-FR',
+    userAgent: options.userAgent,
   });
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(error.stack));

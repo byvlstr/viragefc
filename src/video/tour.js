@@ -1,24 +1,68 @@
-import * as THREE from 'three';
 import { directionTo } from '../app/camera-rig.js';
 import { Film, FILM_SIZE, FRAMES_PER_SECOND } from './film.js';
 import { drawLogo } from './logo.js';
 
-const EYE_HEIGHT = 1.75;
 /** The camera looks slightly up, towards the middle of the stands. */
 const PITCH = 0.14;
+/** Fields of view, in degrees. */
 const FIELD_OF_VIEW = 58;
+const DRONE_FIELD_OF_VIEW = 46;
+/** From a seat, the camera only turns this far on each side: behind there is nothing to see. */
+const SEAT_ANGLE = 0.8;
+const FULL_TURN = Math.PI * 2;
 /** One slow turn. */
 const DURATION = 16;
 /** Width of the logo and height of its centre, as shares of the picture. */
 const LOGO_WIDTH = 0.6;
 const LOGO_HEIGHT = 0.74;
 
+/** On the pitch: a full turn from where the visitor stands, starting with what they look at. */
+function pitchPath({ position, yaw }) {
+  return (camera, progress) => {
+    camera.position.copy(position);
+    camera.rotation.set(PITCH, yaw - progress * FULL_TURN, 0, 'YXZ');
+  };
+}
+
+/** In the stands: from the left to the right of the stadium, slower at both ends. */
+function seatPath({ position }) {
+  const { yaw, pitch } = directionTo(position, { x: 0, y: 0, z: 0 });
+  return (camera, progress) => {
+    camera.position.copy(position);
+    camera.rotation.set(pitch, yaw + Math.cos(progress * Math.PI) * SEAT_ANGLE, 0, 'YXZ');
+  };
+}
+
+/** With the drone: around the stadium, starting where it is, on an oval like the stands. */
+function dronePath({ camera, orbit }, { curve }) {
+  const target = orbit.target.clone();
+  const { x, y, z } = camera.position;
+  const [halfLength, halfWidth] = [
+    Math.abs(curve.pointAt(2.5, 0)[0]),
+    Math.abs(curve.pointAt(0.5, 0)[1]),
+  ];
+  const ratio = halfLength / halfWidth;
+  const width = Math.max(1, Math.hypot((x - target.x) / ratio, z - target.z));
+  const start = Math.atan2(z - target.z, (x - target.x) / ratio);
+  return (filmCamera, progress) => {
+    const angle = start + progress * FULL_TURN;
+    filmCamera.position.set(
+      target.x + Math.cos(angle) * width * ratio,
+      y,
+      target.z + Math.sin(angle) * width,
+    );
+    filmCamera.lookAt(target);
+  };
+}
+
+const PATHS = { pitch: pitchPath, seat: seatPath, drone: dronePath };
+
 /**
- * Films a full turn from the centre spot, starting with the home end. Returns an MP4 Blob, or null
- * once `signal` is aborted.
+ * Films the tifo from where the visitor is, see the paths above. Returns an MP4 Blob, or null once
+ * `signal` is aborted.
  */
 export async function filmTour(game, { settings, signal, onProgress, duration = DURATION }) {
-  const { viewport, world, rig, animation } = game;
+  const { viewport, world, rig } = game;
   const { camera } = viewport;
   const { width, height } = FILM_SIZE;
   const picture = document.createElement('canvas');
@@ -31,27 +75,20 @@ export async function filmTour(game, { settings, signal, onProgress, duration = 
     position: camera.position.clone(),
     rotation: camera.quaternion.clone(),
     fieldOfView: viewport.fieldOfView,
-    viewerSeat: animation.viewerSeat.value.clone(),
-    hiddenSide: world.bannerCloths.hiddenSide,
   };
-  const position = new THREE.Vector3(0, EYE_HEIGHT, 0);
-  const [homeX, homeY, homeZ] = world.middleOfSide(world.stadium.homeSide);
-  const { yaw } = directionTo(position, { x: homeX, y: homeY, z: homeZ });
+  const moveCamera = PATHS[rig.view](rig, world.bowl);
   const frameCount = Math.round(duration * FRAMES_PER_SECOND);
   const film = new Film(settings);
 
   game.isFilming = true;
   rig.orbit.enabled = false;
-  animation.viewerSeat.value.set(0, -99, 0);
-  world.bannerCloths.hideSide(-1);
   game.showTifoRaised();
   viewport.setFilmSize(FILM_SIZE);
-  viewport.setFieldOfView(FIELD_OF_VIEW);
+  viewport.setFieldOfView(rig.view === 'drone' ? DRONE_FIELD_OF_VIEW : FIELD_OF_VIEW);
   try {
     for (let i = 0; i < frameCount; i++) {
       if (signal.aborted) return null;
-      camera.position.copy(position);
-      camera.rotation.set(PITCH, yaw - (i / frameCount) * Math.PI * 2, 0, 'YXZ');
+      moveCamera(camera, i / frameCount);
       game.drawFilmFrame(1 / FRAMES_PER_SECOND);
       context.drawImage(viewport.canvas, 0, 0, width, height);
       context.drawImage(logo, ...logoPlace);
@@ -61,8 +98,6 @@ export async function filmTour(game, { settings, signal, onProgress, duration = 
     return await film.finish();
   } finally {
     film.close();
-    animation.viewerSeat.value.copy(before.viewerSeat);
-    world.bannerCloths.hideSide(before.hiddenSide);
     viewport.setFilmSize(null);
     viewport.setFieldOfView(before.fieldOfView);
     camera.position.copy(before.position);

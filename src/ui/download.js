@@ -1,3 +1,4 @@
+import { t } from '../texts/index.js';
 import { showToast } from './dom.js';
 
 /** Gives a file to the visitor, through claude.ai when the game is published there. */
@@ -7,7 +8,7 @@ export async function saveFile(name, content, type) {
     try {
       const downloads = await window.claude.use('downloads');
       if (downloads) await downloads.save({ filename: name, data: blob });
-      else showToast('Enregistrement indisponible dans cette vue');
+      else showToast(t('common.cannotSave'));
     } catch {
       // The visitor declined.
     }
