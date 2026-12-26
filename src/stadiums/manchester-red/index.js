@@ -1,10 +1,4 @@
-import {
-  alignFront,
-  fitBetween,
-  limitDepth,
-  scaleDepth,
-  stackRings,
-} from '../../bowl/deck-alignment.js';
+import { alignFront, fitBetween, scaleDepth } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import { createMaterials } from './materials.js';
 import plan from './plan.json';
@@ -27,11 +21,24 @@ const isDeck =
   (...numbers) =>
   (name, x, z, deck) =>
     numbers.includes(deck);
-/** Correction of the depths of the plan. */
+/** Correction of the depth of the upper tier. */
 const DEPTH = 1.16;
-/** First row of the upper tier, and blocks that have nothing above them. */
+/** Depths of the lower tier: end of the first ring of blocks, first row of the upper tier. */
+const RING = 15.8;
 const UPPER_FRONT = 31.6;
-const SINGLE_TIER = /^(S|WL0|W1|E1|W2(09|1)|E23[0-2])/;
+/** The South stand and both corners next to it have nothing above them: one deep, even slope. */
+const SINGLE_TIER_BACK = 41;
+const isCorner = ({ name }) => /^(W2(09|1)|E23[0-2])/.test(name);
+
+function arrangeLowerTier(blocks, length) {
+  const fit = (accepts, front, back) => fitBetween(blocks.filter(accepts), front, back, length);
+  return [
+    ...fit(({ deck }) => deck === FRONT, 0, RING),
+    ...fit(({ deck }) => deck === SOUTH_TIER, 0, SINGLE_TIER_BACK),
+    ...fit((block) => block.deck === BACK && !isCorner(block), RING + 0.7, UPPER_FRONT - 0.8),
+    ...fit((block) => block.deck === BACK && isCorner(block), RING + 0.7, SINGLE_TIER_BACK),
+  ];
+}
 
 /** Blocks come from the ticket plan; heights come from pictures. */
 export const manchesterRed = stadiumFromPlan({
@@ -86,8 +93,8 @@ export const manchesterRed = stadiumFromPlan({
   plan,
   planReach: 100,
   planMargin: 3,
-  rowDepth: 0.65,
-  seatPitch: 0.45,
+  rowDepth: 0.72,
+  seatPitch: 0.463,
   aisleHalfWidth: 0.5,
   frontRow: [
     [-50, -39.8],
@@ -122,16 +129,7 @@ export const manchesterRed = stadiumFromPlan({
     {
       tier: 0,
       includes: isDeck(FRONT, BACK, SOUTH_TIER),
-      arrange: (blocks, length) => {
-        const isBack = ({ deck }) => deck === BACK;
-        const rings = [blocks.filter((block) => !isBack(block)), blocks.filter(isBack)];
-        const tier = scaleDepth(stackRings(rings, { offset: 0, gap: 0.7, length }), DEPTH);
-        const hasUpperTier = ({ name }) => !SINGLE_TIER.test(name);
-        return [
-          ...limitDepth(tier.filter(hasUpperTier), UPPER_FRONT - 0.8),
-          ...tier.filter((block) => !hasUpperTier(block)),
-        ];
-      },
+      arrange: arrangeLowerTier,
       baseHeight: 1,
       slope: 0.25,
       curvature: 0.0026,

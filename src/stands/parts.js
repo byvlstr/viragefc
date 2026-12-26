@@ -9,9 +9,10 @@ export const TINT = {
   doorway: [0.035, 0.035, 0.04],
   stairNosing: [0.55, 0.5, 0.3],
   sideWall: [0.3, 0.3, 0.31],
-  gable: [0.5, 0.51, 0.53],
-  frontWall: [0.42, 0.43, 0.45],
-  standEnd: [0.46, 0.47, 0.49],
+  gable: [0.2, 0.203, 0.21],
+  /** Behind the front edge of an upper tier. */
+  shadow: [0.05, 0.052, 0.058],
+  standEnd: [0.2, 0.203, 0.21],
   tunnelEnd: [0.05, 0.055, 0.07],
 };
 

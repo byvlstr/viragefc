@@ -4,7 +4,7 @@ import SPONSORS from '../sponsors.json';
 const FONT_FAMILY = '"Saira Semi Condensed",Arial Narrow,Arial';
 const font = (size, weight = 800) => `${weight} ${size}px ${FONT_FAMILY}`;
 /** Drawing of one sponsor. The boards hold them all, side by side. */
-const SPONSOR = { width: 640, height: 64 };
+const SPONSOR = { width: 640, height: 80 };
 /** Sponsors along one pass of the texture on a board, see `boards.js`. */
 const SPONSORS_PER_PASS = 3;
 const SCREEN = { width: 1024, height: 576 };
@@ -56,13 +56,13 @@ export class Displays {
   drawBoards() {
     const { context, texture } = this.boards;
     const { width, height } = SPONSOR;
-    context.font = font(44);
+    context.font = font(58);
     centreText(context);
     SPONSORS.forEach(({ name, color, textColor }, index) => {
       context.fillStyle = color;
       context.fillRect(index * width, 0, width, height);
       context.fillStyle = textColor;
-      context.fillText(name.toUpperCase(), (index + 0.5) * width, 34, width - 40);
+      context.fillText(name.toUpperCase(), (index + 0.5) * width, height / 2 + 3, width - 36);
     });
     texture.needsUpdate = true;
   }

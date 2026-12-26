@@ -11,8 +11,9 @@ const contains = (intervals, along) => intervals.some(([from, to]) => along > fr
  * A stand made of straight rows whose number changes along the way.
  * Its outer walls go down to the ground, or to `section.wallsFrom` metres.
  * Also records in `section.frontSpans` where the first row exists.
+ * `frontColor`: wall around the pitch, [r, g, b]; `isCovered`: another tier hides the last row.
  */
-export function polygonalStand(section, curve) {
+export function polygonalStand(section, curve, { frontColor, isCovered }) {
   const { rowCount, rowDepth, offset, backOffset, baseHeight, rowIntervals, heightAt } = section;
   const mesh = new QuadMesh();
   const cells = cutIntoCells(section);
@@ -21,6 +22,7 @@ export function polygonalStand(section, curve) {
   const pointAt = (along, rowOffset) => curve.pointAt(section.toT(along), rowOffset);
   const wallsFrom = section.wallsFrom ?? 0;
   const floor = section.tier ? baseHeight - 1.1 : 0;
+  const frontWallColor = section.tier ? TINT.shadow : frontColor;
   const isCut = (cell, row) =>
     cell.cutouts.some((cutout) => row >= cutout.fromRow && row < cutout.toRow);
   /** Height of a cell at a row, or null where there is no stand. */
@@ -41,7 +43,7 @@ export function polygonalStand(section, curve) {
       const height = cellHeight(cell, row);
       const isFirst = row === cell.firstRow;
       const isLast = row === lastRow;
-      let previousHeight = cell.firstRow ? 0 : floor;
+      let previousHeight = cell.firstRow && !section.tier ? 0 : floor;
       if (!isFirst) previousHeight = cellHeight(cell, row - 1);
 
       const front = offset + row * rowDepth;
@@ -78,7 +80,7 @@ export function polygonalStand(section, curve) {
 
       if (Math.abs(height - previousHeight) > 0.01) {
         const sign = height > previousHeight ? -1 : 1;
-        const plainColor = isFirst ? TINT.frontWall : TINT.riser;
+        const plainColor = isFirst ? frontWallColor : TINT.riser;
         const parapet = isFirst && cell.firstRow ? 0.8 : 0;
         addWall(mesh, {
           from: frontA,
@@ -97,7 +99,7 @@ export function polygonalStand(section, curve) {
           low: wallsFrom,
           high: height + 1,
           normal: [facing[0], 0, facing[1]],
-          color: TINT.gable,
+          color: isCovered ? TINT.shadow : TINT.gable,
         });
       }
 

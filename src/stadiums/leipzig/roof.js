@@ -48,6 +48,8 @@ export function buildRoof({ bowl, root, materials }) {
     addEnd(kit, side);
   }
   addRing(kit);
+  addLounges(kit);
+  addConcourse(kit);
   addBase(kit);
   addEmbankment(kit);
   kit.finish({ lampWidth: 1.4 });
@@ -235,7 +237,7 @@ function addBase(kit) {
       [0.2, height],
       [null, height],
     ],
-    materials.podium,
+    materials.asphalt,
   );
   for (const y of [3, 6.6, 10.4, height]) {
     const line = evenPositions(curve, 60, 120);
@@ -269,4 +271,50 @@ function addEmbankment(kit) {
     concrete.add(kit.at(t, edge - 0.5, BASE.height), kit.at(t, edge + 21, 9.2), 3, 0.5, 0xb9b8b2);
     concrete.add(kit.at(t, edge + 21, 9.2), kit.at(t, edge + 47, 0.1), 3, 0.4, 0xa9a8a2);
   }
+}
+
+/** Both ends of the lounges, along the pitch. */
+const LOUNGES = [-47.4, 44.2];
+
+/**
+ * Lounges of Sektor A: a glass front above the first tier, a terrace with three rows of seats on
+ * top of it, and a second glass front behind them.
+ */
+function addLounges(kit) {
+  const { curve, materials, steel } = kit;
+  const frontRow = curve.pointAt(0.5, 0)[1];
+  const positionAt = (share) => curve.nearest(mix(...LOUNGES, share), frontRow - 24);
+  const positions = Array.from({ length: 41 }, (_, i) => positionAt(i / 40));
+  const add = (profile, material) => {
+    const geometry = sweepAlongCurve(curve, positions, () => profile, { closed: false });
+    const { uv } = geometry.attributes;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 18);
+    kit.addSurface(geometry, material, { castShadow: false });
+  };
+  const front = [
+    [23.6, 10.4],
+    [23.6, 13.7],
+  ];
+  const back = [
+    [27.6, 14.6],
+    [27.6, 17.2],
+  ];
+  add(front, materials.boxes);
+  add(back, materials.boxes);
+  // Mullions between the lounges, and walls between the groups of seats on the terrace.
+  for (let i = 0; i <= 18; i++) {
+    const t = positionAt(i / 18);
+    steel.add(kit.at(t, 23.5, 10.4), kit.at(t, 23.5, 13.7), 0.22, 0.3, COLOR.dark);
+    if (i % 3 === 0) steel.add(kit.at(t, 23.8, 15.3), kit.at(t, 27.6, 16.3), 0.2, 1.5, COLOR.white);
+  }
+}
+
+/** Dark concourse behind the last row of the lower tier, under the upper one or open to the ends. */
+function addConcourse(kit) {
+  const { curve, materials } = kit;
+  const back = [
+    [31.4, BASE.height],
+    [31.4, 16.8],
+  ];
+  kit.addSweep(evenPositions(curve, 31, 220), back, materials.darkWall, { castShadow: false });
 }

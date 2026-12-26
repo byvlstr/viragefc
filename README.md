@@ -31,7 +31,7 @@ The game is in French.
 | 🇩🇪 Dortmund        |  81,348 |
 | 🇮🇹 Milan           |  75,890 |
 | 🇩🇪 Munich          |  75,074 |
-| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Red  |  73,796 |
+| 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Red  |  74,408 |
 | 🇫🇷 Marseille       |  67,206 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Red      |  60,911 |
@@ -39,7 +39,7 @@ The game is in French.
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Blue |  53,302 |
 | 🇫🇷 Lille           |  50,194 |
 | 🇫🇷 Paris           |  47,932 |
-| 🇩🇪 Leipzig         |  47,583 |
+| 🇩🇪 Leipzig         |  47,748 |
 | 🇫🇷 Lens            |  38,223 |
 | 🇫🇷 Nice            |  36,151 |
 | 🇫🇷 Toulouse        |  33,130 |

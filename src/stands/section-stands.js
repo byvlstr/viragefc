@@ -1,3 +1,4 @@
+import { TIER_PASS_LENGTH } from '../engine/boards.js';
 import { QuadMesh, scaleU, sweepAlongCurve } from '../engine/geometry.js';
 import { addMesh, addStairs, addTread, addWall, TINT } from './parts.js';
 import { polygonalStand } from './polygonal-stand.js';
@@ -43,7 +44,10 @@ export function buildSectionStands(bowl, root, materials) {
 
   for (const section of sections) {
     const geometry = section.isPolygonal
-      ? polygonalStand(section, curve)
+      ? polygonalStand(section, curve, {
+          frontColor: materials.pitchWall.color.toArray(),
+          isCovered: sections.some(({ tier }) => tier > section.tier),
+        })
       : regularStand(section, stadium);
     touchable.push(addMesh(root, geometry, materials.concrete, { castShadow: section.tier > 0 }));
 
@@ -344,7 +348,7 @@ function addFrontWall(section, { curve, hasOpenCorners }, materials, sweep) {
     [offset, baseHeight + 0.75],
     [offset, baseHeight - 0.4],
   ];
-  sweep(section, offset, wall, materials.wall, { openings });
+  sweep(section, offset, wall, materials.pitchWall, { openings });
 }
 
 /** Front edge of an upper tier: fascia, glass, handrail, and what closes the gap below. */
@@ -418,7 +422,7 @@ function ledBand(section, curve, positions) {
   let length = curve.isSplit ? splitLength : curve.perimeter(offset);
   // Aligned decks start on their first row almost everywhere: count the length really covered.
   if (section.arrange) length = (positions.length - 1) * SPAN_STEP;
-  return scaleU(geometry, Math.max(1, Math.round(length / 26)));
+  return scaleU(geometry, Math.max(1, Math.round(length / TIER_PASS_LENGTH)));
 }
 
 /** Closes the back of the outermost section of each side. */

@@ -135,13 +135,13 @@
     "hash": "ca901eaafbaee172"
   },
   "manchester-red": {
-    "seats": 73796,
-    "blocks": 134,
-    "hash": "211bb253c3833153"
+    "seats": 74408,
+    "blocks": 131,
+    "hash": "2f22e082dfa572a4"
   },
   "leipzig": {
-    "seats": 47583,
+    "seats": 47748,
     "blocks": 64,
-    "hash": "dd82e4073481adb6"
+    "hash": "339a54a4540c8482"
   }
 }

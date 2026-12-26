@@ -1,4 +1,4 @@
-import { DoubleSide } from 'three';
+import { Color, DoubleSide } from 'three';
 import { doubleSided, solid, translucent, unlit } from './material-types.js';
 import {
   arcadeFacadeTexture,
@@ -26,6 +26,8 @@ export function createMaterials() {
     concrete: doubleSided({ vertexColors: true, roughness: 0.92, envMapIntensity: 0.55 }),
     wall: doubleSided({ color: DEFAULT_WALL_COLOR, roughness: 0.85, envMapIntensity: 0.6 }),
     darkWall: doubleSided({ color: 0x24262a, roughness: 0.9, envMapIntensity: 0.3 }),
+    /** Low wall around the pitch and front edge of the tiers, painted in the club colours. */
+    pitchWall: doubleSided({ color: 0xffffff, roughness: 0.7 }),
     fascia: doubleSided({ color: 0xd9dbde, roughness: 0.6 }),
     soffit: doubleSided({ color: 0x5b5e62, roughness: 0.9, envMapIntensity: 0.35 }),
     boxes: doubleSided({
@@ -195,4 +197,14 @@ export function createMaterials() {
 export function applyStadiumColors(materials, stadium) {
   materials.apron.color.set(stadium.apronColor ?? DEFAULT_APRON_COLOR);
   materials.wall.color.set(stadium.wallColor ?? DEFAULT_WALL_COLOR);
+  const frontColor = darkestColor(stadium.accent, stadium.accentAlt);
+  materials.pitchWall.color.copy(frontColor);
+  materials.fascia.color.copy(frontColor);
+}
+
+function darkestColor(...colors) {
+  const luminance = ({ r, g, b }) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return colors
+    .map((color) => new Color(color))
+    .reduce((darkest, color) => (luminance(color) < luminance(darkest) ? color : darkest));
 }

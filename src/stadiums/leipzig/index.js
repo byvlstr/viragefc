@@ -23,8 +23,15 @@ function sideOfBlock(name) {
   return number < 24.15 ? SEKTOR_A : SEKTOR_B;
 }
 
+/** First row of the terrace of the lounges. */
+const LOUNGE_FRONT = 23.4;
+
 const [LOWER, BOXES, UPPER] = [0, 1, 2];
 const isDeck = (number) => (name, x, z, deck) => deck === number;
+/** Pale padded seats in the middle of Sektor A, just below the lounges. */
+const isBusinessSeat = ({ side, tier, row, x }) =>
+  side === SEKTOR_A && tier === 0 && row >= 14 && Math.abs(x) < 38;
+
 /** Blocks come from the ticket plan; depths and heights come from pictures. */
 export const leipzig = stadiumFromPlan({
   key: 'leipzig',
@@ -43,7 +50,7 @@ export const leipzig = stadiumFromPlan({
   accent: '#dd0b2f',
   accentAlt: '#0c1f45',
   screenColor: '#0c1f45',
-  seatColorAt: () => 0xc2242b,
+  seatColorAt: (seat) => (isBusinessSeat(seat) ? 0xe3d3cf : 0xc2242b),
   wallColor: 0xb4b7ba,
   crowdColors: [0xdd0b2f, 0xdd0b2f, 0xf0f0f2, 0xf0f0f2, 0xf0f0f2, 0x0c1f45, 0x24262c, 0x5c6270],
   defaultText: 'LEIPZIG',
@@ -125,8 +132,8 @@ export const leipzig = stadiumFromPlan({
       tier: 0,
       includes: isDeck(LOWER),
       arrange: (blocks, length) => alignFront(blocks, 0, length),
-      baseHeight: 1.6,
-      slope: 0.3,
+      baseHeight: 0.9,
+      slope: 0.31,
       curvature: 0.0022,
       vomitoryRow: 15,
     },
@@ -134,17 +141,18 @@ export const leipzig = stadiumFromPlan({
       tier: 1,
       side: SEKTOR_A,
       includes: isDeck(BOXES),
-      arrange: (blocks, length) => fitBetween(blocks, 24.6, 27, length),
-      baseHeight: 13.6,
-      slope: 0.42,
+      arrange: (blocks, length) => fitBetween(blocks, LOUNGE_FRONT, 26.6, length),
+      baseHeight: 14.6,
+      wallsFrom: 14,
+      slope: 0.4,
     },
     {
       tier: 2,
       includes: isDeck(UPPER),
       arrange: (blocks, length) => fitBetween(blocks, 28.6, 52.6, length),
       hasLedBand: true,
-      baseHeight: 18.4,
-      wallsFrom: 17.2,
+      baseHeight: 18,
+      wallsFrom: 16.9,
       slope: 0.42,
       curvature: 0.0024,
       vomitoryRow: 8,

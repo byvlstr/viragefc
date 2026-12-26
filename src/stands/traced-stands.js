@@ -82,6 +82,12 @@ function tierGeometry(curve, tier) {
     return heightAt(Math.min(row, cell.lastRow + 1));
   };
 
+  const wallColor = (cell, row) => {
+    if (row <= cell.firstRow) return TINT.shadow;
+    const isOverDoorway = cell.hasVomitory && row === vomitoryRow + VOMITORY_ROWS;
+    return isOverDoorway ? TINT.doorway : TINT.riser;
+  };
+
   cells.forEach((cell, cellIndex) => {
     const nextCell = cells[(cellIndex + 1) % cells.length];
     for (let row = 0; row <= rowCount; row++) {
@@ -95,7 +101,6 @@ function tierGeometry(curve, tier) {
       const backB = curve.pointAt(cell.end, back);
       const facing = [(frontA[2] + frontB[2]) / 2, (frontA[3] + frontB[3]) / 2];
       const opening = isOpening(cell, row);
-      const isOverDoorway = cell.hasVomitory && row === vomitoryRow + VOMITORY_ROWS;
       const isUsed = row >= cell.firstRow && row <= cell.lastRow && row < rowCount;
 
       if (cell.isAisle && !opening && isUsed) {
@@ -113,7 +118,8 @@ function tierGeometry(curve, tier) {
         });
       } else {
         const treadColor = cell.isAisle ? TINT.aisle : TINT.step;
-        const color = opening ? TINT.opening : treadColor;
+        const usedColor = opening ? TINT.opening : treadColor;
+        const color = row < cell.firstRow ? TINT.shadow : usedColor;
         addTread(mesh, { frontA, frontB, backA, backB, height, color });
       }
 
@@ -124,7 +130,7 @@ function tierGeometry(curve, tier) {
           low: previousHeight,
           high: height,
           normal: [-facing[0], 0, -facing[1]],
-          color: isOverDoorway ? TINT.doorway : TINT.riser,
+          color: wallColor(cell, row),
         });
       }
 
@@ -164,7 +170,7 @@ function addTierTrim(curve, tier, root, materials) {
       [offset, baseHeight + 0.75],
       [offset, baseHeight - 0.4],
     ];
-    add(wall, materials.wall);
+    add(wall, materials.pitchWall);
     return;
   }
   const fascia = [
