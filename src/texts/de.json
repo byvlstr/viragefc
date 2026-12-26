@@ -133,8 +133,11 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "details": "Sprache des Spiels",
-    "language": "Sprache"
+    "details": "Sprache und Lieblingsstadion",
+    "language": "Sprache",
+    "stadium": "Lieblingsstadion",
+    "stadiumDetails": "Deine Fankarte bekommt die Farben dieses Stadions.",
+    "stadiumChanged": "Deine Karte hat jetzt die Farben von {city}"
   },
   "studio": {
     "title": "Choreo-Studio",

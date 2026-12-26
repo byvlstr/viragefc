@@ -29,6 +29,7 @@ export class Connection {
     byId('save-card').onclick = () => this.saveImage();
     byId('print-card').onclick = () => this.print();
     byId('share-card').onclick = () => this.share();
+    byId('favourite-stadium').onchange = (event) => this.changeStadium(event.target);
     byId('delete-card').onclick = () => this.deleteCard();
     byId('copy-card').onclick = () => this.copyLink();
     byId('disconnect').onclick = () => this.disconnect();
@@ -72,9 +73,17 @@ export class Connection {
   }
 
   listStadiums() {
-    const list = byId('card-stadium');
-    const { value } = list;
-    const groups = Object.keys(COUNTRIES).map((country) => {
+    for (const id of ['card-stadium', 'favourite-stadium']) {
+      const list = byId(id);
+      const { value } = list;
+      list.replaceChildren(...this.stadiumOptions());
+      if (value) list.value = value;
+    }
+  }
+
+  /** Grouped by country, in the current language. */
+  stadiumOptions() {
+    return Object.keys(COUNTRIES).map((country) => {
       const stadiums = Object.values(STADIUMS)
         .filter((stadium) => stadium.country === country)
         .sort((a, b) => cityName(a).localeCompare(cityName(b), currentLanguage()));
@@ -84,8 +93,6 @@ export class Connection {
       group.label = t(`countries.${country}`);
       return group;
     });
-    list.replaceChildren(...groups);
-    if (value) list.value = value;
   }
 
   showError(key) {
@@ -148,10 +155,13 @@ export class Connection {
     const { card } = this.supporter;
     byId('disconnected').hidden = Boolean(card);
     byId('connected').hidden = !card;
+    byId('stadium-setting').hidden = !card;
+    if (card) byId('favourite-stadium').value = card.stadium;
     this.sides = null;
+    // Else the former card would show for a moment.
+    for (const id of ['card-front', 'card-back-image']) byId(id).removeAttribute('src');
     if (!card) {
       byId('card-secret').textContent = '';
-      for (const id of ['card-front', 'card-back-image']) byId(id).removeAttribute('src');
       return;
     }
     const city = this.cityOf(card);
@@ -246,6 +256,19 @@ export class Connection {
       this.leave('card.deleted');
     } catch {
       showToast(t('connection.unreachable'));
+    }
+  }
+
+  async changeStadium(list) {
+    list.disabled = true;
+    try {
+      await this.supporter.changeStadium(list.value);
+      showToast(t('settings.stadiumChanged', { city: this.cityOf(this.supporter.card) }));
+    } catch (error) {
+      list.value = this.supporter.card.stadium;
+      showToast(t(ERRORS[error.code] ?? 'connection.unreachable'));
+    } finally {
+      list.disabled = false;
     }
   }
 

@@ -133,8 +133,11 @@
   },
   "settings": {
     "title": "Paramètres",
-    "details": "Langue du jeu",
-    "language": "Langue"
+    "details": "Langue et stade favori",
+    "language": "Langue",
+    "stadium": "Stade favori",
+    "stadiumDetails": "Ta carte supporter prend les couleurs de ce stade.",
+    "stadiumChanged": "Ta carte est maintenant aux couleurs de {city}"
   },
   "studio": {
     "title": "Studio tifo",

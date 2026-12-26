@@ -107,6 +107,7 @@
 
 .connect,
 #card-tools,
+#stadium-setting,
 #connection form {
   display: grid;
   gap: 8px;

@@ -64,6 +64,13 @@ export class Supporter extends EventTarget {
     this.keep({ code, ...(await callServer('card', { cardCode: code })) });
   }
 
+  /** Changes the favourite stadium, and so the design of the card. */
+  async changeStadium(stadium) {
+    const { code } = this.card;
+    const options = { method: 'PATCH', cardCode: code, body: { stadium } };
+    this.keep({ code, ...(await callServer('card', options)) });
+  }
+
   disconnect() {
     this.keep(null);
   }

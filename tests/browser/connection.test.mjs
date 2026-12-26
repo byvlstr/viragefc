@@ -26,6 +26,7 @@ async function answer({ method, url, headers }, body) {
     return [201, JSON.stringify({ code: CODE, ...cards.get(CODE) })];
   }
   const card = path === '/api/card' && cards.get(headers.authorization?.slice(7));
+  if (card && method === 'PATCH') Object.assign(card, JSON.parse(body));
   if (card && method === 'DELETE') cards.clear();
   return card ? [200, JSON.stringify(card)] : [401, '{"error":"code"}'];
 }
@@ -167,4 +168,40 @@ test('a card is saved, printed and deleted', async () => {
   await page.waitForSelector('#open-connection', { state: 'visible' });
   assert.equal(cards.size, 0);
   assert.equal(await page.locator('#print-sheet img').count(), 0);
+});
+
+test('the favourite stadium changes in the settings, and the card with it', async () => {
+  cards.set(CODE, { number: 12, nickname: 'Kop', stadium: 'lens', createdOn: '2026-12-26' });
+  const page = await open();
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-settings');
+  assert.ok(await page.isHidden('#favourite-stadium'), 'only for connected players');
+  await page.click('#settings [data-season-back]');
+  await page.click('#open-connection');
+  await page.fill('#card-code', CODE);
+  await page.click('#use-card button');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  const readFront = async () => {
+    await page.click('#open-card');
+    await page.waitForFunction(() => document.getElementById('card-front').naturalWidth > 0);
+    const source = await page.getAttribute('#card-front', 'src');
+    await page.click('#card [data-season-back]');
+    return source;
+  };
+  const former = await readFront();
+
+  await page.click('#open-settings');
+  assert.equal(await page.inputValue('#favourite-stadium'), 'lens');
+  isServerDown = true;
+  await page.selectOption('#favourite-stadium', 'lyon');
+  await page.waitForFunction(() => document.getElementById('favourite-stadium').value === 'lens');
+  isServerDown = false;
+  await page.waitForSelector('#favourite-stadium:enabled');
+  await page.selectOption('#favourite-stadium', 'lyon');
+  await page.waitForFunction(() =>
+    document.getElementById('card-summary').textContent.includes('Lyon'),
+  );
+  assert.equal(cards.get(CODE).stadium, 'lyon');
+  await page.click('#settings [data-season-back]');
+  assert.notEqual(await readFront(), former);
 });
