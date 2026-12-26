@@ -6,7 +6,7 @@
  *  - colors: the three colours of the studio
  *  - count: number of repeats
  *  - text, textSize (0–1), maxTextWidth: for the text only
- *  - image, imageSize (0–1), pixelSize: for the image only, see below
+ *  - image, imageSize (0–1), pixelSize, imageShift: for the image only, see below
  */
 const FULL_CIRCLE = 7;
 
@@ -142,15 +142,18 @@ function shrinkTo(original, columns, rows) {
   }
 }
 
-/** Mosaic of an image, whole and centred. `pixelSize` is the side of its squares on the canvas. */
-function image({ context, width, height, image: source, imageSize, pixelSize }) {
+/**
+ * Mosaic of an image, whole and centred. `pixelSize` is the side of its squares on the canvas,
+ * `imageShift` moves it up, or down when negative, by a part of the height.
+ */
+function image({ context, width, height, image: source, imageSize, pixelSize, imageShift = 0 }) {
   const ratio = source.width / source.height;
   const drawnHeight = Math.min(height, width / ratio) * imageSize;
   const drawnWidth = drawnHeight * ratio;
   const toCount = (length) => Math.max(1, Math.round(length / pixelSize));
   const mosaic = shrinkTo(source, toCount(drawnWidth), toCount(drawnHeight));
   const x = (width - drawnWidth) / 2;
-  const y = (height - drawnHeight) / 2;
+  const y = (height - drawnHeight) / 2 - imageShift * height;
   context.imageSmoothingEnabled = false;
   context.drawImage(mosaic, x, y, drawnWidth, drawnHeight);
 }

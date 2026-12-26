@@ -8,6 +8,8 @@ const ALL_SIDES = [0, 1, 2, 3];
 const MAX_HISTORY = 25;
 /** Offset where positions along a stand are measured, in metres behind the front line. */
 const MEASURE_OFFSET = 30;
+/** Part of a side, around its middle, where the rows are counted to centre an image. */
+const IMAGE_MIDDLE = 0.2;
 /** Space left between two tiers in the height of a stand, in rows. */
 const TIER_GAP = 1.5;
 /** A text is never wider than this, in metres, so that it can be read from the pitch. */
@@ -155,7 +157,8 @@ export class Tifo {
 
   /**
    * Fills a zone with a pattern (see patterns.js), or empties it with 'clear'.
-   * `image`: { source: canvas, size: 0–1, pixelSize: metres }, for the pattern 'image'.
+   * `image`: { source: canvas, size: 0–1, pixelSize: metres, shift: part of the height, upwards },
+   * for the pattern 'image'.
    */
   apply({ pattern, zone, tier, colors, text, count, textSize = 1, image }) {
     const sides = this.sidesOf(zone);
@@ -188,6 +191,23 @@ export class Tifo {
       : { start: 0, count: 1 };
   }
 
+  /**
+   * Rows that exist in the middle of a side. Some stands are lower there than at their ends:
+   * an image centred on the whole height would be too high, and cut.
+   */
+  middleRange(side, options) {
+    let lowest = Infinity;
+    let highest = -Infinity;
+    for (const seat of this.bowl.seats) {
+      if (seat.side !== side || !options.isSelected(seat)) continue;
+      if (Math.abs(seat.along) > this.halfLengths[side] * IMAGE_MIDDLE) continue;
+      lowest = Math.min(lowest, seat.level);
+      highest = Math.max(highest, seat.level);
+    }
+    if (highest < lowest) return this.levelRange(side, options.tier);
+    return { start: lowest, count: highest - lowest + 1 };
+  }
+
   paintAround(options) {
     const ranges = ALL_SIDES.map((side) => this.levelRange(side, options.tier));
     this.paintArea({
@@ -201,7 +221,10 @@ export class Tifo {
   }
 
   paintSide(side, options) {
-    const range = this.levelRange(side, options.tier);
+    const range =
+      options.pattern === 'image'
+        ? this.middleRange(side, options)
+        : this.levelRange(side, options.tier);
     const halfLength = this.halfLengths[side];
     this.paintArea({
       ...options,
@@ -232,6 +255,7 @@ export class Tifo {
       ...(image && {
         image: image.source,
         imageSize: image.size,
+        imageShift: image.shift,
         pixelSize: (image.pixelSize * canvas.width) / width,
       }),
     });
@@ -241,8 +265,11 @@ export class Tifo {
     this.bowl.seats.forEach((seat, index) => {
       if (!isInArea(seat)) return;
       const range = rangeOf(seat);
+      const height = (seat.level - range.start + 0.5) / range.count;
+      // Rows above or below the image, where the stand is higher than in its middle.
+      if (pattern === 'image' && (height < 0 || height > 1)) return;
       const x = toPixel(across(seat), canvas.width);
-      const y = toPixel(1 - (seat.level - range.start + 0.5) / range.count, canvas.height);
+      const y = toPixel(1 - height, canvas.height);
       const pixel = (y * canvas.width + x) * 4;
       if (data[pixel + 3] < 110) return;
       this.colors[index] = (data[pixel] << 16) | (data[pixel + 1] << 8) | data[pixel + 2];

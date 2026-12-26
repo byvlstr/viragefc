@@ -135,6 +135,27 @@ test('the two-colour bands use the two main colours, down to two bands', async (
   assert.deepEqual([...colors].sort(), expected.sort());
 });
 
+test('the two main colours can be inverted for what comes next', async () => {
+  const page = await open();
+  await page.click('#toggle-studio');
+  const swatches = () =>
+    page.evaluate(() =>
+      ['color-1', 'color-2'].map((id) => parseInt(document.getElementById(id).value.slice(1), 16)),
+    );
+  const [first, second] = await swatches();
+  await page.selectOption('#zone', 'all');
+  await page.click('[data-pattern=solid]');
+  assert.deepEqual([...new Set(await readColors(page))], [first]);
+  await page.click('label.tick');
+  assert.ok(await page.isChecked('#invert-colors'));
+  // Nothing moves until the next pattern, and the colours stay in their places.
+  assert.deepEqual([...new Set(await readColors(page))], [first]);
+  assert.deepEqual(await swatches(), [first, second]);
+  await page.click('[data-pattern=solid]');
+  assert.deepEqual([...new Set(await readColors(page))], [second]);
+  assert.deepEqual(page.problems, []);
+});
+
 test('the brush paints seats and the eraser removes them', async () => {
   const page = await open();
   await page.evaluate(() => {
@@ -189,6 +210,49 @@ test('an image becomes coloured sheets, with a size and a pixel size', async () 
     document.getElementById('toast').textContent.includes("n'a pas pu être lue"),
   );
   assert.equal(await countSheets(page), 0);
+});
+
+test('an image is centred on the rows of the stand, and moves up and down', async () => {
+  // The ends of this stadium are lower in their middle than on one side.
+  const page = await open({ stadium: 'manchester-red' });
+  await page.evaluate(() => {
+    const { tifo } = window.virage.game.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+  });
+  await page.click('#toggle-studio');
+  await page.selectOption('#zone', 's3');
+  await page.selectOption('#tier', 'all');
+  assert.ok(await page.isDisabled('#image-shift'));
+  const file = { name: 'image.png', mimeType: 'image/png', buffer: PIXEL };
+  await page.setInputFiles('#sheet-image', file);
+  await page.waitForFunction(() => window.virage.game.world.tifo.countSheets() > 0);
+  await slide(page, '#image-size', 50);
+  /** Middle of the image, in rows from the middle of the stand. */
+  const readHeight = () =>
+    page.evaluate(() => {
+      const { tifo, bowl } = window.virage.game.world;
+      const seats = bowl.seats
+        .map((seat, index) => ({ ...seat, hasSheet: tifo.colors[index] !== -1 }))
+        .filter((seat) => seat.side === 3 && Math.abs(seat.along) < 8);
+      const middleOf = (list) => {
+        const levels = list.map((seat) => seat.level);
+        return (Math.min(...levels) + Math.max(...levels)) / 2;
+      };
+      return middleOf(seats.filter((seat) => seat.hasSheet)) - middleOf(seats);
+    });
+  const centred = await readHeight();
+  assert.ok(Math.abs(centred) <= 1.5, `${centred}`);
+  await slide(page, '#image-shift', 15);
+  assert.ok((await readHeight()) > centred + 8);
+  await slide(page, '#image-shift', -15);
+  assert.ok((await readHeight()) < centred - 8);
+  // Every move replaced the image, and a new image starts from the middle again.
+  await page.click('#undo');
+  assert.equal(await countSheets(page), 0);
+  await page.setInputFiles('#sheet-image', file);
+  await page.waitForFunction(() => window.virage.game.world.tifo.countSheets() > 0);
+  assert.equal(await page.inputValue('#image-shift'), '0');
+  assert.deepEqual(page.problems, []);
 });
 
 test('an image becomes a banner that can be resized and removed', async () => {

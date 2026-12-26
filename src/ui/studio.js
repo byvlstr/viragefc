@@ -127,6 +127,7 @@ export class Studio {
     stadium.palette.forEach((color, index) => {
       byId(`color-${index + 1}`).value = color;
     });
+    byId('invert-colors').checked = false;
     this.brush.color = stadium.palette[1];
     this.brushColorInput.value = this.brush.color;
     byId('tifo-text').value = stadium.defaultText;
@@ -253,6 +254,12 @@ export class Studio {
     this.applyPattern(pattern);
   }
 
+  /** The three colours, with the two main ones swapped when the box is ticked. */
+  readColors() {
+    const [first, second, third] = [1, 2, 3].map((index) => byId(`color-${index}`).value);
+    return byId('invert-colors').checked ? [second, first, third] : [first, second, third];
+  }
+
   applyPattern(pattern) {
     const zone = this.zone.value;
     this.aimAt(zone, { turnsCamera: true });
@@ -261,7 +268,7 @@ export class Studio {
       pattern,
       zone,
       tier: this.tier.value,
-      colors: [1, 2, 3].map((index) => byId(`color-${index}`).value),
+      colors: this.readColors(),
       text: byId('tifo-text').value,
       count: Number(byId('pattern-count').value),
       textSize: percent(byId('text-size')),
@@ -269,6 +276,7 @@ export class Studio {
         source: this.sheetImage,
         size: percent(byId('image-size')),
         pixelSize: Number(byId('pixel-size').value),
+        shift: percent(byId('image-shift')),
       },
     });
     this.lastPattern = this.patternKey(pattern);
@@ -280,13 +288,14 @@ export class Studio {
   /* ---- Image on the sheets ---- */
 
   setUpSheetImage() {
-    const controls = ['apply-image', 'image-size', 'pixel-size'].map(byId);
+    const controls = ['apply-image', 'image-size', 'pixel-size', 'image-shift'].map(byId);
     const [applyButton, ...sliders] = controls;
     onFileChosen(byId('sheet-image'), async (file) => {
       const image = await readImage(file);
       if (!image) return;
       this.sheetImage = shrinkImage(image);
       for (const control of controls) control.disabled = false;
+      byId('image-shift').value = 0;
       this.applyPattern('image');
     });
     applyButton.onclick = () => this.applyPattern('image');
