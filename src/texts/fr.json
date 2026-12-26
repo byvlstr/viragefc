@@ -306,7 +306,7 @@
     "hostPrivacy": "Pour afficher le site et le protéger, GitHub reçoit et enregistre l'adresse IP des visiteurs, aux États-Unis notamment (intérêt légitime). Les détails et les durées sont dans la [déclaration de confidentialité de GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement).",
     "rights": "Si tu nous écris, ton adresse email sert seulement à te répondre. Tu peux demander l'accès à tes données, leur rectification ou leur suppression, ou t'opposer à leur utilisation, à contact[at]viragefc.com. Tu peux aussi adresser une réclamation à la [CNIL](https://www.cnil.fr).",
     "ai": "Intelligence artificielle",
-    "aiText": "Le code de l'application a été généré par IA. La conception fonctionnelle, les tests et les configurations de l'architecture sont humains.",
+    "aiText": "Le code de l'application a été généré par IA. La conception fonctionnelle, les tests utilisateurs et la configuration de l'architecture sont humains.",
     "sameAuthor": "Sites du même créateur",
     "sameAuthorText": "[FunLigues](https://funligues.com) : des ligues de classement entre amis, mieux qu'une Tier list."
   },
