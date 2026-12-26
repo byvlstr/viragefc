@@ -29,13 +29,13 @@ export const linkTo = (code) =>
 export function takeCodeFromAddress() {
   if (!location.hash.startsWith(`#${LINK_NAME}=`)) return null;
   const code = readCode(location.hash);
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   return code;
 }
 
 /** The player of this device, known by a supporter card. Sends `change` when it changes. */
 export class Supporter extends EventTarget {
-  /** { code, number, nickname, stadium, createdOn }, or null. */
+  /** { code, number, nickname, stadium, createdOn, photoAt }, or null. */
   card = null;
 
   constructor() {
@@ -62,6 +62,21 @@ export class Supporter extends EventTarget {
 
   async connect(code) {
     this.keep({ code, ...(await callServer('card', { cardCode: code })) });
+  }
+
+  /** Puts the picture of the last tifo on the card. */
+  async savePhoto(canvas) {
+    const { card } = this;
+    const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    const options = { method: 'PUT', cardCode: card.code, file };
+    this.keep({ ...card, ...(await callServer('card/photo', options)) });
+  }
+
+  /** The picture of the last tifo, as a Blob, or null. */
+  async readPhoto() {
+    const { code, photoAt } = this.card;
+    if (!photoAt) return null;
+    return callServer('card/photo', { cardCode: code, isFile: true }).catch(() => null);
   }
 
   /** Changes the favourite stadium, and so the design of the card. */

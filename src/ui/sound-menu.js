@@ -1,5 +1,6 @@
 import { STORAGE, storage } from '../app/environment.js';
 import { t } from '../texts/index.js';
+import { openLayer } from './back-button.js';
 import { all, byId, setExpanded, setPressed, showToast } from './dom.js';
 
 const DEFAULT_AMBIENCE = 'kop';
@@ -26,6 +27,9 @@ export class SoundMenu {
   }
 
   toggle(isOpen) {
+    if (isOpen === !this.menu.hidden) return;
+    if (isOpen) this.leave = openLayer(() => this.close());
+    else this.leave();
     this.menu.hidden = !isOpen;
     setExpanded(this.button, isOpen);
   }

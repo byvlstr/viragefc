@@ -69,6 +69,12 @@
   background: #d6202e;
 }
 
+/* Not a colour of a club: it stands out from the other buttons. */
+.primary-button.send {
+  background: var(--logo-yellow);
+  color: #15181d;
+}
+
 .primary-button:disabled {
   opacity: 0.4;
 }

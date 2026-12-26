@@ -186,3 +186,41 @@
   right: max(6vw, 16px, env(safe-area-inset-right, 0px));
   bottom: max(6vh, 24px, env(safe-area-inset-bottom, 0px));
 }
+
+/* Match of the week. */
+#weekly-match,
+#weekly-break,
+#weekly-error {
+  display: grid;
+  gap: 8px;
+}
+
+#weekly p {
+  margin: 0;
+}
+
+#weekly .weekly-title {
+  display: grid;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+#weekly-date::first-letter {
+  text-transform: uppercase;
+}
+
+#weekly-left {
+  font-weight: 700;
+}
+
+#weekly-sent {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #0d6b45;
+  font-weight: 600;
+}
+
+#compose-weekly {
+  margin-top: 8px;
+}

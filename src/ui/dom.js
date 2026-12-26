@@ -12,9 +12,10 @@ export function createElement(tag, { className, text, children = [] } = {}) {
   return element;
 }
 
+const TOAST_DURATION = 3500;
 let toastTimer;
 
-/** Short message in the middle of the screen. */
+/** Short message at the bottom of the screen. */
 export function showToast(message) {
   const toast = byId('toast');
   toast.textContent = message;
@@ -22,5 +23,5 @@ export function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.hidden = true;
-  }, 2600);
+  }, TOAST_DURATION);
 }

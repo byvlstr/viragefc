@@ -79,6 +79,11 @@ card is in its link after `#`, so that it is never sent when the page is opened.
 The front of the card shows the picture of the stadium from `src/cards`, taken by
 `npm run build && npm run cards -- <key>`. Without it, the card shows the plan of the stadium.
 
+The tifo of the week is the file that the studio saves, with its banners in large pixels
+(`src/app/contest.js`, `src/ui/weekly-tifo.js`). When it is sent, `src/app/card-photo.js` takes its
+picture for the card. Each panel that opens calls `openLayer` (`src/ui/back-button.js`), so that the
+back button of a phone closes it.
+
 `tests/browser/connection.test.mjs` plays with a small imitation of this server.
 
 ## The website

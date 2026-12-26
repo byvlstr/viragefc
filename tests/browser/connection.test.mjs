@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { gunzipSync } from 'node:zlib';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support/game-page.mjs';
 
@@ -13,6 +14,10 @@ let server;
 let address;
 let cards;
 let isServerDown;
+/** Answer to GET /api/week, and the file of the tifo that was sent. */
+let week;
+let sentTifo;
+let photo;
 
 async function answer({ method, url, headers }, body) {
   const path = new URL(url, 'http://localhost').pathname;
@@ -25,6 +30,18 @@ async function answer({ method, url, headers }, body) {
     cards.set(CODE, { number: 12, createdOn: '2026-12-26', ...JSON.parse(body) });
     return [201, JSON.stringify({ code: CODE, ...cards.get(CODE) })];
   }
+  if (path === '/api/week') return [200, JSON.stringify({ ...week, now: new Date() })];
+  if (path === '/api/tifo') {
+    if (method === 'GET') return [200, sentTifo, 'application/octet-stream'];
+    sentTifo = body;
+    week.sentAt = new Date().toISOString();
+    return [200, JSON.stringify({ sentAt: week.sentAt })];
+  }
+  if (path === '/api/card/photo') {
+    if (method === 'GET') return [200, photo, 'image/jpeg'];
+    photo = body;
+    return [200, '{"photoAt":"2026-12-27T10:00:00.000Z"}'];
+  }
   const card = path === '/api/card' && cards.get(headers.authorization?.slice(7));
   if (card && method === 'PATCH') Object.assign(card, JSON.parse(body));
   if (card && method === 'DELETE') cards.clear();
@@ -34,8 +51,9 @@ async function answer({ method, url, headers }, body) {
 before(async () => {
   browser = await launchBrowser();
   server = createServer(async (request, response) => {
-    let body = '';
-    for await (const chunk of request) body += chunk;
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const body = Buffer.concat(chunks);
     const [status, content, type] = await answer(request, body).catch(() => [404, '']);
     response.writeHead(status, { 'content-type': type ?? 'application/json' }).end(content);
   });
@@ -45,6 +63,10 @@ before(async () => {
 beforeEach(() => {
   cards = new Map();
   isServerDown = false;
+  photo = null;
+  const match = { id: 1, league: 'FL1', home: 'Angers SCO', away: 'Lille OSC', stadium: 'angers' };
+  const kickOff = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
+  week = { name: '2026-12-22', match: { ...match, kickOff }, sentAt: null };
 });
 afterEach(() => closePages(browser));
 after(async () => {
@@ -204,4 +226,68 @@ test('the favourite stadium changes in the settings, and the card with it', asyn
   assert.equal(cards.get(CODE).stadium, 'lyon');
   await page.click('#settings [data-season-back]');
   assert.notEqual(await readFront(), former);
+});
+
+/** Opens the season menu with a card. */
+async function openSeason() {
+  cards.set(CODE, { number: 12, nickname: 'Kop', stadium: 'lens', createdOn: '2026-12-26' });
+  const page = await open();
+  await openConnection(page);
+  await page.fill('#card-code', CODE);
+  await page.click('#use-card button');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  return page;
+}
+
+test('the tifo of the week is composed, sent, and shown on the card', async () => {
+  const page = await openSeason();
+  await page.waitForFunction(() =>
+    document.getElementById('weekly-summary').textContent.includes('Angers SCO – Lille OSC'),
+  );
+  await page.click('#open-weekly');
+  assert.match(await page.textContent('#weekly-left'), /1 j/);
+  assert.ok(await page.isHidden('#weekly-sent'));
+  await page.click('#compose-weekly');
+  await page.waitForFunction(() => window.virage.ui.studio.isOpen);
+  await page.setInputFiles('#banner-image', {
+    name: 'banner.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAIAAAB1kpiRAAAAF0lEQVR4nGOQsp+CBzFcU9DDgxgGUDcAKMc9/4R5tekAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  });
+  await page.waitForFunction(() => window.virage.game.world.tifo.banners.size > 0);
+  await page.click('#send-from-studio');
+  await page.waitForFunction(() => !window.virage.ui.weeklyTifo.isSending);
+  const file = JSON.parse(gunzipSync(sentTifo).toString());
+  assert.equal(file.stade, 'angers');
+  assert.match(file.banderoles[0].src, /^data:image\/png/, 'large pixels, not a photo');
+  assert.deepEqual([...photo.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+
+  await page.click('.top-bar [data-open-season]');
+  await page.click('#open-weekly');
+  assert.ok(await page.isVisible('#weekly-sent'));
+  await page.click('#weekly [data-season-back]');
+  await page.click('#open-card');
+  await page.waitForFunction(() => document.getElementById('card-front').naturalWidth > 0);
+  assert.deepEqual(page.problems, []);
+});
+
+test('after the kick-off nothing can be sent, and a break is announced', async () => {
+  week.match.kickOff = new Date(Date.now() - 1000).toISOString();
+  let page = await openSeason();
+  await page.waitForFunction(() => document.getElementById('weekly-home').textContent);
+  await page.click('#open-weekly');
+  assert.ok(await page.isHidden('#compose-weekly'));
+  assert.match(await page.textContent('#weekly-left'), /terminés/);
+  await closePages(browser);
+
+  week = { name: '2026-12-22', match: null, sentAt: null };
+  page = await openSeason();
+  await page.waitForFunction(() =>
+    document.getElementById('weekly-summary').textContent.includes('trêve'),
+  );
+  await page.click('#open-weekly');
+  assert.equal(await page.textContent('#weekly-break .weekly-title'), "C'est la trêve.");
 });

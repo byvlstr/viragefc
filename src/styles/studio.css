@@ -100,3 +100,10 @@
 .full-row {
   grid-column: 1 / -1;
 }
+
+/* Always at hand, whatever the scrolling. */
+#studio #send-from-studio {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 0 16px rgb(22, 25, 30);
+}

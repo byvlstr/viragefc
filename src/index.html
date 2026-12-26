@@ -216,10 +216,10 @@
         <p class="hint" data-text="season.connectDetails"></p>
       </div>
       <div class="season-options" id="connected" hidden>
-        <button class="option" disabled>
+        <button class="option" id="open-weekly">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
-          ><span><b data-text="season.tifo"></b><span data-text="season.soon"></span></span>
+          ><span><b data-text="season.tifo"></b><span id="weekly-summary"></span></span>
         </button>
         <button class="option" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -330,6 +330,37 @@
     </form>
     <p id="connection-error" role="alert" hidden></p>
   </div>
+  <div class="season-view" id="weekly" hidden>
+    <div class="panel-header">
+      <button class="icon-button" data-season-back data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="season.tifo"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    <p class="hint" id="weekly-loading" data-text="weekly.loading"></p>
+    <div id="weekly-error" hidden>
+      <p class="hint" data-text="connection.unreachable"></p>
+      <button class="button" id="retry-week" data-text="weekly.retry"></button>
+    </div>
+    <div id="weekly-break" hidden>
+      <p class="weekly-title" data-text="weekly.break"></p>
+      <p class="hint" data-text="weekly.breakDetails"></p>
+    </div>
+    <div id="weekly-match" hidden>
+      <p class="hint" id="weekly-league"></p>
+      <p class="weekly-title"><span id="weekly-home"></span><span id="weekly-away"></span></p>
+      <p id="weekly-date"></p>
+      <p class="hint" id="weekly-stadium"></p>
+      <p id="weekly-left"></p>
+      <p id="weekly-sent" data-text="weekly.isSent" hidden></p>
+      <button class="primary-button red" id="compose-weekly"></button>
+      <p class="hint" id="weekly-votes" data-text="weekly.votes" hidden></p>
+    </div>
+  </div>
   <div class="season-view" id="card" hidden>
     <div class="panel-header">
       <button class="icon-button" data-season-back data-label="common.back">
@@ -418,6 +449,7 @@
     <button data-view="seat" data-text="views.seat"></button>
   </div>
   <button class="primary-button" id="raise" data-text="studio.raise"></button>
+  <button class="primary-button send" id="send-tifo" data-text="weekly.sendShort" hidden></button>
   <button
     class="primary-button"
     id="toggle-studio"
@@ -556,4 +588,5 @@
     <option value="medium" data-text="studio.medium"></option>
     <option value="low" data-text="studio.low"></option>
   </select>
+  <button class="primary-button send" id="send-from-studio" data-text="weekly.send" hidden></button>
 </aside>

@@ -118,7 +118,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   #studio,
-  #loading-bar {
+  #loading-bar,
+  #toast {
+    animation: none;
     transition: none;
   }
 }

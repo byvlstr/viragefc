@@ -113,21 +113,33 @@ function cover(context, image, x, y, width, height) {
   context.drawImage(image, left, top, cutWidth, cutHeight, x, y, width, height);
 }
 
-/** The picture taken by scripts/card-photos.mjs, else the plan of the stadium. */
-async function drawStadium(context, stadium) {
+/**
+ * The picture of the last tifo, else the one taken by scripts/card-photos.mjs, else the plan of the
+ * stadium.
+ */
+async function drawStadium(context, stadium, photo) {
   const height = HEIGHT - FOOTER - BAND;
+  const address = photo && URL.createObjectURL(photo);
   try {
-    cover(context, await loadImage(`cards/${stadium.key}.webp`), 0, 0, WIDTH, height);
+    const image = await loadImage(address ?? `cards/${stadium.key}.webp`);
+    cover(context, image, 0, 0, WIDTH, height);
+    return;
   } catch {
-    const plan = stadiumPlan(stadium).replace(
-      '<svg',
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="860" color="#fff"',
-    );
-    const image = await loadSvg(plan);
-    const size = height - HEADER - 24;
-    const width = (size * image.width) / image.height;
-    context.drawImage(image, (WIDTH - width) / 2, HEADER + 12, width, size);
+    if (photo) {
+      await drawStadium(context, stadium, null);
+      return;
+    }
+  } finally {
+    if (address) URL.revokeObjectURL(address);
   }
+  const plan = stadiumPlan(stadium).replace(
+    '<svg',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="860" color="#fff"',
+  );
+  const image = await loadSvg(plan);
+  const size = height - HEADER - 24;
+  const width = (size * image.width) / image.height;
+  context.drawImage(image, (WIDTH - width) / 2, HEADER + 12, width, size);
 }
 
 /** "2026/27": a season starts in July. */
@@ -139,12 +151,12 @@ function seasonYears(date = new Date()) {
 const numberOf = ({ number }) => String(number ?? 0).padStart(5, '0');
 
 /** Side to show: the stadium with the tifo, the nickname and the city. */
-export async function drawFront({ card, city, stadium }) {
+export async function drawFront({ card, city, stadium, photo }) {
   const { canvas, context } = createCard();
   const background = backgroundOf(stadium);
   context.fillStyle = background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  if (stadium) await drawStadium(context, stadium);
+  if (stadium) await drawStadium(context, stadium, photo);
 
   const [icon, word] = await Promise.all([
     loadSymbol('logo-icon'),

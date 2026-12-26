@@ -2,6 +2,7 @@ import { isTouchDevice } from '../app/environment.js';
 import { COUNTRIES } from '../stadiums/countries.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { cityName, currentLanguage, formatNumber, onLanguageChange, t } from '../texts/index.js';
+import { openLayer } from './back-button.js';
 import { all, byId, createElement, setExpanded, setPressed } from './dom.js';
 import { stadiumPlan } from './stadium-plan.js';
 
@@ -52,6 +53,7 @@ export class StadiumPicker {
     this.onOpen();
     this.opener = opener;
     this.panel.hidden = false;
+    this.leave = openLayer(() => this.close());
     this.search.value = '';
     this.render();
     for (const button of this.openButtons) setExpanded(button, true);
@@ -65,6 +67,7 @@ export class StadiumPicker {
   close() {
     if (!this.isOpen) return;
     this.panel.hidden = true;
+    this.leave();
     for (const button of this.openButtons) setExpanded(button, false);
     this.opener?.focus();
     this.opener = null;

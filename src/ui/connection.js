@@ -1,4 +1,4 @@
-import { formatCode, linkTo, readCode, Supporter, takeCodeFromAddress } from '../app/supporter.js';
+import { formatCode, linkTo, readCode, takeCodeFromAddress } from '../app/supporter.js';
 import { COUNTRIES } from '../stadiums/countries.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { cityName, currentLanguage, onLanguageChange, t } from '../texts/index.js';
@@ -15,14 +15,13 @@ const ERRORS = {
 
 /** Connection with a supporter card, inside the season menu, and the card itself. */
 export class Connection {
-  supporter = new Supporter();
   error = byId('connection-error');
   /** Promise of both sides of the card, as canvases. */
   sides = null;
   isBusy = false;
 
-  constructor(game, seasonMenu) {
-    Object.assign(this, { game, seasonMenu });
+  constructor(game, { seasonMenu, supporter }) {
+    Object.assign(this, { game, seasonMenu, supporter });
     byId('use-card').onsubmit = (event) => this.submit(event, () => this.useCard());
     byId('create-card').onsubmit = (event) => this.submit(event, () => this.createCard());
     byId('flip-card').onclick = () => this.showSide({ isBack: byId('card-back').hidden });
@@ -179,14 +178,20 @@ export class Connection {
     return STADIUMS[stadium] ? cityName(STADIUMS[stadium]) : '';
   }
 
+  async drawSides(card) {
+    const stadium = STADIUMS[card.stadium];
+    const photo = await this.supporter.readPhoto();
+    return Promise.all([
+      drawFront({ card, city: this.cityOf(card), stadium, photo }),
+      drawBack({ card, link: linkTo(card.code), stadium }),
+    ]);
+  }
+
   /** Draws both sides, once: the picture of the stadium is only downloaded here. */
   async draw() {
     const { card } = this.supporter;
     if (!card) return null;
-    this.sides ??= Promise.all([
-      drawFront({ card, city: this.cityOf(card), stadium: STADIUMS[card.stadium] }),
-      drawBack({ card, link: linkTo(card.code), stadium: STADIUMS[card.stadium] }),
-    ]);
+    this.sides ??= this.drawSides(card);
     const drawing = this.sides;
     const [front, back] = await drawing;
     if (this.sides === drawing) {

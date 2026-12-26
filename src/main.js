@@ -1,7 +1,11 @@
+import { takeCardPhoto } from './app/card-photo.js';
+import { Contest } from './app/contest.js';
 import { prefersCalm } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
+import { Supporter } from './app/supporter.js';
 import { onLanguageChange, t, translatePage } from './texts/index.js';
+import { setUpBackButton } from './ui/back-button.js';
 import { Connection } from './ui/connection.js';
 import { byId, showToast } from './ui/dom.js';
 import { LegalNotice } from './ui/legal-notice.js';
@@ -13,6 +17,7 @@ import { setUpSettings, startLanguage } from './ui/settings.js';
 import { StadiumPicker } from './ui/stadium-picker.js';
 import { Studio } from './ui/studio.js';
 import { setUpToolbar } from './ui/toolbar.js';
+import { WeeklyTifo } from './ui/weekly-tifo.js';
 
 const FONTS = ['800 40px "Saira Semi Condensed"', '600 40px "Saira Semi Condensed"'];
 const MAX_FONT_WAIT = 1500;
@@ -49,7 +54,18 @@ function setUpInterface(game) {
       studio.open();
     },
   });
-  const connection = new Connection(game, seasonMenu);
+  const supporter = new Supporter();
+  const connection = new Connection(game, { seasonMenu, supporter });
+  const weeklyTifo = new WeeklyTifo(game, {
+    contest: new Contest(supporter),
+    supporter,
+    seasonMenu,
+    studio,
+    onCompose: () => {
+      seasonMenu.close();
+      enter();
+    },
+  });
   game.addEventListener('goal', () => showToast(t('goal')));
 
   const canvas = byId('stage');
@@ -92,7 +108,7 @@ function setUpInterface(game) {
     setTimeout(() => studio.raise(), prefersCalm ? 100 : 2300);
   };
   byId('toggle-studio').addEventListener('click', closeMenus);
-  return { studio, picker, soundMenu, seasonMenu, seatCard, connection };
+  return { studio, picker, soundMenu, seasonMenu, seatCard, connection, weeklyTifo };
 }
 
 /** The tifo texts and the screens are drawn with this font: wait for it, but not for long. */
@@ -104,6 +120,7 @@ async function loadFonts() {
 
 async function start() {
   startLanguage();
+  setUpBackButton();
   const game = createGame();
   const ui = setUpInterface(game);
   setUpSettings();
@@ -115,7 +132,7 @@ async function start() {
   ui.soundMenu.preload();
   ui.connection.start();
   // For the automated tests and the browser console.
-  window.virage = { game, ui };
+  window.virage = { game, ui, takeCardPhoto };
 }
 
 start();

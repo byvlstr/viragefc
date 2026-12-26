@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WIDE_SCREEN } from '../engine/viewport.js';
 import { STADIUMS } from '../stadiums/index.js';
+import { pixelizeImage } from '../studio/pixel-image.js';
 import {
   cityName,
   formatNumber,
@@ -9,6 +10,7 @@ import {
   standNames,
   t,
 } from '../texts/index.js';
+import { openLayer } from './back-button.js';
 import { byId, setPressed, showToast } from './dom.js';
 import { saveFile } from './download.js';
 import { FilmPanel } from './film-panel.js';
@@ -40,6 +42,8 @@ export class Studio {
   /** What was painted last, to redraw a text or an image when its size changes. */
   lastPattern = null;
   isResizingBanner = false;
+  /** In the contest, the banners are made of large pixels. */
+  isPixelized = false;
   brush = {
     isActive: false,
     radius: 2.2,
@@ -101,6 +105,8 @@ export class Studio {
   }
 
   setOpen(isOpen) {
+    if (isOpen && !this.isOpen) this.leave = openLayer(() => this.close());
+    if (!isOpen) this.leave?.();
     this.panel.classList.toggle('is-open', isOpen);
     this.panel.inert = !isOpen;
     this.game.isPanelOpen = isOpen;
@@ -313,13 +319,32 @@ export class Studio {
     if (banner) this.bannerSize.value = Math.round(banner.size * 100);
   }
 
+  /** Turns the banners into large pixels, now and from now on. */
+  async setPixelized(isPixelized) {
+    this.isPixelized = isPixelized;
+    const { tifo } = this;
+    if (!isPixelized || !tifo.banners.size) return;
+    const banners = await Promise.all(
+      [...tifo.banners].map(async ([side, banner]) => [
+        side,
+        { ...banner, src: await pixelizeImage(banner.src) },
+      ]),
+    );
+    if (banners.every(([side, { src }]) => src === tifo.banners.get(side)?.src)) return;
+    this.rememberTifo();
+    tifo.banners = new Map(banners);
+    tifo.showAll();
+    this.refresh();
+  }
+
   async hangImage(file) {
     const image = await readImage(file);
     if (!image) return;
     const zone = this.zone.value;
     this.aimAt(zone, { turnsCamera: true });
     const size = this.bannerSize.disabled ? DEFAULT_BANNER_SIZE : percent(this.bannerSize);
-    const src = shrinkImage(image, PASTED_BACKGROUND).toDataURL('image/jpeg', 0.86);
+    const picture = shrinkImage(image, PASTED_BACKGROUND).toDataURL('image/jpeg', 0.86);
+    const src = this.isPixelized ? await pixelizeImage(picture) : picture;
     this.rememberTifo();
     this.tifo.setBanner(zone, this.tier.value, src, size);
     this.game.showTifoRaised();
@@ -403,6 +428,15 @@ export class Studio {
     }, 'image/png');
   }
 
+  /** Replaces the tifo. Returns true, or 'adapted' when the stadium has changed since. */
+  loadTifo(content) {
+    this.rememberTifo();
+    const result = this.tifo.load(content);
+    if (!result) throw new Error('Unreadable tifo');
+    this.refresh();
+    return result;
+  }
+
   async openTifo(file) {
     try {
       const content = JSON.parse(await file.text());
@@ -412,10 +446,8 @@ export class Studio {
         await this.game.loadStadium(key);
         this.game.showView('drone');
       }
-      this.rememberTifo();
-      const result = this.tifo.load(content);
-      if (!result) throw new Error('Unreadable tifo');
-      this.refresh();
+      const result = this.loadTifo(content);
+      await this.setPixelized(this.isPixelized);
       showToast(t(result === 'adapted' ? 'messages.openedAdjusted' : 'messages.opened'));
     } catch {
       showToast(t('messages.notATifo'));

@@ -382,7 +382,7 @@ test('the season menu greys out what is not ready, and leads to the creation mod
   assert.ok(await page.isVisible('#open-connection'));
   assert.ok(await page.isHidden('#connected'));
   assert.deepEqual(options, [
-    ['Mon tifo hebdo', true],
+    ['Mon tifo hebdo', false],
     ['Mes votes', true],
     ['Classement', true],
     ['Ma carte supporter', false],
@@ -454,5 +454,41 @@ test('the game follows the language of the device, then the choice made in the s
   await page.reload();
   await waitUntilLoaded(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'fr');
+  assert.deepEqual(page.problems, []);
+});
+
+test('the back button closes one panel at a time, then leaves', async () => {
+  const page = await open({ enter: false });
+  const depth = () => page.evaluate(() => history.state?.depth ?? 0);
+  const goBack = async () => {
+    await page.goBack();
+    await settle(page, 200);
+  };
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-settings');
+  await settle(page, 200);
+  assert.equal(await depth(), 2);
+  await goBack();
+  assert.ok(await page.isVisible('#season-home'));
+  await goBack();
+  assert.ok(await page.isHidden('#season-menu'));
+
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-settings');
+  await page.click('#settings [data-season-close]');
+  await settle(page, 300);
+  assert.equal(await depth(), 0, 'closing with the buttons leaves nothing behind');
+
+  await page.click('#intro [data-open-season]');
+  await page.click('#season-menu [data-open-legal]');
+  await settle(page, 200);
+  await goBack();
+  assert.ok(await page.isHidden('#legal-title'));
+  assert.ok(await page.isVisible('#season-home'));
+  await page.click('#open-creation');
+  await settle(page, 300);
+  assert.equal(await depth(), 1);
+  await goBack();
+  assert.equal(await page.evaluate(() => window.virage.ui.studio.isOpen), false);
   assert.deepEqual(page.problems, []);
 });

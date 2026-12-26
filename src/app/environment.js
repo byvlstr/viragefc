@@ -33,6 +33,8 @@ export const STORAGE = {
   sound: 'tifo3d-snd2',
   language: 'tifo3d-lang',
   card: 'tifo3d-card',
+  /** Date of the last tifo sent from this device. */
+  sentTifo: 'tifo3d-sent',
   tifo: (stadiumKey) => `tifo3d-${stadiumKey}`,
   /** Copy of a tifo made before it was adjusted to a new stadium plan. */
   previousTifo: (stadiumKey) => `tifo3d-avant-${stadiumKey}`,
