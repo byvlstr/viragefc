@@ -6,6 +6,7 @@ import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support/game-page.mjs';
 
 const SITE = new URL('../../dist/site/', import.meta.url);
+const TYPES = { woff2: 'font/woff2', webp: 'image/webp' };
 const CODE = '0123456789ABCDEFGHJKMNPQ';
 let browser;
 let server;
@@ -16,15 +17,16 @@ let isServerDown;
 async function answer({ method, url, headers }, body) {
   const path = new URL(url, 'http://localhost').pathname;
   if (!path.startsWith('/api/')) {
-    const type = path.endsWith('.woff2') ? 'font/woff2' : 'text/html';
+    const type = TYPES[path.split('.').at(-1)] ?? 'text/html';
     return [200, await readFile(new URL(path.slice(1) || 'index.html', SITE)), type];
   }
   if (isServerDown) return [502, 'Bad gateway'];
   if (method === 'POST' && path === '/api/cards') {
-    cards.set(CODE, JSON.parse(body));
+    cards.set(CODE, { number: 12, createdOn: '2026-12-26', ...JSON.parse(body) });
     return [201, JSON.stringify({ code: CODE, ...cards.get(CODE) })];
   }
   const card = path === '/api/card' && cards.get(headers.authorization?.slice(7));
+  if (card && method === 'DELETE') cards.clear();
   return card ? [200, JSON.stringify(card)] : [401, '{"error":"code"}'];
 }
 
@@ -70,10 +72,11 @@ test('a visitor creates a card, sees its code, and is still connected later', as
   await page.click('#create-card button');
   await page.waitForSelector('#card-back', { state: 'visible' });
   assert.equal(await page.textContent('#card-secret'), '0123-4567-89AB-CDEF-GHJK-MNPQ');
-  assert.ok(await page.isVisible('#card-qr svg'));
+  await page.waitForFunction(() => document.getElementById('card-back-image').naturalWidth > 0);
 
   await page.click('#flip-card');
-  assert.equal(await page.textContent('#card-name'), 'Gone <b>69</b>');
+  assert.ok(await page.isVisible('#card-front'));
+  assert.match(await page.getAttribute('#card-front', 'alt'), /Gone <b>69<\/b>, Lyon/);
   assert.ok(await page.isHidden('#card-secret'));
 
   await page.reload();
@@ -130,4 +133,38 @@ test('the link of a card connects, then disappears from the address', async () =
   await page.waitForSelector('#connected', { state: 'visible' });
   assert.ok(!page.url().includes(CODE));
   assert.equal(await page.textContent('#card-summary'), 'Kop, Lens');
+});
+
+test('a card is saved, printed and deleted', async () => {
+  cards.set(CODE, { number: 12, nickname: 'Kop', stadium: 'lens', createdOn: '2026-12-26' });
+  const page = await open();
+  await openConnection(page);
+  await page.fill('#card-code', CODE);
+  await page.click('#use-card button');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  await page.click('#open-card');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-card')]);
+  assert.equal(download.suggestedFilename(), 'virage-fc-carte.png');
+  await page.evaluate(() => {
+    window.print = () => {
+      window.isPrinted = true;
+    };
+  });
+  await page.click('#print-card');
+  await page.waitForFunction(() => window.isPrinted);
+  assert.equal(await page.locator('#print-sheet img').count(), 2);
+  assert.ok(await page.isHidden('#print-sheet'));
+
+  page.on('dialog', (dialog) => dialog.accept());
+  isServerDown = true;
+  await page.click('#delete-card');
+  await page.waitForFunction(() =>
+    document.getElementById('toast').textContent.includes('impossible'),
+  );
+  assert.ok(await page.isVisible('#delete-card'), 'kept when the server does not answer');
+  isServerDown = false;
+  await page.click('#delete-card');
+  await page.waitForSelector('#open-connection', { state: 'visible' });
+  assert.equal(cards.size, 0);
+  assert.equal(await page.locator('#print-sheet img').count(), 0);
 });

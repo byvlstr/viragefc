@@ -8,7 +8,7 @@
  *
  * `npm run watch` builds again at every change.
  */
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -91,6 +91,7 @@ ${look(styles)}`;
   for (const [name, content] of Object.entries(siteFiles())) {
     await writeFile(join(site, name), content);
   }
+  await cp(source('cards'), join(site, 'cards'), { recursive: true });
   for (const name of SITE_IMAGES) await copyFile(source('brand', name), join(site, name));
 }
 

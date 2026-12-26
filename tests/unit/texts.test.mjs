@@ -43,7 +43,7 @@ test('the page and the code only use texts that exist', async () => {
   const files = (await readdir(source, { recursive: true })).filter((name) =>
     /^(index\.html|.*\.js)$/.test(name),
   );
-  const pattern = /(?:data-(?:text|label|hint|placeholder)="|\bt\(\s*')([\w.]+)/g;
+  const pattern = /(?:data-(?:text|label|hint|placeholder|alt)="|\bt\(\s*')([\w.]+)/g;
   let count = 0;
   for (const file of files) {
     for (const [, key] of (await readFile(new URL(file, source), 'utf8')).matchAll(pattern)) {

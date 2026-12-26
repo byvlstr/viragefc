@@ -66,6 +66,7 @@ const TEXT_ATTRIBUTES = {
   'data-label': ['aria-label'],
   'data-hint': ['title', 'aria-label'],
   'data-placeholder': ['placeholder'],
+  'data-alt': ['alt'],
 };
 
 /** Writes the texts in the source of the page, when it is built. */

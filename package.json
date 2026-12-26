@@ -14,6 +14,7 @@
     "watch": "node scripts/build.mjs --watch",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "cards": "node scripts/card-photos.mjs",
     "readme": "node scripts/stadium-table.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:browser": "npm run build && node --test --test-concurrency=1 \"tests/browser/*.test.mjs\"",

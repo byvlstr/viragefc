@@ -2,10 +2,9 @@ import { formatCode, linkTo, readCode, Supporter, takeCodeFromAddress } from '..
 import { COUNTRIES } from '../stadiums/countries.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { cityName, currentLanguage, onLanguageChange, t } from '../texts/index.js';
-import { drawCard, qrSvg } from './card-image.js';
+import { drawBack, drawFront, joinSides } from './card-image.js';
 import { all, byId, createElement, showToast } from './dom.js';
 import { saveFile } from './download.js';
-import { stadiumPlan } from './stadium-plan.js';
 
 /** Messages of the server, by code of error. */
 const ERRORS = {
@@ -18,6 +17,8 @@ const ERRORS = {
 export class Connection {
   supporter = new Supporter();
   error = byId('connection-error');
+  /** Promise of both sides of the card, as canvases. */
+  sides = null;
   isBusy = false;
 
   constructor(game, seasonMenu) {
@@ -26,16 +27,22 @@ export class Connection {
     byId('create-card').onsubmit = (event) => this.submit(event, () => this.createCard());
     byId('flip-card').onclick = () => this.showSide({ isBack: byId('card-back').hidden });
     byId('save-card').onclick = () => this.saveImage();
+    byId('print-card').onclick = () => this.print();
+    byId('share-card').onclick = () => this.share();
+    byId('delete-card').onclick = () => this.deleteCard();
     byId('copy-card').onclick = () => this.copyLink();
     byId('disconnect').onclick = () => this.disconnect();
     seasonMenu.menu.addEventListener('viewshown', ({ detail }) => {
       if (detail === 'connection') this.prepareForms();
-      if (detail === 'card') this.showSide({ isBack: false });
+      if (detail !== 'card') return;
+      this.showSide({ isBack: false });
+      this.draw();
     });
     this.supporter.addEventListener('change', () => this.showCard());
     onLanguageChange(() => {
       this.listStadiums();
       this.showCard();
+      this.showSide({ isBack: !byId('card-back').hidden });
       this.error.hidden = true;
     });
     this.listStadiums();
@@ -141,21 +148,42 @@ export class Connection {
     const { card } = this.supporter;
     byId('disconnected').hidden = Boolean(card);
     byId('connected').hidden = !card;
+    this.sides = null;
     if (!card) {
-      byId('card-qr').replaceChildren();
       byId('card-secret').textContent = '';
+      for (const id of ['card-front', 'card-back-image']) byId(id).removeAttribute('src');
       return;
     }
-    const stadium = STADIUMS[card.stadium];
-    const city = stadium ? cityName(stadium) : '';
+    const city = this.cityOf(card);
     byId('card-summary').textContent = [card.nickname, city].filter(Boolean).join(', ');
-    byId('card-name').textContent = card.nickname;
-    byId('card-city').textContent = city;
-    byId('card-plan').innerHTML = stadium ? stadiumPlan(stadium) : '';
-    byId('card-front').style.setProperty('--card-color', stadium?.accent ?? '#0d6b45');
-    byId('card-qr').innerHTML = qrSvg(linkTo(card.code));
+    byId('card-front').alt = t('card.front', { nickname: card.nickname, city });
     byId('card-secret').textContent = formatCode(card.code);
-    this.showSide({ isBack: !byId('card-back').hidden });
+    if (this.isShown) this.draw();
+  }
+
+  get isShown() {
+    return this.seasonMenu.isOpen && !byId('card').hidden;
+  }
+
+  cityOf({ stadium }) {
+    return STADIUMS[stadium] ? cityName(STADIUMS[stadium]) : '';
+  }
+
+  /** Draws both sides, once: the picture of the stadium is only downloaded here. */
+  async draw() {
+    const { card } = this.supporter;
+    if (!card) return null;
+    this.sides ??= Promise.all([
+      drawFront({ card, city: this.cityOf(card), stadium: STADIUMS[card.stadium] }),
+      drawBack({ card, link: linkTo(card.code), stadium: STADIUMS[card.stadium] }),
+    ]);
+    const drawing = this.sides;
+    const [front, back] = await drawing;
+    if (this.sides === drawing) {
+      byId('card-front').src = front.toDataURL('image/jpeg', 0.92);
+      byId('card-back-image').src = back.toDataURL('image/png');
+    }
+    return [front, back];
   }
 
   showSide({ isBack }) {
@@ -166,15 +194,34 @@ export class Connection {
   }
 
   async saveImage() {
-    const { code, nickname, stadium } = this.supporter.card;
-    const image = await drawCard({
-      link: linkTo(code),
-      title: nickname,
-      subtitle: STADIUMS[stadium] ? cityName(STADIUMS[stadium]) : '',
-      code: formatCode(code),
-      advice: t('card.imageText'),
-    });
-    saveFile('virage-fc-carte.png', image, 'image/png');
+    const image = joinSides(await this.draw());
+    image.toBlob((blob) => saveFile('virage-fc-carte.png', blob, 'image/png'), 'image/png');
+  }
+
+  /** An A4 sheet with both sides, in A6: to cut and fold. */
+  async print() {
+    const images = (await this.draw()).map((side) =>
+      Object.assign(new Image(), { src: side.toDataURL('image/png') }),
+    );
+    await Promise.all(images.map((image) => image.decode()));
+    byId('print-sheet').replaceChildren(...images);
+    window.print();
+  }
+
+  /** Only the front: the back holds the secret. */
+  async share() {
+    const [front] = await this.draw();
+    const blob = await new Promise((resolve) => front.toBlob(resolve, 'image/jpeg', 0.92));
+    const file = new File([blob], 'virage-fc.jpg', { type: 'image/jpeg' });
+    if (!navigator.canShare?.({ files: [file] })) {
+      saveFile(file.name, file, file.type);
+      return;
+    }
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      if (error.name !== 'AbortError') showToast(t('film.cannotShare'));
+    }
   }
 
   async copyLink() {
@@ -189,7 +236,22 @@ export class Connection {
   disconnect() {
     if (!confirm(t('card.disconnectWarning'))) return;
     this.supporter.disconnect();
+    this.leave('card.disconnected');
+  }
+
+  async deleteCard() {
+    if (!confirm(t('card.deleteWarning'))) return;
+    try {
+      await this.supporter.delete();
+      this.leave('card.deleted');
+    } catch {
+      showToast(t('connection.unreachable'));
+    }
+  }
+
+  leave(message) {
+    byId('print-sheet').replaceChildren();
     this.seasonMenu.show(null);
-    showToast(t('card.disconnected'));
+    showToast(t(message));
   }
 }

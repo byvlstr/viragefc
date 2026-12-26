@@ -335,31 +335,25 @@
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
-    <div class="supporter-card" id="card-front">
-      <svg class="logo-icon" viewBox="0 0 512 512" aria-hidden="true">
-        <use href="#logo-icon" />
-      </svg>
-      <i class="stadium-plan" id="card-plan" aria-hidden="true"></i>
-      <div>
-        <span data-text="card.supporter"></span><b id="card-name"></b><span id="card-city"></span>
-      </div>
-    </div>
-    <div class="supporter-card" id="card-back" hidden>
-      <div class="qr" role="img" data-label="card.qr">
-        <i id="card-qr" aria-hidden="true"></i
-        ><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-icon" /></svg>
-      </div>
+    <img class="supporter-card" id="card-front" alt="" />
+    <div id="card-back" hidden>
+      <img class="supporter-card" id="card-back-image" data-alt="card.qr" alt="" />
       <code id="card-secret"></code>
     </div>
     <button class="button" id="flip-card"></button>
     <div id="card-tools" hidden>
       <p class="hint" data-text="card.keep"></p>
-      <div class="two-columns">
-        <button class="button" id="save-card" data-text="card.saveImage"></button
-        ><button class="button" id="copy-card" data-text="card.copyLink"></button>
-      </div>
+      <button class="button" id="copy-card" data-text="card.copyLink"></button>
     </div>
-    <button class="text-button" id="disconnect" data-text="card.disconnect"></button>
+    <div class="two-columns">
+      <button class="button" id="save-card" data-text="card.saveImage"></button>
+      <button class="button" id="print-card" data-text="card.print"></button>
+      <button class="button full-row" id="share-card" data-text="card.share"></button>
+    </div>
+    <div class="card-exits">
+      <button class="text-button" id="disconnect" data-text="card.disconnect"></button>
+      <button class="text-button" id="delete-card" data-text="card.delete"></button>
+    </div>
   </div>
 </section>
 
@@ -376,11 +370,14 @@
     <p data-text="legal.contact"></p>
     <h3 data-text="legal.host"></h3>
     <p data-text="legal.hostText"></p>
+    <p data-text="legal.serverHostText"></p>
     <h3 data-text="legal.tifos"></h3>
     <p data-text="legal.tifosText"></p>
     <h3 data-text="legal.stadiums"></h3>
     <p data-text="legal.stadiumsText"></p>
     <p data-text="legal.independence"></p>
+    <h3 data-text="legal.fixtures"></h3>
+    <p data-text="legal.fixturesText"></p>
     <h3 data-text="legal.privacy"></h3>
     <p data-text="legal.privacyText"></p>
     <p data-text="legal.cardPrivacy"></p>
@@ -406,6 +403,7 @@
   <button class="button" id="close-film" data-text="common.cancel"></button>
 </section>
 
+<div id="print-sheet" aria-hidden="true"></div>
 <div id="toast" role="status" hidden></div>
 
 <nav class="bottom-bar">

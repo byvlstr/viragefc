@@ -39,7 +39,8 @@ Create `src/stadiums/nantes/index.js`. `paris-2` is the simplest model. The main
 
 Add the stadium to the list in `src/stadiums/index.js`, and the name of its city, by `key`, to
 `cities` in each file of `src/texts`. A stand whose name changes with the language ("Nord") goes to
-`stands` there; the others keep their name. The picker, the menus, the website and the
+`stands` there; the others keep their name. Then take the picture of the supporter cards, once the
+stadium is finished: `npm run build && npm run cards -- nantes`. The picker, the menus, the website and the
 tests find it on their own.
 
 ## 3. Match the capacity

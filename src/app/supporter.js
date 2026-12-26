@@ -35,7 +35,7 @@ export function takeCodeFromAddress() {
 
 /** The player of this device, known by a supporter card. Sends `change` when it changes. */
 export class Supporter extends EventTarget {
-  /** { code, nickname, stadium }, or null. */
+  /** { code, number, nickname, stadium, createdOn }, or null. */
   card = null;
 
   constructor() {
@@ -66,6 +66,16 @@ export class Supporter extends EventTarget {
 
   disconnect() {
     this.keep(null);
+  }
+
+  /** Deletes the card from the server, for good. */
+  async delete() {
+    try {
+      await callServer('card', { method: 'DELETE', cardCode: this.card.code });
+    } catch (error) {
+      if (error.code !== 'code') throw error; // else it was already deleted
+    }
+    this.disconnect();
   }
 
   /** Checks the card at each visit. Without the server, the player stays connected. */

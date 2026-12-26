@@ -76,6 +76,9 @@ The game works without a server. The season needs one, in a private repository: 
 `src/app/server.js`, and `src/app/supporter.js` holds the supporter card of the device. The code of a
 card is in its link after `#`, so that it is never sent when the page is opened.
 
+The front of the card shows the picture of the stadium from `src/cards`, taken by
+`npm run build && npm run cards -- <key>`. Without it, the card shows the plan of the stadium.
+
 `tests/browser/connection.test.mjs` plays with a small imitation of this server.
 
 ## The website
