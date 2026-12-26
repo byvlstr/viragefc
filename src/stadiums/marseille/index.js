@@ -10,7 +10,6 @@ const [white, sky, navy] = palette;
 export const marseille = {
   key: 'marseille',
   country: 'fr',
-  city: 'Marseille',
   officialCapacity: 67394,
 
   sides: ['Ganay', 'Virage Sud', 'Jean-Bouin', 'Virage Nord'],

@@ -12,7 +12,17 @@ export class SeasonMenu {
     for (const button of this.openButtons) {
       button.onclick = () => (this.isOpen ? this.close() : this.open(button));
     }
-    byId('close-season-menu').onclick = () => this.close();
+    for (const id of ['close-season-menu', 'close-season-menu-from-settings']) {
+      byId(id).onclick = () => this.close();
+    }
+    byId('open-settings').onclick = () => {
+      this.showSettings(true);
+      byId('close-settings').focus();
+    };
+    byId('close-settings').onclick = () => {
+      this.showSettings(false);
+      byId('open-settings').focus();
+    };
     byId('open-creation').onclick = () => {
       this.close();
       onCreate();
@@ -26,9 +36,15 @@ export class SeasonMenu {
   open(opener) {
     this.onOpen();
     this.opener = opener;
+    this.showSettings(false);
     this.menu.hidden = false;
     for (const button of this.openButtons) setExpanded(button, true);
     byId('close-season-menu').focus();
+  }
+
+  showSettings(isShown) {
+    byId('season-home').hidden = isShown;
+    byId('settings').hidden = !isShown;
   }
 
   close() {

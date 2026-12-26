@@ -9,7 +9,6 @@ const [red, white, blue] = palette;
 export const munich = {
   key: 'munich',
   country: 'de',
-  city: 'Munich',
   officialCapacity: 75000,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],

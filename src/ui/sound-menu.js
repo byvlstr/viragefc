@@ -1,4 +1,5 @@
 import { STORAGE, storage } from '../app/environment.js';
+import { t } from '../texts/index.js';
 import { all, byId, setExpanded, setPressed, showToast } from './dom.js';
 
 const DEFAULT_AMBIENCE = 'kop';
@@ -43,7 +44,7 @@ export class SoundMenu {
     try {
       await this.game.sound.setAmbience(ambience || null);
     } catch {
-      showToast('Le son ne peut pas être lu ici');
+      showToast(t('sounds.blocked'));
     }
   }
 

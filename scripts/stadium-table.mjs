@@ -12,14 +12,15 @@ const README = fileURLToPath(new URL('../README.md', import.meta.url));
 const TABLE = /(<!-- stadiums -->\n)[^]*?(<!-- \/stadiums -->)/;
 
 /** `seatCounts`: number of seats by stadium key. Returns the README as it is, and as it should be. */
-export async function updatedReadme({ STADIUMS, COUNTRIES }, seatCounts) {
+export async function updatedReadme({ STADIUMS, COUNTRIES, cityName }, seatCounts) {
   const current = await readFile(README, 'utf8');
   if (!TABLE.test(current)) throw new Error('README.md has lost the marks around its stadiums');
   const rows = Object.values(STADIUMS)
     .sort((a, b) => seatCounts[b.key] - seatCounts[a.key])
-    .map(({ key, city, country }) => {
+    .map((stadium) => {
+      const { key, country } = stadium;
       const seats = seatCounts[key].toLocaleString('en-US');
-      return `| ${COUNTRIES[country].emoji} ${city} | ${seats} |`;
+      return `| ${COUNTRIES[country].emoji} ${cityName(stadium)} | ${seats} |`;
     });
   const table = ['| Stadium | Seats |', '| --- | ---: |', ...rows].join('\n');
   const text = current.replace(TABLE, (_, start, end) => `${start}\n${table}\n\n${end}`);
@@ -31,6 +32,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { buildBowl, ...game } = await importSource(`
     export { STADIUMS } from './stadiums/index.js';
     export { COUNTRIES } from './stadiums/countries.js';
+    export { cityName } from './texts/index.js';
     export { buildBowl } from './bowl/index.js';
   `);
   const seatCounts = Object.fromEntries(

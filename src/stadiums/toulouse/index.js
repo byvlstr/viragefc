@@ -67,7 +67,6 @@ function seatColorAt(seat) {
 export const toulouse = stadiumFromPlan({
   key: 'toulouse',
   country: 'fr',
-  city: 'Toulouse',
   officialCapacity: 33150,
 
   sides: ['Honneur Nord', 'Brice Taton', 'Just Fontaine', 'Revault'],

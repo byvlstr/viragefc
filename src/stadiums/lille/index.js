@@ -24,7 +24,6 @@ const isInTier = (tier) => (name, x, z) => tierOf(name, x, z) === tier;
 export const lille = stadiumFromPlan({
   key: 'lille',
   country: 'fr',
-  city: 'Lille',
   officialCapacity: 50186,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],

@@ -12,6 +12,7 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { importSource } from './import-source.mjs';
 import { headTags, noScriptContent, SEARCH_TEXT, SITE_IMAGES, siteFiles } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,7 +38,8 @@ async function markup() {
     logoWordBox: `0 -1 ${word.w} 86`,
   };
   const html = await read('index.html');
-  return html
+  const { fillHtml } = await importSource(`export { fillHtml } from './texts/index.js';`);
+  return fillHtml(html)
     .replace(/<!--[\s\S]*?-->\s*/g, '')
     .replace(/\{\{(\w+)\}\}/g, (match, name) => values[name]);
 }

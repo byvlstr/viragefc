@@ -12,8 +12,6 @@ export function createElement(tag, { className, text, children = [] } = {}) {
   return element;
 }
 
-export const formatNumber = (value) => value.toLocaleString('fr-FR');
-
 let toastTimer;
 
 /** Short message in the middle of the screen. */

@@ -36,7 +36,6 @@ const isBusinessSeat = ({ side, tier, row, x }) =>
 export const leipzig = stadiumFromPlan({
   key: 'leipzig',
   country: 'de',
-  city: 'Leipzig',
   officialCapacity: 47800,
 
   sides: ['Sektor A', 'Sektor B', 'Sektor C', 'Sektor D'],

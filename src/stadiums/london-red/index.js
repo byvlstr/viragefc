@@ -44,7 +44,6 @@ const UPPER_DEPTH = 1.06;
 export const londonRed = stadiumFromPlan({
   key: 'london-red',
   country: 'en',
-  city: 'London Red',
   officialCapacity: 60704,
 
   sides: ['East', 'South', 'West', 'North'],

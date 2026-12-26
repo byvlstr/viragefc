@@ -4,9 +4,10 @@
  */
 import { importSource } from './import-source.mjs';
 
-const { STADIUMS, COUNTRIES } = await importSource(`
+const { STADIUMS, COUNTRIES, LANGUAGES, cityName } = await importSource(`
   export { STADIUMS } from './stadiums/index.js';
   export { COUNTRIES } from './stadiums/countries.js';
+  export { LANGUAGES, cityName } from './texts/index.js';
 `);
 
 const SITE_URL = 'https://viragefc.com/';
@@ -30,17 +31,20 @@ const FEATURES = [
   'Sauvegarde du tifo, photo PNG, vidéo 360° et plan des feuilles par siège',
 ];
 
-const stadiums = Object.values(STADIUMS).sort((a, b) => b.officialCapacity - a.officialCapacity);
+const countryNames = LANGUAGES.fr.countries;
+const stadiums = Object.values(STADIUMS)
+  .sort((a, b) => b.officialCapacity - a.officialCapacity)
+  .map((stadium) => ({ ...stadium, city: cityName(stadium) }));
 
 /** « en France (Brest, Lyon et Nice), à Monaco et en Espagne (Madrid) » */
 function stadiumsByCountry() {
   const list = new Intl.ListFormat('fr');
-  const parts = Object.entries(COUNTRIES).map(([code, { name, place }]) => {
+  const parts = Object.entries(COUNTRIES).map(([code, { place }]) => {
     const cities = stadiums
       .filter(({ country }) => country === code)
       .map(({ city }) => city)
       .sort((a, b) => a.localeCompare(b, 'fr'));
-    return cities.join() === name ? place : `${place} (${list.format(cities)})`;
+    return cities.join() === countryNames[code] ? place : `${place} (${list.format(cities)})`;
   });
   return list.format(parts);
 }
@@ -65,7 +69,7 @@ const structuredData = {
       '@id': `${SITE_URL}#website`,
       url: SITE_URL,
       name: NAME,
-      inLanguage: 'fr',
+      inLanguage: Object.keys(LANGUAGES),
       publisher: { '@id': `${SITE_URL}#author` },
     },
     { '@type': 'Person', '@id': `${SITE_URL}#author`, name: AUTHOR },
@@ -76,7 +80,7 @@ const structuredData = {
       name: NAME,
       description: DESCRIPTION,
       image: SOCIAL_CARD,
-      inLanguage: 'fr',
+      inLanguage: Object.keys(LANGUAGES),
       genre: ['Football', 'Simulation', 'Création'],
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any',
@@ -88,7 +92,7 @@ const structuredData = {
       featureList: FEATURES,
       gameLocation: stadiums.map(({ city, country }) => ({
         '@type': 'Place',
-        name: `${city}, ${COUNTRIES[country].name}`,
+        name: `${city}, ${countryNames[country]}`,
       })),
       author: { '@id': `${SITE_URL}#author` },
       license: `${REPOSITORY_URL}/blob/main/LICENSE`,
@@ -144,7 +148,7 @@ export function headTags() {
 /** Shown instead of the 3D game to visitors and robots without JavaScript. */
 export function noScriptContent() {
   const items = (list) => list.map((text) => `<li>${escapeHtml(text)}</li>`).join('');
-  const places = stadiums.map(({ city, country }) => `${city} (${COUNTRIES[country].name})`);
+  const places = stadiums.map(({ city, country }) => `${city} (${countryNames[country]})`);
   return `<noscript>
 <style>#loading,#intro{display:none!important}html,body{overflow:auto!important}</style>
 <main style="max-width:42em;margin:auto;padding:24px">
@@ -166,13 +170,13 @@ function llmsText() {
   );
   return `# ${NAME}
 
-> ${NAME} is a football game where you create tifos seat by seat, then watch them rise in a realistic 3D stadium. It is free, runs in a web browser and works on smartphones. The interface is in French.
+> ${NAME} is a football game where you create tifos seat by seat, then watch them rise in a realistic 3D stadium. It is free, runs in a web browser and works on smartphones. The interface is in French and German.
 
 A tifo is a display made by the fans in the stands of a football stadium, usually with coloured sheets held up at every seat, large banners, or both.
 
 - Website: ${SITE_URL}
 - Author: ${AUTHOR}
-- Language of the game: French
+- Languages of the game: French and German
 - Price: free, no account needed
 - Needs: a web browser with WebGL 2, on a computer or a smartphone
 - Licence of the code: MIT

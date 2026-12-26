@@ -31,6 +31,7 @@ export const STORAGE = {
   stadium: 'tifo3d-std',
   quality: 'tifo3d-q',
   sound: 'tifo3d-snd2',
+  language: 'tifo3d-lang',
   tifo: (stadiumKey) => `tifo3d-${stadiumKey}`,
   /** Copy of a tifo made before it was adjusted to a new stadium plan. */
   previousTifo: (stadiumKey) => `tifo3d-avant-${stadiumKey}`,

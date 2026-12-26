@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import { WIDE_SCREEN } from '../engine/viewport.js';
 import { STADIUMS } from '../stadiums/index.js';
-import { byId, formatNumber, setPressed, showToast } from './dom.js';
+import {
+  cityName,
+  formatNumber,
+  onLanguageChange,
+  standName,
+  standNames,
+  t,
+} from '../texts/index.js';
+import { byId, setPressed, showToast } from './dom.js';
 import { saveFile } from './download.js';
 import { FilmPanel } from './film-panel.js';
 import { createPatternButtons } from './pattern-buttons.js';
@@ -57,6 +65,11 @@ export class Studio {
     this.setUpRaise();
     this.setUpFiles();
     game.addEventListener('loaded', ({ detail }) => this.showStadium(detail));
+    onLanguageChange(() => {
+      if (!game.world) return;
+      this.showNames();
+      this.showCount();
+    });
   }
 
   get tifo() {
@@ -98,14 +111,8 @@ export class Studio {
   /** Fills the panel for the stadium that has just been loaded. */
   showStadium({ isAdapted }) {
     const { stadium } = this.game.world;
-    const zones = [
-      ['kops', stadium.endSidesLabel ?? 'Les deux virages'],
-      ...stadium.sides.map((name, side) => [`s${side}`, name]),
-      ['all', 'Tout le stade'],
-    ];
-    this.zone.replaceChildren(...zones.map(([value, label]) => new Option(label, value)));
+    this.showNames();
     this.zone.value = `s${stadium.homeSide}`;
-    byId('studio-city').textContent = `à ${stadium.city}`;
     stadium.palette.forEach((color, index) => {
       byId(`color-${index + 1}`).value = color;
     });
@@ -120,8 +127,23 @@ export class Studio {
     this.marker.group = null; // it went away with the previous stadium
     this.showMarker();
     if (isAdapted) {
-      setTimeout(() => showToast('Votre tifo a été ajusté au nouveau plan du stade'), 600);
+      setTimeout(() => showToast(t('messages.adjusted')), 600);
     }
+  }
+
+  /** City and stands, in the current language. */
+  showNames() {
+    const { stadium } = this.game.world;
+    const { endSidesLabel, sides } = stadium;
+    const chosen = this.zone.value;
+    const zones = [
+      ['kops', endSidesLabel ? standNames(endSidesLabel) : t('studio.bothEnds')],
+      ...sides.map((name, side) => [`s${side}`, standName(name)]),
+      ['all', t('studio.wholeStadium')],
+    ];
+    this.zone.replaceChildren(...zones.map(([value, label]) => new Option(label, value)));
+    this.zone.value = chosen;
+    byId('studio-where').textContent = t('studio.where', { city: cityName(stadium) });
   }
 
   /** After any change of the tifo. */
@@ -135,8 +157,8 @@ export class Studio {
     const count = this.tifo.countSheets();
     const seatCount = this.game.world.bowl.seats.length;
     byId('sheet-count').textContent = count
-      ? `${formatNumber(count)} feuilles sur ${formatNumber(seatCount)} sièges`
-      : 'Aucune feuille posée';
+      ? t('studio.sheets', { count: formatNumber(count), total: formatNumber(seatCount) })
+      : t('studio.noSheet');
   }
 
   /* ---- Zone ---- */
@@ -311,12 +333,12 @@ export class Studio {
     const { brush, brushButton, brushColorInput } = this;
     brushButton.onclick = () => {
       this.setBrushActive(!brush.isActive);
-      if (brush.isActive) showToast('Glissez sur les tribunes pour peindre');
+      if (brush.isActive) showToast(t('messages.paint'));
     };
     byId('eraser').onclick = () => {
       brush.color = null;
       this.setBrushActive(true);
-      showToast('Gomme active');
+      showToast(t('messages.eraser'));
     };
     byId('brush-size').oninput = (event) => {
       brush.radius = Number(event.target.value);
@@ -394,11 +416,9 @@ export class Studio {
       const result = this.tifo.load(content);
       if (!result) throw new Error('Unreadable tifo');
       this.refresh();
-      showToast(
-        result === 'adapted' ? 'Tifo chargé et ajusté au nouveau plan du stade' : 'Tifo chargé',
-      );
+      showToast(t(result === 'adapted' ? 'messages.openedAdjusted' : 'messages.opened'));
     } catch {
-      showToast("Ce fichier n'est pas un tifo enregistré ici");
+      showToast(t('messages.notATifo'));
     }
   }
 }
@@ -420,7 +440,7 @@ async function readImage(file) {
     await image.decode();
     return image;
   } catch {
-    showToast("Cette image n'a pas pu être lue");
+    showToast(t('messages.badImage'));
     return null;
   } finally {
     URL.revokeObjectURL(image.src);

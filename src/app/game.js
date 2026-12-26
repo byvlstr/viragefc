@@ -9,6 +9,7 @@ import { STADIUMS } from '../stadiums/index.js';
 import { CameraRig } from './camera-rig.js';
 import { isTouchDevice, prefersCalm, STORAGE, storage, urlOptions } from './environment.js';
 import { StadiumWorld } from './stadium-world.js';
+import { t } from '../texts/index.js';
 
 const DEFAULT_STADIUM = 'lyon';
 /** Excitement of the crowd when nothing happens. */
@@ -120,7 +121,7 @@ export class Game extends EventTarget {
     this.displays.setStadium(stadium);
     document.documentElement.style.setProperty('--club', stadium.accent);
     this.setTime(this.timeOfDay);
-    await onProgress('Coup d’envoi', 100);
+    await onProgress(t('loading.kickOff'), 100);
     this.isLoading = false;
     this.emit('loaded', { isAdapted });
   }
@@ -255,7 +256,7 @@ export class Game extends EventTarget {
     this.raise = 0;
     this.animation.reveal.value = 0;
     this.sound.playDrumRoll();
-    this.showMessage('TIFO', 9);
+    this.showMessage(t('screen.tifo'), 9);
   }
 
   updateRaise(seconds) {
@@ -288,13 +289,18 @@ export class Game extends EventTarget {
   celebrateGoal() {
     this.displays.score++;
     this.hype = 1;
-    this.showMessage('BUT !', 5);
+    this.showMessage(t('screen.goal'), 5);
     this.sound.playGoal();
     this.emit('goal');
     const { ball } = this.world;
     setTimeout(() => {
       if (ball.isInGoal) ball.reset();
     }, RESET_AFTER_GOAL);
+  }
+
+  /** After a change of language. */
+  translateScreens() {
+    if (this.world && this.messageTime <= 0) this.displays.showScore();
   }
 
   showMessage(message, seconds) {

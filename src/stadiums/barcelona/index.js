@@ -49,7 +49,6 @@ const isDeck =
 export const barcelona = stadiumFromPlan({
   key: 'barcelona',
   country: 'es',
-  city: 'Barcelone',
   officialCapacity: 105000,
 
   sides: ['Lateral', 'Gol Sud', 'Tribuna', 'Gol Nord'],

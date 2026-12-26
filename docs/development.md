@@ -35,6 +35,7 @@ src/
   engine/        picture: materials, light, sky, crowd, pitch, ball, scenery
   studio/        the tifo: patterns, banner, saved files
   ui/            menus and panels
+  texts/         every text of the game, one file per language
   audio/         crowd sound
   video/         vertical video of a tifo
   styles/        style sheets
@@ -57,6 +58,17 @@ own folder. See [Adding a stadium](adding-a-stadium.md).
   storage names must not change: people would lose their tifos.
 - URL parameters for testing: `?s=lens&time=nuit&q=low`. The list is in `src/app/environment.js`.
 - `window.virage` gives access to the game from the browser console.
+
+## Texts and languages
+
+No text is written in the page or in the code: `src/index.html` names it (`data-text="home.enter"`)
+and the code calls `t('home.enter')`. The texts are in `src/texts/fr.json` and `de.json`.
+
+At the first visit the game takes the language of the device, or French. Visitors change it in
+"Ma saison", "Paramètres". To add a language, translate `fr.json` in a new file and add it to
+`src/texts/index.js`: `npm test` says what is missing.
+
+What search engines read (`scripts/site.mjs`) is in French only.
 
 ## The website
 

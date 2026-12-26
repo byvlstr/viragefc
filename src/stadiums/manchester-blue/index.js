@@ -49,7 +49,6 @@ const UPPER_DEPTH = 1.12;
 export const manchesterBlue = stadiumFromPlan({
   key: 'manchester-blue',
   country: 'en',
-  city: 'Manchester Blue',
   officialCapacity: 53400,
 
   sides: ['East', 'South', 'West', 'North'],

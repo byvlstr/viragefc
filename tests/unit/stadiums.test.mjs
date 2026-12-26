@@ -3,7 +3,7 @@ import { after, test } from 'node:test';
 import { openBaseline } from '../support/baseline.mjs';
 import { hashNumbers } from '../support/hash.mjs';
 import { updatedReadme } from '../../scripts/stadium-table.mjs';
-import { buildBowl, COUNTRIES, STADIUMS, TESTED_KEYS } from '../support/stadiums.mjs';
+import { buildBowl, cityName, COUNTRIES, STADIUMS, TESTED_KEYS } from '../support/stadiums.mjs';
 
 const baseline = await openBaseline('seats');
 /** Largest accepted difference with the published capacity. */
@@ -71,7 +71,7 @@ for (const key of TESTED_KEYS) {
 }
 
 test('the table of the README is up to date', { skip: TESTED_KEYS.length === 1 }, async () => {
-  const { current, expected } = await updatedReadme({ STADIUMS, COUNTRIES }, seatCounts);
+  const { current, expected } = await updatedReadme({ STADIUMS, COUNTRIES, cityName }, seatCounts);
   assert.equal(current, expected, 'run `npm run readme`');
 });
 

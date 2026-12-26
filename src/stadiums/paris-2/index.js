@@ -9,7 +9,6 @@ const [navy, white, sky] = palette;
 export const paris2 = stadiumFromPlan({
   key: 'paris2',
   country: 'fr',
-  city: 'Paris 2',
   officialCapacity: 20000,
 
   sides: ['Côté loges', 'Virage droit', 'Face aux loges', 'Virage gauche'],

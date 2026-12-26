@@ -27,7 +27,6 @@ function seatColorAt(seat) {
 export const brest = stadiumFromPlan({
   key: 'brest',
   country: 'fr',
-  city: 'Brest',
   officialCapacity: 15220,
 
   sides: ['Pen Huel', 'Atlantique', 'Foucauld', 'Quimper'],

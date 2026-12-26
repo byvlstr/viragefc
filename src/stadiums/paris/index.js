@@ -7,7 +7,6 @@ const [blue, red, white] = palette;
 export const paris = {
   key: 'psg',
   country: 'fr',
-  city: 'Paris',
   officialCapacity: 47929,
 
   sides: ['Paris', 'Boulogne', 'Borelli', 'Auteuil'],

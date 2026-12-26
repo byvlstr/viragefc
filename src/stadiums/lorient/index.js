@@ -26,7 +26,6 @@ const isVisitorSeat = (seat) => seat.x < -50 && seat.z > 34;
 export const lorient = stadiumFromPlan({
   key: 'lorient',
   country: 'fr',
-  city: 'Lorient',
   officialCapacity: 18100,
 
   sides: ['Présidentielle', 'Sud', 'Honneur', 'Nord'],

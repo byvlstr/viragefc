@@ -31,7 +31,6 @@ const isUpperOf = (side) => (name, x, z) => !isLower(name, x, z) && sideOfBlock(
 export const rennes = stadiumFromPlan({
   key: 'rennes',
   country: 'fr',
-  city: 'Rennes',
   officialCapacity: 29778,
 
   sides: ['Lorient', 'Rennes', 'Vilaine', 'Mordelles'],

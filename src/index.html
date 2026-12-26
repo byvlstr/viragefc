@@ -9,7 +9,7 @@
   </symbol>
 </svg>
 
-<canvas id="stage" aria-label="Vue 3D du stade" tabindex="0"></canvas>
+<canvas id="stage" data-label="views.stage" tabindex="0"></canvas>
 
 <div id="loading">
   <div class="logo">
@@ -20,7 +20,7 @@
       <use href="#logo-word" />
     </svg>
   </div>
-  <p id="loading-message">Ouverture du stade…</p>
+  <p id="loading-message" data-text="loading.opening"></p>
   <div class="progress"><div id="loading-bar"></div></div>
 </div>
 
@@ -33,7 +33,7 @@
       <use href="#logo-word" />
     </svg>
   </h1>
-  <p>Entrez sur la pelouse et créez votre tifo personnalisé</p>
+  <p data-text="home.subtitle"></p>
   <div class="intro-actions">
     <button
       class="stadium-button"
@@ -46,9 +46,9 @@
       <span><b></b></span>
       <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </button>
-    <button class="primary-button" id="enter-pitch">Entrer sur la pelouse</button>
+    <button class="primary-button" id="enter-pitch" data-text="home.enter"></button>
   </div>
-  <button class="text-button" data-open-legal>Mentions légales</button>
+  <button class="text-button" data-open-legal data-text="common.legal"></button>
   <button
     class="season-button"
     data-open-season
@@ -60,7 +60,7 @@
       <circle cx="12" cy="8" r="4" />
       <path d="M4.5 20c.7-4 3.5-6 7.5-6s6.8 2 7.5 6" />
     </svg>
-    Ma saison
+    <span data-text="common.season"></span>
   </button>
 </section>
 
@@ -105,35 +105,17 @@
         <path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z" />
       </svg>
     </button>
-    <button
-      class="icon-button"
-      id="auto-rotate"
-      aria-pressed="false"
-      title="Rotation automatique"
-      aria-label="Rotation automatique"
-    >
+    <button class="icon-button" id="auto-rotate" aria-pressed="false" data-hint="toolbar.rotate">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5" /></svg>
     </button>
-    <button
-      class="icon-button"
-      id="toggle-crowd"
-      aria-pressed="true"
-      title="Public"
-      aria-label="Public"
-    >
+    <button class="icon-button" id="toggle-crowd" aria-pressed="true" data-hint="toolbar.crowd">
       <svg viewBox="0 0 24 24">
         <circle cx="9" cy="8" r="3.2" />
         <path d="M3 20c0-4 2.6-6.4 6-6.4s6 2.4 6 6.4" />
         <path d="M15.5 5.2a3 3 0 0 1 0 5.7M17.5 14c2.2.8 3.5 2.9 3.5 6" />
       </svg>
     </button>
-    <button
-      class="icon-button"
-      id="toggle-flares"
-      aria-pressed="false"
-      title="Fumigènes"
-      aria-label="Fumigènes"
-    >
+    <button class="icon-button" id="toggle-flares" aria-pressed="false" data-hint="toolbar.flares">
       <svg viewBox="0 0 24 24">
         <path d="M12 21v-7M9 21h6" />
         <path
@@ -147,8 +129,7 @@
       aria-pressed="false"
       aria-expanded="false"
       aria-controls="sound-menu"
-      title="Ambiance sonore"
-      aria-label="Ambiance sonore"
+      data-hint="toolbar.sound"
     >
       <svg viewBox="0 0 24 24">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
@@ -168,170 +149,165 @@
       <circle cx="12" cy="8" r="4" />
       <path d="M4.5 20c.7-4 3.5-6 7.5-6s6.8 2 7.5 6" />
     </svg>
-    Ma saison
+    <span data-text="common.season"></span>
   </button>
 </header>
 
 <aside id="seat-card" hidden>
   <b id="seat-title"></b>
   <span id="seat-details"></span>
-  <button class="button" id="compose-here">Composer ici</button>
-  <button class="button" id="sit-here">S'asseoir ici</button>
+  <button class="button" id="compose-here" data-text="seatCard.compose"></button>
+  <button class="button" id="sit-here" data-text="seatCard.sit"></button>
 </aside>
 
 <div id="joystick" aria-hidden="true"><div id="joystick-knob"></div></div>
 
-<section id="stadium-picker" role="dialog" aria-label="Choisir un stade" hidden>
+<section id="stadium-picker" role="dialog" data-label="stadiums.title" hidden>
   <div class="panel-header">
-    <h2>Choisir un stade</h2>
-    <button class="icon-button" id="close-stadium-picker" aria-label="Fermer">
+    <h2 data-text="stadiums.title"></h2>
+    <button class="icon-button" id="close-stadium-picker" data-label="common.close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
   <input
     type="text"
     id="stadium-search"
-    placeholder="Ville ou pays"
-    aria-label="Chercher un stade"
+    data-placeholder="stadiums.searchHint"
+    data-label="stadiums.search"
     autocomplete="off"
   />
   <div id="stadium-list"></div>
-  <p id="stadium-none" hidden>Aucun stade ne correspond</p>
+  <p id="stadium-none" hidden data-text="stadiums.none"></p>
 </section>
 
-<section id="sound-menu" aria-label="Ambiance sonore" hidden>
-  <h2>Ambiance sonore</h2>
+<section id="sound-menu" data-label="toolbar.sound" hidden>
+  <h2 data-text="toolbar.sound"></h2>
   <button class="option" data-sound="kop">
-    <b>Virage en feu</b>
-    <span>Chants sans pause, tambour et claquements de mains</span>
+    <b data-text="sounds.kop"></b>
+    <span data-text="sounds.kopDetails"></span>
   </button>
   <button class="option" data-sound="match">
-    <b>Grand match</b>
-    <span>Le stade réagit : clameurs, « ooh », chants par vagues</span>
+    <b data-text="sounds.match"></b>
+    <span data-text="sounds.matchDetails"></span>
   </button>
   <button class="option" data-sound="avant">
-    <b>Avant-match</b>
-    <span>Rumeur lointaine, le stade se remplit</span>
+    <b data-text="sounds.before"></b>
+    <span data-text="sounds.beforeDetails"></span>
   </button>
-  <button class="option" data-sound=""><b>Silence</b></button>
+  <button class="option" data-sound=""><b data-text="sounds.silence"></b></button>
   <label class="field">
-    Volume
+    <span data-text="sounds.volume"></span>
     <input type="range" id="volume" min="0" max="1.2" step="0.01" value="0.85" />
   </label>
-  <button class="button" id="test-goal-sound">Écouter le son du but</button>
+  <button class="button" id="test-goal-sound" data-text="sounds.testGoal"></button>
 </section>
 
-<section id="season-menu" role="dialog" aria-label="Ma saison" hidden>
-  <div class="panel-header">
-    <h2>Ma saison</h2>
-    <button class="icon-button" id="close-season-menu" aria-label="Fermer">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
-    </button>
+<section id="season-menu" role="dialog" data-label="common.season" hidden>
+  <div class="season-view" id="season-home">
+    <div class="panel-header">
+      <h2 data-text="common.season"></h2>
+      <button class="icon-button" id="close-season-menu" data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="season-options">
+      <button class="option" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
+        ><span><b data-text="season.tifo"></b><span data-text="season.soon"></span></span>
+      </button>
+      <button class="option" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+        ><span><b data-text="season.votes"></b><span data-text="season.soon"></span></span>
+      </button>
+      <button class="option" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
+          /></svg
+        ><span><b data-text="season.ranking"></b><span data-text="season.soon"></span></span>
+      </button>
+      <button class="option" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg
+        ><span><b data-text="season.card"></b><span data-text="season.soon"></span></span>
+      </button>
+      <hr />
+      <button class="option" id="open-creation">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 20c3 0 5-1 5-3.5a2.5 2.5 0 0 0-5 0C4 18 3.5 19 3 19.5M9 14L19 4l1.5 1.5L11 16"
+          /></svg
+        ><span
+          ><b data-text="season.creation"></b><span data-text="season.creationDetails"></span
+        ></span>
+      </button>
+      <button class="option" id="open-settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+          <circle cx="15" cy="7" r="2" />
+          <circle cx="9" cy="17" r="2" /></svg
+        ><span><b data-text="settings.title"></b><span data-text="settings.details"></span></span>
+      </button>
+    </div>
+    <div class="season-footer">
+      <button class="text-button" data-open-legal data-text="common.legal"></button>
+      <a
+        class="instagram-link"
+        href="https://www.instagram.com/funligues/"
+        target="_blank"
+        rel="noopener"
+        data-label="season.instagram"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M16.9 7.1h.01" /></svg
+      ></a>
+    </div>
   </div>
-  <div class="season-options">
-    <button class="option" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
-      </svg>
-      <span><b>Mon tifo hebdo</b>Bientôt dispo</span>
-    </button>
-    <button class="option" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" />
-      </svg>
-      <span><b>Mes votes</b>Bientôt dispo</span>
-    </button>
-    <button class="option" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
-        />
-      </svg>
-      <span><b>Classement</b>Bientôt dispo</span>
-    </button>
-    <button class="option" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg>
-      <span><b>Ma carte supporter</b>Bientôt dispo</span>
-    </button>
-    <hr />
-    <button class="option" id="open-creation">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M4 20c3 0 5-1 5-3.5a2.5 2.5 0 0 0-5 0C4 18 3.5 19 3 19.5M9 14L19 4l1.5 1.5L11 16"
-        />
-      </svg>
-      <span><b>Mode création</b>Compose ton tifo librement</span>
-    </button>
+  <div class="season-view" id="settings" hidden>
+    <div class="panel-header">
+      <button class="icon-button" id="close-settings" data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="settings.title"></h2>
+      <button class="icon-button" id="close-season-menu-from-settings" data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <h3 id="language-title" data-text="settings.language"></h3>
+    <div class="segmented" id="languages" role="group" aria-labelledby="language-title"></div>
   </div>
-  <button class="text-button" data-open-legal>Mentions légales</button>
 </section>
 
 <dialog id="legal-notice" aria-labelledby="legal-title">
   <div class="panel-header">
-    <h2 id="legal-title">Mentions légales et confidentialité</h2>
-    <button class="icon-button" id="close-legal-notice" aria-label="Fermer">
+    <h2 id="legal-title" data-text="legal.title"></h2>
+    <button class="icon-button" id="close-legal-notice" data-label="common.close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
   <div class="legal-text" tabindex="0">
-    <h3>Éditeur</h3>
-    <p>
-      Virage FC est un site personnel et gratuit, sans publicité à ce jour. Éditeur et directeur de
-      la publication : Valentin Lungenstrass.
-    </p>
-    <p>Contact : <a href="mailto:contact@viragefc.com">contact@viragefc.com</a></p>
-
-    <h3>Hébergement</h3>
-    <p>
-      GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA
-      94107, États-Unis. Téléphone : +1 877 448 4820.
-    </p>
-
-    <h3>Tifos créés par les utilisateurs</h3>
-    <p>
-      Virage FC n'est pas responsable des tifos créés par les utilisateurs. Chaque création relève
-      de la seule responsabilité de son auteur.
-    </p>
-
-    <h3>Stades et indépendance</h3>
-    <p>
-      Les stades sont seulement inspirés de stades réels : ils ne leur correspondent pas
-      parfaitement.
-    </p>
-    <p>Virage FC n'est ni affilié aux clubs, ligues et stades représentés, ni approuvé par eux.</p>
-
-    <h3>Confidentialité</h3>
-    <p>
-      Pas de compte, pas de cookie, pas de publicité et pas de mesure d'audience. Tes tifos et tes
-      réglages sont enregistrés dans ton navigateur, sur ton appareil. Les images que tu ajoutes y
-      restent aussi. Tu peux tout effacer en supprimant les données du site dans ton navigateur.
-    </p>
-    <p>
-      Pour afficher le site et le protéger, GitHub reçoit et enregistre l'adresse IP des visiteurs,
-      aux États-Unis notamment (intérêt légitime). Les détails et les durées sont dans la
-      <a
-        href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement"
-        target="_blank"
-        rel="noopener"
-        >déclaration de confidentialité de GitHub</a
-      >.
-    </p>
-    <p>
-      Si tu nous écris, ton adresse email sert seulement à te répondre. Tu peux demander l'accès à
-      tes données, leur rectification ou leur suppression, ou t'opposer à leur utilisation, à
-      <a href="mailto:contact@viragefc.com">contact@viragefc.com</a>. Tu peux aussi adresser une
-      réclamation à la <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>.
-    </p>
-
-    <h3>Sites du même créateur</h3>
-    <p>
-      <a href="https://funligues.com" target="_blank" rel="noopener">FunLigues</a> : des ligues de
-      classement entre amis, mieux qu'une Tier list.
-    </p>
+    <h3 data-text="legal.publisher"></h3>
+    <p data-text="legal.publisherText"></p>
+    <p data-text="legal.contact"></p>
+    <h3 data-text="legal.host"></h3>
+    <p data-text="legal.hostText"></p>
+    <h3 data-text="legal.tifos"></h3>
+    <p data-text="legal.tifosText"></p>
+    <h3 data-text="legal.stadiums"></h3>
+    <p data-text="legal.stadiumsText"></p>
+    <p data-text="legal.independence"></p>
+    <h3 data-text="legal.privacy"></h3>
+    <p data-text="legal.privacyText"></p>
+    <p data-text="legal.hostPrivacy"></p>
+    <p data-text="legal.rights"></p>
+    <h3 data-text="legal.sameAuthor"></h3>
+    <p data-text="legal.sameAuthorText"></p>
   </div>
 </dialog>
 
-<section id="film" role="dialog" aria-label="Vidéo 360°" hidden>
+<section id="film" role="dialog" data-label="film.title" hidden>
   <div id="film-making">
     <p id="film-message" role="status"></p>
     <div class="progress"><div id="film-bar"></div></div>
@@ -339,153 +315,158 @@
   <div id="film-ready">
     <video id="film-video" autoplay loop muted playsinline></video>
     <div class="film-actions">
-      <button class="primary-button" id="share-film">Partager</button>
-      <button class="primary-button" id="save-film">Enregistrer</button>
+      <button class="primary-button" id="share-film" data-text="film.share"></button>
+      <button class="primary-button" id="save-film" data-text="common.save"></button>
     </div>
   </div>
-  <button class="button" id="close-film">Annuler</button>
+  <button class="button" id="close-film" data-text="common.cancel"></button>
 </section>
 
 <div id="toast" role="status" hidden></div>
 
 <nav class="bottom-bar">
-  <div class="segmented" role="group" aria-label="Point de vue">
-    <button data-view="pitch">Pelouse 360°</button>
-    <button data-view="drone">Drone</button>
-    <button data-view="seat">Tribune</button>
+  <div class="segmented" role="group" data-label="views.group">
+    <button data-view="pitch" data-text="views.pitch"></button>
+    <button data-view="drone" data-text="views.drone"></button>
+    <button data-view="seat" data-text="views.seat"></button>
   </div>
-  <button class="primary-button" id="raise">Lever le tifo</button>
-  <button class="primary-button" id="toggle-studio" aria-pressed="false">Composer</button>
+  <button class="primary-button" id="raise" data-text="studio.raise"></button>
+  <button
+    class="primary-button"
+    id="toggle-studio"
+    aria-pressed="false"
+    data-text="studio.open"
+  ></button>
 </nav>
 
-<aside id="studio" aria-label="Studio tifo">
+<aside id="studio" data-label="studio.title">
   <div class="panel-header">
     <div>
-      <h2>Studio tifo</h2>
+      <h2 data-text="studio.title"></h2>
       <p id="sheet-count"></p>
     </div>
-    <button class="icon-button" id="close-studio" aria-label="Fermer">
+    <button class="icon-button" id="close-studio" data-label="common.close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
 
-  <h3>Où, <span id="studio-city"></span></h3>
+  <h3 id="studio-where"></h3>
   <div class="two-columns">
     <label class="field">
-      Tribune
+      <span data-text="studio.zone"></span>
       <select id="zone"></select>
     </label>
     <label class="field">
-      Niveau
+      <span data-text="studio.tier"></span>
       <select id="tier">
-        <option value="all">Tous</option>
-        <option value="0">Bas</option>
-        <option value="1">Milieu</option>
-        <option value="2">Haut</option>
+        <option value="all" data-text="studio.allTiers"></option>
+        <option value="0" data-text="studio.lowerTier"></option>
+        <option value="1" data-text="studio.middleTier"></option>
+        <option value="2" data-text="studio.upperTier"></option>
       </select>
     </label>
   </div>
 
-  <h3>Couleurs</h3>
+  <h3 data-text="studio.colors"></h3>
   <div class="swatches">
-    <input type="color" id="color-1" aria-label="Couleur 1" />
-    <input type="color" id="color-2" aria-label="Couleur 2" />
-    <input type="color" id="color-3" aria-label="Couleur 3" />
+    <input type="color" id="color-1" data-label="studio.color1" />
+    <input type="color" id="color-2" data-label="studio.color2" />
+    <input type="color" id="color-3" data-label="studio.color3" />
   </div>
 
-  <h3>Motif</h3>
+  <h3 data-text="studio.pattern"></h3>
   <div class="four-columns" id="patterns"></div>
   <label class="field">
-    Nombre de motifs
+    <span data-text="studio.patternCount"></span>
     <input type="range" id="pattern-count" min="3" max="30" value="9" />
   </label>
 
-  <h3>Texte</h3>
+  <h3 data-text="studio.text"></h3>
   <div class="text-row">
-    <input type="text" id="tifo-text" maxlength="24" aria-label="Texte du tifo" />
-    <button class="button" id="apply-text">Poser</button>
+    <input type="text" id="tifo-text" maxlength="24" data-label="studio.tifoText" />
+    <button class="button" id="apply-text" data-text="studio.place"></button>
   </div>
   <label class="field">
-    Taille du texte
+    <span data-text="studio.textSize"></span>
     <input type="range" id="text-size" min="25" max="100" value="100" />
   </label>
 
-  <h3>Image en feuilles</h3>
+  <h3 data-text="studio.sheetImage"></h3>
   <div class="two-columns">
     <label class="button file-button">
-      Choisir une image
+      <span data-text="studio.chooseImage"></span>
       <input type="file" id="sheet-image" accept="image/*" />
     </label>
-    <button class="button" id="apply-image" disabled>Poser</button>
+    <button class="button" id="apply-image" disabled data-text="studio.place"></button>
   </div>
   <label class="field">
-    Taille de l'image
+    <span data-text="studio.imageSize"></span>
     <input type="range" id="image-size" min="15" max="100" value="100" disabled />
   </label>
   <label class="field">
-    Taille des pixels
+    <span data-text="studio.pixelSize"></span>
     <input type="range" id="pixel-size" min="0.5" max="4" step="0.25" value="1" disabled />
   </label>
 
-  <h3>Banderole</h3>
+  <h3 data-text="studio.banner"></h3>
   <div class="two-columns">
     <label class="button file-button">
-      Poser une image
+      <span data-text="studio.placeImage"></span>
       <input type="file" id="banner-image" accept="image/*" />
     </label>
-    <button class="button" id="remove-banner">Retirer</button>
+    <button class="button" id="remove-banner" data-text="studio.remove"></button>
   </div>
   <label class="field">
-    Taille de la banderole
+    <span data-text="studio.bannerSize"></span>
     <input type="range" id="banner-size" min="20" max="100" value="70" disabled />
   </label>
 
-  <h3>Pinceau, siège par siège</h3>
+  <h3 data-text="studio.brush"></h3>
   <div class="brush-row">
-    <button class="button" id="brush" aria-pressed="false">Peindre</button>
-    <input type="color" id="brush-color" aria-label="Couleur du pinceau" />
-    <button class="button" id="eraser">Gomme</button>
+    <button class="button" id="brush" aria-pressed="false" data-text="studio.paint"></button>
+    <input type="color" id="brush-color" data-label="studio.brushColor" />
+    <button class="button" id="eraser" data-text="studio.eraser"></button>
   </div>
   <label class="field">
-    Taille
+    <span data-text="studio.brushSize"></span>
     <input type="range" id="brush-size" min="0.35" max="6" step="0.05" value="2.2" />
   </label>
 
-  <h3>Lever</h3>
+  <h3 data-text="studio.raising"></h3>
   <label class="field">
-    Sens
+    <span data-text="studio.order"></span>
     <select id="raise-order">
-      <option value="lr">De gauche à droite</option>
-      <option value="rl">De droite à gauche</option>
-      <option value="up">Du bas vers le haut</option>
-      <option value="down">Du haut vers le bas</option>
-      <option value="mid">Du centre vers les côtés</option>
-      <option value="ring">Tour du stade</option>
-      <option value="snap">Tous ensemble</option>
+      <option value="lr" data-text="orders.lr"></option>
+      <option value="rl" data-text="orders.rl"></option>
+      <option value="up" data-text="orders.up"></option>
+      <option value="down" data-text="orders.down"></option>
+      <option value="mid" data-text="orders.mid"></option>
+      <option value="ring" data-text="orders.ring"></option>
+      <option value="snap" data-text="orders.snap"></option>
     </select>
   </label>
   <div class="two-columns">
-    <button class="button" id="undo">Annuler</button>
-    <button class="button" id="clear-zone">Vider la zone</button>
+    <button class="button" id="undo" data-text="studio.undo"></button>
+    <button class="button" id="clear-zone" data-text="studio.clearZone"></button>
   </div>
-  <button class="primary-button" id="raise-from-studio">Lever le tifo</button>
+  <button class="primary-button" id="raise-from-studio" data-text="studio.raise"></button>
 
-  <h3>Exporter</h3>
+  <h3 data-text="studio.export"></h3>
   <div class="two-columns">
-    <button class="button full-row" id="export-photo">Photo PNG</button>
-    <button class="button" id="export-video" hidden>Vidéo 360°</button>
-    <button class="button" id="export-seat-plan">Plan par siège</button>
-    <button class="button" id="export-tifo">Enregistrer</button>
+    <button class="button full-row" id="export-photo" data-text="studio.photo"></button>
+    <button class="button" id="export-video" hidden data-text="studio.video"></button>
+    <button class="button" id="export-seat-plan" data-text="studio.seatPlan"></button>
+    <button class="button" id="export-tifo" data-text="common.save"></button>
     <label class="button file-button full-row">
-      Ouvrir un tifo enregistré
+      <span data-text="studio.openSaved"></span>
       <input type="file" id="import-tifo" accept=".json,application/json" />
     </label>
   </div>
 
-  <h3>Qualité d'image</h3>
-  <select id="quality" aria-label="Qualité d'image">
-    <option value="high">Haute</option>
-    <option value="medium">Moyenne</option>
-    <option value="low">Légère</option>
+  <h3 data-text="studio.quality"></h3>
+  <select id="quality" data-label="studio.quality">
+    <option value="high" data-text="studio.high"></option>
+    <option value="medium" data-text="studio.medium"></option>
+    <option value="low" data-text="studio.low"></option>
   </select>
 </aside>

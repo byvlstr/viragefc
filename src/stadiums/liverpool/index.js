@@ -9,7 +9,6 @@ const [red, white, gold] = palette;
 export const liverpool = {
   key: 'liverpool',
   country: 'en',
-  city: 'Liverpool',
   officialCapacity: 61276,
 
   sides: ['Kenny Dalglish', 'Kop', 'Main Stand', 'Anfield Road'],

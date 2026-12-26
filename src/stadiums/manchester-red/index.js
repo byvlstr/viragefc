@@ -44,7 +44,6 @@ function arrangeLowerTier(blocks, length) {
 export const manchesterRed = stadiumFromPlan({
   key: 'manchester-red',
   country: 'en',
-  city: 'Manchester Red',
   officialCapacity: 74158,
 
   sides: ['North', 'East', 'South', 'West'],

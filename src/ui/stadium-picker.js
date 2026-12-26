@@ -1,7 +1,8 @@
 import { isTouchDevice } from '../app/environment.js';
 import { COUNTRIES } from '../stadiums/countries.js';
 import { STADIUMS } from '../stadiums/index.js';
-import { all, byId, createElement, formatNumber, setExpanded, setPressed } from './dom.js';
+import { cityName, currentLanguage, formatNumber, onLanguageChange, t } from '../texts/index.js';
+import { all, byId, createElement, setExpanded, setPressed } from './dom.js';
 import { stadiumPlan } from './stadium-plan.js';
 
 /** From this number of stadiums on, a search field appears. */
@@ -40,6 +41,7 @@ export class StadiumPicker {
     this.search.oninput = () => this.render();
     this.panel.addEventListener('keydown', (event) => this.moveFocus(event));
     game.addEventListener('loaded', () => this.showCurrent());
+    onLanguageChange(() => this.showCurrent());
   }
 
   get isOpen() {
@@ -70,10 +72,11 @@ export class StadiumPicker {
 
   /** Name, flag and plan on the buttons that open the picker. */
   showCurrent() {
+    if (!this.game.world) return;
     const { stadium } = this.game.world;
     for (const button of this.openButtons) {
       button.querySelector('.stadium-plan').innerHTML = stadiumPlan(stadium);
-      button.querySelector('b').replaceChildren(createFlag(stadium.country), stadium.city);
+      button.querySelector('b').replaceChildren(createFlag(stadium.country), cityName(stadium));
     }
     this.render();
   }
@@ -81,11 +84,13 @@ export class StadiumPicker {
   render() {
     const query = simplify(this.search.value.trim());
     const found = this.stadiums
-      .filter(({ city, country }) => simplify(`${city} ${COUNTRIES[country].name}`).includes(query))
+      .filter((stadium) =>
+        simplify(`${cityName(stadium)} ${t(`countries.${stadium.country}`)}`).includes(query),
+      )
       .sort(
         (a, b) =>
           countryOrder.indexOf(a.country) - countryOrder.indexOf(b.country) ||
-          a.city.localeCompare(b.city, 'fr'),
+          cityName(a).localeCompare(cityName(b), currentLanguage()),
       );
     this.search.hidden = this.stadiums.length < SEARCH_THRESHOLD;
     byId('stadium-none').hidden = found.length > 0;
@@ -101,7 +106,7 @@ export class StadiumPicker {
   createCountryTitle(country) {
     return createElement('h4', {
       className: 'country',
-      children: [createFlag(country), COUNTRIES[country].name],
+      children: [createFlag(country), t(`countries.${country}`)],
     });
   }
 
@@ -109,10 +114,10 @@ export class StadiumPicker {
     const plan = createElement('i', { className: 'stadium-plan' });
     plan.innerHTML = stadiumPlan(stadium);
     const name = createElement('span', {
-      children: [createElement('b', { text: stadium.city })],
+      children: [createElement('b', { text: cityName(stadium) })],
     });
     const capacity = createElement('em', {
-      text: `${formatNumber(stadium.officialCapacity)} places`,
+      text: t('stadiums.capacity', { count: formatNumber(stadium.officialCapacity) }),
     });
     const item = createElement('button', {
       className: 'stadium-item',

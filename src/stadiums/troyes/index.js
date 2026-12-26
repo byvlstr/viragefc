@@ -52,7 +52,6 @@ function seatColorAt(seat) {
 export const troyes = stadiumFromPlan({
   key: 'troyes',
   country: 'fr',
-  city: 'Troyes',
   officialCapacity: 20400,
 
   sides: ['Vitoux', 'Champagne', 'Honneur', 'Seine'],

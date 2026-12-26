@@ -32,6 +32,7 @@ export async function openGame(browser, { stadium, enter = false, ...options } =
   const page = await browser.newPage({
     viewport: options.viewport ?? { width: 900, height: 600 },
     reducedMotion: options.reducedMotion ?? 'reduce',
+    locale: options.locale ?? 'fr-FR',
   });
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(error.stack));

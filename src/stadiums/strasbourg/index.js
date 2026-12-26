@@ -39,7 +39,6 @@ const REAR = {
 export const strasbourg = stadiumFromPlan({
   key: 'strasbourg',
   country: 'fr',
-  city: 'Strasbourg',
   officialCapacity: 32047,
 
   sides: ['Nord', 'Est', 'Sud', 'Ouest'],

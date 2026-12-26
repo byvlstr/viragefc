@@ -20,7 +20,8 @@
 }
 
 .season-button svg,
-#season-menu .option svg {
+#season-menu .option svg,
+.instagram-link svg {
   flex: none;
   width: 22px;
   height: 22px;
@@ -29,6 +30,10 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+#season-menu .option svg {
+  color: var(--logo-yellow);
 }
 
 #intro .season-button {
@@ -60,6 +65,31 @@
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   border-radius: 10px;
   padding: 14px;
+}
+
+.season-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#settings .panel-header {
+  gap: 4px;
+}
+
+#season-menu #settings h2 {
+  margin-right: auto;
+}
+
+#settings h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#languages button {
+  flex: 1;
 }
 
 #season-menu h2 {
@@ -94,6 +124,25 @@
 
 #season-menu .option:disabled span {
   color: inherit;
+}
+
+.season-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.instagram-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+  color: #d3d8df;
+}
+
+.instagram-link:hover {
+  color: #fff;
 }
 
 .text-button {

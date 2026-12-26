@@ -44,7 +44,6 @@ function standOf({ z, side, tier }) {
 export const milan = stadiumFromPlan({
   key: 'milan',
   country: 'it',
-  city: 'Milan',
   officialCapacity: 75817,
 
   sides: ['Rosso', 'Verde', 'Arancio', 'Blu'],

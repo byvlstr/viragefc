@@ -18,7 +18,7 @@ Available on the web and compatible with smartphones
 - ⚽ **Take a shot** and hear the crowd celebrate your goal
 - 💾 **Keep your work**: save your tifo, export a photo or a vertical 360° video, or get the colour of the sheet for every seat
 
-The game is in French.
+The game is in French and German.
 
 ## Stadiums
 

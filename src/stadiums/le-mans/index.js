@@ -35,7 +35,6 @@ function seatColorAt(seat) {
 export const leMans = stadiumFromPlan({
   key: 'lemans',
   country: 'fr',
-  city: 'Le Mans',
   officialCapacity: 25064,
 
   sides: ['Est', 'Sud', 'Ouest', 'Nord'],

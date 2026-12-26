@@ -9,7 +9,7 @@ import {
   settle,
   waitUntilLoaded,
 } from '../support/game-page.mjs';
-import { STADIUMS } from '../support/stadiums.mjs';
+import { cityName, STADIUMS } from '../support/stadiums.mjs';
 
 const PIXEL = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAIAAAB1kpiRAAAAF0lEQVR4nGOQsp+CBzFcU9DDgxgGUDcAKMc9/4R5tekAAAAASUVORK5CYII=',
@@ -59,7 +59,7 @@ test('the stadium picker searches, moves with the keyboard and changes stadium',
   assert.equal((await cities()).length, Object.keys(STADIUMS).length);
   const germanCities = Object.values(STADIUMS)
     .filter(({ country }) => country === 'de')
-    .map(({ city }) => city)
+    .map(cityName)
     .sort();
   await page.fill('#stadium-search', 'allemagne');
   assert.deepEqual(await cities(), germanCities);
@@ -71,7 +71,7 @@ test('the stadium picker searches, moves with the keyboard and changes stadium',
   await page.waitForFunction(() => window.virage.game.world.key === 'monaco');
   await waitUntilLoaded(page);
   assert.ok(await page.isHidden('#stadium-picker'));
-  assert.equal(await page.textContent('#studio-city'), 'à Monaco');
+  assert.equal(await page.textContent('#studio-where'), 'Où, à Monaco');
   assert.deepEqual(page.problems, []);
 });
 
@@ -385,6 +385,7 @@ test('the season menu greys out what is not ready, and leads to the creation mod
     ['Classement', true],
     ['Ma carte supporter', true],
     ['Mode création', false],
+    ['Paramètres', false],
   ]);
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#season-menu'));
@@ -407,11 +408,49 @@ test('the legal notice opens from the welcome screen and from the season menu', 
   assert.ok(await page.isHidden('#legal-title'));
   await page.click('#enter-pitch');
   await page.click('.top-bar [data-open-season]');
+  assert.equal(
+    await page.getAttribute('#season-menu .instagram-link', 'href'),
+    'https://www.instagram.com/funligues/',
+  );
   await page.click('#season-menu [data-open-legal]');
   const isStudioOpen = () => page.evaluate(() => window.virage.ui.studio.isOpen);
   assert.ok(await page.isVisible('#legal-notice a[href="https://funligues.com"]'));
+  const legalText = await page.textContent('#legal-notice');
+  assert.equal(legalText.split('contact[at]viragefc.com').length - 1, 2);
+  assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
   await page.click('#close-legal-notice');
   assert.ok(await page.isVisible('#season-menu'));
   assert.equal(await isStudioOpen(), false);
+  assert.deepEqual(page.problems, []);
+});
+
+test('the game follows the language of the device, then the choice made in the settings', async () => {
+  const page = await open({ stadium: 'munich', enter: false, locale: 'de-DE' });
+  const text = (selector) => page.textContent(selector);
+  assert.equal(await page.getAttribute('html', 'lang'), 'de');
+  assert.equal((await text('#enter-pitch')).trim(), 'Auf den Rasen');
+  assert.equal(await text('#intro .stadium-button b'), 'München');
+
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-settings');
+  assert.deepEqual(
+    await page.$$eval('#languages button', (list) => list.map((b) => b.textContent)),
+    ['Français', 'Deutsch'],
+  );
+  assert.ok(await isPressed(page, '#languages [lang=de]'));
+  await page.click('#languages [lang=fr]');
+  assert.ok(await isPressed(page, '#languages [lang=fr]'));
+  assert.equal(await text('#settings h2'), 'Paramètres');
+  await page.click('#close-settings');
+  assert.ok(await page.isVisible('#season-home'));
+  await page.keyboard.press('Escape');
+  assert.equal(await text('#enter-pitch'), 'Entrer sur la pelouse');
+  assert.equal(await text('#intro .stadium-button b'), 'Munich');
+  assert.equal(await text('#studio-where'), 'Où, à Munich');
+  assert.equal(await page.$eval('#zone option', (option) => option.textContent), 'Nord et Sud');
+
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.equal(await page.getAttribute('html', 'lang'), 'fr');
   assert.deepEqual(page.problems, []);
 });

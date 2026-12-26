@@ -29,7 +29,6 @@ const UPPER_FRONT = 30;
 export const madrid = stadiumFromPlan({
   key: 'madrid',
   country: 'es',
-  city: 'Madrid',
   officialCapacity: 83186,
 
   sides: ['Este', 'Fondo Sur', 'Oeste', 'Fondo Norte'],

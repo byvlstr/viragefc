@@ -1,3 +1,4 @@
+import { onLanguageChange, t } from '../texts/index.js';
 import { all, byId, setPressed, showToast } from './dom.js';
 
 /** Times of day, in the order of the button. */
@@ -10,13 +11,17 @@ export function setUpToolbar(game) {
     const next = (TIMES.indexOf(game.timeOfDay) + 1) % TIMES.length;
     game.setTime(TIMES[next]);
   };
+  const nameTime = () => {
+    timeButton.title = t('toolbar.time', { time: t(`times.${game.timeOfDay}`) });
+    timeButton.setAttribute('aria-label', timeButton.title);
+  };
   game.addEventListener('timechange', () => {
     for (const icon of timeButton.querySelectorAll('svg')) {
       icon.toggleAttribute('hidden', icon.dataset.time !== game.timeOfDay);
     }
-    timeButton.title = `Moment : ${game.timeOfDay}`;
-    timeButton.setAttribute('aria-label', timeButton.title);
+    nameTime();
   });
+  onLanguageChange(nameTime);
 
   const viewButtons = all('[data-view]');
   for (const button of viewButtons) {
@@ -27,7 +32,7 @@ export function setUpToolbar(game) {
         return;
       }
       game.showRandomSeat();
-      showToast('Touchez une tribune pour choisir un autre siège');
+      showToast(t('views.otherSeat'));
     };
   }
   game.addEventListener('viewchange', ({ detail }) => {

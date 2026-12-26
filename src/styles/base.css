@@ -4,6 +4,7 @@
   --club: #1f4fb8;
 
   --ink: #fff;
+  --logo-yellow: #ffd02e;
   --glass: rgba(22, 25, 30, 0.72);
   --line: rgba(255, 255, 255, 0.16);
   --gutter-left: max(16px, env(safe-area-inset-left, 0px));

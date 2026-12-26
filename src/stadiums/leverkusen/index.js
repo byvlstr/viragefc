@@ -55,7 +55,6 @@ function seatColorAt(seat) {
 export const leverkusen = stadiumFromPlan({
   key: 'leverkusen',
   country: 'de',
-  city: 'Leverkusen',
   officialCapacity: 30210,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import SPONSORS from '../sponsors.json';
+import { cityName } from '../texts/index.js';
 
 const FONT_FAMILY = '"Saira Semi Condensed",Arial Narrow,Arial';
 const font = (size, weight = 800) => `${weight} ${size}px ${FONT_FAMILY}`;
@@ -86,7 +87,7 @@ export class Displays {
     const { context, texture } = this.screen;
     this.drawScreenBackground();
     context.font = font(150);
-    context.fillText(this.stadium.city.toUpperCase(), 512, 170, 900);
+    context.fillText(cityName(this.stadium).toUpperCase(), 512, 170, 900);
     context.font = font(230);
     context.fillText(`${this.score}:0`, 512, 385, 900);
     texture.needsUpdate = true;

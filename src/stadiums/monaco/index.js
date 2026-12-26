@@ -18,7 +18,6 @@ const MAIN_STAND_SPLIT = 69.7;
 export const monaco = stadiumFromPlan({
   key: 'monaco',
   country: 'mc',
-  city: 'Monaco',
   officialCapacity: 16360,
 
   sides: ['Secondes', 'Populaires', 'Honneur', 'Pesage'],

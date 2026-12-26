@@ -14,6 +14,7 @@ import { buildSectionStands } from '../stands/section-stands.js';
 import { buildTracedStands } from '../stands/traced-stands.js';
 import { BannerCloths } from '../studio/banner-cloth.js';
 import { Tifo } from '../studio/tifo.js';
+import { formatNumber, t } from '../texts/index.js';
 
 /** Outline used for the surroundings of the stadiums that do not define theirs. */
 const DEFAULT_SURROUNDINGS = roundedRectangle({ halfLength: 57, halfWidth: 40 });
@@ -33,21 +34,21 @@ export class StadiumWorld {
   /** Builds everything. `onProgress(message, percent)` may be asynchronous. */
   async build({ onProgress, isCrowdVisible, flareLight, refreshShadows, ballEvents }) {
     const { stadium, root, materials, animation, quality } = this;
-    const seatCount = stadium.officialCapacity.toLocaleString('fr-FR');
+    const count = formatNumber(stadium.officialCapacity);
 
-    await onProgress(`Pose des ${seatCount} sièges…`, 15);
+    await onProgress(t('loading.seats', { count }), 15);
     this.bowl = buildBowl(stadium);
     const { bowl } = this;
     applyStadiumColors(materials, stadium);
     const context = { bowl, root, materials };
 
-    await onProgress('Montage des gradins et de la charpente…', 40);
+    await onProgress(t('loading.stands'), 40);
     const buildStands = stadium.usesSections ? buildSectionStands : buildTracedStands;
     /** Meshes that can be touched to pick a seat. */
     this.standMeshes = buildStands(bowl, root, materials);
     const roof = stadium.buildRoof(context) ?? {};
 
-    await onProgress('Tonte de la pelouse…', 60);
+    await onProgress(t('loading.pitch'), 60);
     this.pitch = buildPitch({ stadium, root, materials, quality });
     const defaultCurve = stadium.usesSections ? DEFAULT_SURROUNDINGS : bowl.curve;
     buildLandscape({
@@ -59,7 +60,7 @@ export class StadiumWorld {
     });
     stadium.buildSurroundings?.(context);
 
-    await onProgress('Ouverture des portes au public…', 78);
+    await onProgress(t('loading.crowd'), 78);
     this.crowd = new Crowd({ bowl, root, materials, quality, isVisible: isCrowdVisible });
     this.seatFinder = new SeatFinder(bowl.seats);
     addPitchBoards(root, stadium, materials);

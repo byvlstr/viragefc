@@ -28,6 +28,7 @@ Create `src/stadiums/nantes/index.js`. `paris-2` is the simplest model. The main
 | `key`                  | Short name used in saved files. Never change it afterwards.                                                |
 | `country`              | Code of the country: see `src/stadiums/countries.js`, and add it there if it is new                        |
 | `sides`                | Names of the stands: top, right, bottom, left of the plan                                                  |
+| `endSidesLabel`        | Name of the two ends together, in French: `Nord et Sud`                                                    |
 | `endSides`, `homeSide` | The two ends, and the one of the home fans                                                                 |
 | `benchSide`            | 1 when the dugouts are at the bottom of the plan, -1 at the top                                            |
 | `palette`, `accent`    | Colours of the tifo and of the interface                                                                   |
@@ -36,7 +37,9 @@ Create `src/stadiums/nantes/index.js`. `paris-2` is the simplest model. The main
 | `levels`               | One entry per tier: which blocks, height of the first row, slope                                           |
 | `screens`, `landscape` | Giant screens (`src/engine/screens.js`), city, trees and hills                                             |
 
-Add the stadium to the list in `src/stadiums/index.js`. The picker, the menus, the website and the
+Add the stadium to the list in `src/stadiums/index.js`, and the name of its city, by `key`, to
+`cities` in each file of `src/texts`. A stand whose name changes with the language ("Nord") goes to
+`stands` there; the others keep their name. The picker, the menus, the website and the
 tests find it on their own.
 
 ## 3. Match the capacity

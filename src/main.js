@@ -1,12 +1,14 @@
 import { prefersCalm } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
+import { onLanguageChange, t, translatePage } from './texts/index.js';
 import { byId, showToast } from './ui/dom.js';
 import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
 import { SeasonMenu } from './ui/season-menu.js';
 import { SeatCard } from './ui/seat-card.js';
 import { SoundMenu } from './ui/sound-menu.js';
+import { setUpSettings, startLanguage } from './ui/settings.js';
 import { StadiumPicker } from './ui/stadium-picker.js';
 import { Studio } from './ui/studio.js';
 import { setUpToolbar } from './ui/toolbar.js';
@@ -46,7 +48,7 @@ function setUpInterface(game) {
       studio.open();
     },
   });
-  game.addEventListener('goal', () => showToast('But !'));
+  game.addEventListener('goal', () => showToast(t('goal')));
 
   const canvas = byId('stage');
   game.input = new Input({
@@ -99,8 +101,12 @@ async function loadFonts() {
 }
 
 async function start() {
+  startLanguage();
   const game = createGame();
   const ui = setUpInterface(game);
+  setUpSettings();
+  translatePage();
+  onLanguageChange(() => game.translateScreens());
   await loadFonts();
   await game.loadStadium(game.firstStadium);
   game.startLoop();

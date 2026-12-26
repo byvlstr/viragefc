@@ -31,7 +31,6 @@ const between = (front, back) => (blocks, length) => fitBetween(blocks, front, b
 export const leHavre = stadiumFromPlan({
   key: 'le-havre',
   country: 'fr',
-  city: 'Le Havre',
   officialCapacity: 25178,
 
   sides: ['Est', 'Sud', 'Ouest', 'Nord'],

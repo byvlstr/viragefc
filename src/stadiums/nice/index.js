@@ -10,7 +10,6 @@ const [red, black, white] = palette;
 export const nice = {
   key: 'nice',
   country: 'fr',
-  city: 'Nice',
   officialCapacity: 36178,
 
   sides: ['Garibaldi (Est)', 'Populaire Sud', 'Ségurane (Ouest)', 'Ray (Nord)'],

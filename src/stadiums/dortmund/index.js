@@ -65,7 +65,6 @@ function seatColorAt(seat) {
 export const dortmund = stadiumFromPlan({
   key: 'dortmund',
   country: 'de',
-  city: 'Dortmund',
   officialCapacity: 81365,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],

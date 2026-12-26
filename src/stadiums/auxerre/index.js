@@ -32,7 +32,6 @@ function seatColorAt({ side, tier, row, x }) {
 export const auxerre = {
   key: 'auxerre',
   country: 'fr',
-  city: 'Auxerre',
   officialCapacity: 18541,
 
   sides: ['Tennis', 'Vaux', 'Officielle', 'Leclerc'],

@@ -7,7 +7,6 @@ const [gold, red, white] = palette;
 export const lens = {
   key: 'lens',
   country: 'fr',
-  city: 'Lens',
   officialCapacity: 38223,
 
   sides: ['Marek-Xercès', 'Delacourt', 'Max-Lepagnot', 'Trannin'],

@@ -24,7 +24,6 @@ const [red, blue, white] = palette;
 export const lyon = {
   key: 'lyon',
   country: 'fr',
-  city: 'Lyon',
   officialCapacity: 59186,
 
   sides: ['Ouest', 'Nord', 'Est', 'Sud'],

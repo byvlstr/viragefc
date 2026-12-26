@@ -13,6 +13,7 @@
  * Saving by block lets a tifo survive a correction of the stadium plan: each block is stretched
  * to its new rows. The older `tifo3d-1` format (`rle`: all seats in order) is still read.
  */
+import { standName, t } from '../texts/index.js';
 const FORMAT = 'tifo3d-2';
 const OLD_FORMAT = 'tifo3d-1';
 const MAX_BLOCKS = 4000;
@@ -281,18 +282,17 @@ function readBanners(list) {
 export function writeSeatPlan(tifo) {
   const { seats, blocks } = tifo.bowl;
   const { sides } = tifo.stadium;
-  const tierNames = ['bas', 'milieu', 'haut'];
   const toHex = (color) => `#${color.toString(16).padStart(6, '0')}`;
   const byteOrderMark = '\ufeff'; // lets Excel read the accents
-  const lines = [`${byteOrderMark}tribune;niveau;bloc;rang;siege;couleur`];
+  const lines = [`${byteOrderMark}${t('seatPlan.columns')}`];
   seats.forEach((seat, index) => {
     const color = tifo.colors[index];
     if (color === NO_SHEET) return;
     const block = blocks[seat.block].name || '-';
     lines.push(
       [
-        sides[seat.side],
-        tierNames[seat.tier],
+        standName(sides[seat.side]),
+        t(`seatPlan.tier${seat.tier}`),
         block,
         seat.rowNumber,
         seat.number,

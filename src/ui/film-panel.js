@@ -1,3 +1,4 @@
+import { t } from '../texts/index.js';
 import { findFilmSettings } from '../video/film.js';
 import { filmTour } from '../video/tour.js';
 import { byId, showToast } from './dom.js';
@@ -44,7 +45,7 @@ export class FilmPanel {
         ...options,
       });
     } catch {
-      showToast("La vidéo n'a pas pu être créée");
+      showToast(t('film.failed'));
     }
     wakeLock?.release();
     this.cancellation = null;
@@ -60,13 +61,13 @@ export class FilmPanel {
     document.body.classList.toggle('is-filming', step === 'is-filming');
     byId('film-making').hidden = step !== 'is-filming';
     byId('film-ready').hidden = step !== 'is-ready';
-    byId('close-film').textContent = step === 'is-filming' ? 'Annuler' : 'Fermer';
+    byId('close-film').textContent = t(step === 'is-filming' ? 'common.cancel' : 'common.close');
   }
 
   showProgress(share) {
     const percent = Math.round(share * 100);
     byId('film-bar').style.width = `${percent}%`;
-    byId('film-message').textContent = `Création de la vidéo… ${percent} %`;
+    byId('film-message').textContent = t('film.progress', { percent });
   }
 
   showResult(blob) {
@@ -81,7 +82,7 @@ export class FilmPanel {
     try {
       await navigator.share({ files: [this.file] });
     } catch (error) {
-      if (error.name !== 'AbortError') showToast("Le partage n'est pas possible ici");
+      if (error.name !== 'AbortError') showToast(t('film.cannotShare'));
     }
   }
 

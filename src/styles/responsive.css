@@ -73,7 +73,7 @@
   #season-menu .option {
     min-height: 64px;
   }
-  #season-menu .text-button {
+  #season-menu .season-footer {
     margin-top: auto;
   }
   #intro .text-button {
@@ -104,8 +104,14 @@
   }
 }
 
-@media (max-width: 379px) {
+@media (max-width: 439px) {
   .top-bar .stadium-plan {
+    display: none;
+  }
+}
+
+@media (max-width: 379px) {
+  .top-bar .stadium-button .flag {
     display: none;
   }
 }

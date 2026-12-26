@@ -9,7 +9,6 @@ const [black, white, grey] = palette;
 export const angers = {
   key: 'angers',
   country: 'fr',
-  city: 'Angers',
   officialCapacity: 19800,
 
   sides: ['Jean-Bouin', 'Coubertin', 'Saint-Léonard', 'Colombier'],
