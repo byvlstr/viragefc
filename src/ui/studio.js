@@ -69,6 +69,11 @@ export class Studio {
     this.setUpRaise();
     this.setUpFiles();
     game.addEventListener('loaded', ({ detail }) => this.showStadium(detail));
+    game.addEventListener('tifochange', () => {
+      this.lastPattern = null;
+      this.showCount();
+      this.showBannerControls();
+    });
     onLanguageChange(() => {
       if (!game.world) return;
       this.showNames();
@@ -317,6 +322,13 @@ export class Studio {
     this.bannerSize.disabled = !banner;
     byId('remove-banner').disabled = !banner;
     if (banner) this.bannerSize.value = Math.round(banner.size * 100);
+  }
+
+  /** `titleKey`: the text shown at the top of the panel. */
+  setTitle(titleKey) {
+    const title = this.panel.querySelector('h2');
+    title.dataset.text = titleKey;
+    title.textContent = t(titleKey);
   }
 
   /** Turns the banners into large pixels, now and from now on. */

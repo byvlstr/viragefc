@@ -25,6 +25,7 @@ const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mill
  * The game itself, without its menus. It tells the interface what happens through events:
  *  - loading {message, percent}, loaded {isAdapted}
  *  - viewchange {view}, timechange, goal
+ *  - tifochange: another tifo is shown in the same stadium
  */
 export class Game extends EventTarget {
   world = null;
@@ -42,6 +43,8 @@ export class Game extends EventTarget {
   /** The video is being made, see video/tour.js: the picture is not free. */
   isFilming = false;
   lastFrame = performance.now();
+  /** Where the tifo of the contest is kept, or null: each stadium then has its own tifo. */
+  contestPlace = null;
 
   constructor(canvas) {
     super();
@@ -89,6 +92,7 @@ export class Game extends EventTarget {
     };
     if (this.world) {
       this.saveTifo();
+      if (key !== this.world.key) this.contestPlace = null;
       this.world.dispose();
     }
     const stadium = STADIUMS[key];
@@ -126,10 +130,15 @@ export class Game extends EventTarget {
     this.emit('loaded', { isAdapted });
   }
 
+  /** Name of the current tifo in the browser storage. */
+  get tifoPlace() {
+    return this.contestPlace ?? STORAGE.tifo(this.world.key);
+  }
+
   /** Shows the saved tifo, else the opening one. Returns true when it had to be adjusted. */
   restoreTifo() {
     const { tifo, key } = this.world;
-    const saved = urlOptions.ignoresSavedTifo ? null : storage.get(STORAGE.tifo(key));
+    const saved = urlOptions.ignoresSavedTifo ? null : storage.get(this.tifoPlace);
     let result = false;
     if (saved) {
       try {
@@ -144,7 +153,20 @@ export class Game extends EventTarget {
   }
 
   saveTifo() {
-    storage.set(STORAGE.tifo(this.world.key), this.world.tifo.toJSON());
+    storage.set(this.tifoPlace, this.world.tifo.toJSON());
+  }
+
+  /** Leaves the current tifo, which is kept, for the one of the contest, or back with null. */
+  switchTifo(contestPlace) {
+    if (contestPlace === this.contestPlace) return;
+    this.saveTifo();
+    this.contestPlace = contestPlace;
+    const { tifo } = this.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+    this.restoreTifo();
+    tifo.history = []; // "Annuler" must not bring back the other tifo
+    this.showTifoRaised();
+    this.emit('tifochange');
   }
 
   /* ---- Settings ---- */

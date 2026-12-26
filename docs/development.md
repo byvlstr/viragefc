@@ -80,7 +80,8 @@ The front of the card shows the picture of the stadium from `src/cards`, taken b
 `npm run build && npm run cards -- <key>`. Without it, the card shows the plan of the stadium.
 
 The tifo of the week is the file that the studio saves, with its banners in large pixels
-(`src/app/contest.js`, `src/ui/weekly-tifo.js`). When it is sent, `src/app/card-photo.js` takes its
+(`src/app/contest.js`, `src/ui/weekly-tifo.js`). It is kept apart from the
+tifos of the creation mode (`switchTifo` in `src/app/game.js`). When it is sent, `src/app/card-photo.js` takes its
 picture for the card. Each panel that opens calls `openLayer` (`src/ui/back-button.js`), so that the
 back button of a phone closes it.
 

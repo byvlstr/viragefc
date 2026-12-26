@@ -291,3 +291,62 @@ test('after the kick-off nothing can be sent, and a break is announced', async (
   await page.click('#open-weekly');
   assert.equal(await page.textContent('#weekly-break .weekly-title'), "C'est la trêve.");
 });
+
+test('the tifo of the week and the one of the creation mode are kept apart', async () => {
+  const page = await openSeason();
+  const paint = (color) =>
+    page.evaluate((value) => {
+      const { game, ui } = window.virage;
+      ui.studio.rememberTifo();
+      const colors = [value, value, value];
+      game.world.tifo.apply({ pattern: 'solid', zone: 'all', tier: 'all', colors });
+      ui.studio.refresh();
+    }, color);
+  const readColor = () => page.evaluate(() => window.virage.game.world.tifo.colors[0]);
+  const openSeasonMenu = () => page.click('.top-bar [data-open-season]');
+  const edit = async () => {
+    await page.click('#open-weekly');
+    await page.click('#compose-weekly');
+    await page.waitForFunction(() => window.virage.ui.studio.isOpen);
+  };
+
+  await edit();
+  assert.equal(await page.textContent('#studio h2'), 'Mon tifo hebdo');
+  await paint('#0000ff');
+  await page.click('#send-from-studio');
+  await page.waitForFunction(() => !window.virage.ui.weeklyTifo.isSending);
+
+  await openSeasonMenu();
+  await page.click('#open-creation');
+  assert.equal(await page.textContent('#studio h2'), 'Studio tifo');
+  assert.ok(await page.isHidden('#send-from-studio'));
+  assert.notEqual(await readColor(), 0x0000ff, 'the creation mode keeps its own tifo');
+  await paint('#00ff00');
+  await page.click('#close-studio');
+
+  await openSeasonMenu();
+  await edit();
+  assert.equal(await readColor(), 0x0000ff, 'the sent tifo is opened');
+  await page.click('#undo');
+  assert.equal(await readColor(), 0x0000ff, 'and the other one cannot come back');
+  await paint('#ff0000');
+  await page.click('#close-studio');
+
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.equal(await readColor(), 0x00ff00, 'a new visit shows the creation mode');
+  await page.click('#intro [data-open-season]');
+  await page.waitForFunction(() => document.getElementById('weekly-home').textContent);
+  await edit();
+  assert.equal(await readColor(), 0xff0000, 'changes that were not sent are kept');
+
+  // Sent again from another device.
+  await page.click('#close-studio');
+  await page.evaluate(() => {
+    window.virage.ui.weeklyTifo.contest.week.sentAt = '2030-01-01T00:00:00.000Z';
+  });
+  await openSeasonMenu();
+  await edit();
+  assert.equal(await readColor(), 0x0000ff, 'the last one sent wins');
+  assert.deepEqual(page.problems, []);
+});

@@ -50,7 +50,10 @@ export class WeeklyTifo {
     byId('weekly-break').hidden = !week || Boolean(match);
     byId('weekly-match').hidden = !match;
     byId('weekly-summary').textContent = this.summary;
-    if (this.isComposing && !contest.isOpen) this.stopComposing();
+    if (this.isComposing && !contest.isOpen) {
+      this.stopComposing();
+      showToast(t('weekly.closed'));
+    }
     if (!match) return;
 
     byId('weekly-league').textContent = t(`leagues.${match.league}`);
@@ -106,31 +109,64 @@ export class WeeklyTifo {
     }
     this.onCompose();
     if (game.world.key !== stadium) await game.reloadStadium(stadium);
+    try {
+      await this.openTifo();
+    } catch {
+      game.switchTifo(null);
+      showToast(t('connection.unreachable'));
+      return;
+    }
     this.isComposing = true;
     this.showSendButtons();
-    await this.loadSent();
+    studio.setTitle('season.tifo');
     await studio.setPixelized(true);
     studio.open();
     // The home stand is the one of the card.
     studio.aimAt(`s${STADIUMS[stadium].homeSide}`, { turnsCamera: true });
   }
 
-  /** Opens the tifo sent from another device. On this one, the last changes are kept. */
-  async loadSent() {
-    const { sentAt } = this.contest.week;
-    if (!sentAt || sentAt === storage.get(STORAGE.sentTifo)) return;
+  /**
+   * Shows the tifo of the contest, apart from the one of the creation mode: the last changes made on
+   * this device, else the tifo that was sent, else the one of the stadium.
+   */
+  async openTifo() {
+    const { game, contest, studio } = this;
+    const { name, sentAt } = contest.week;
+    const owner = this.readOwner();
+    const isDraft = owner?.week === name && owner.card === this.supporter.card.number;
+    if (!isDraft) {
+      if (game.contestPlace) game.switchTifo(null);
+      storage.remove(STORAGE.weeklyTifo);
+    }
+    game.switchTifo(STORAGE.weeklyTifo);
+    // Sent since then from another device: it replaces the draft of this one.
+    if (sentAt && !(isDraft && owner.sentAt === sentAt)) {
+      studio.loadTifo(JSON.parse(await contest.readSent()));
+      game.world.tifo.history = [];
+    }
+    this.saveOwner(sentAt);
+  }
+
+  readOwner() {
     try {
-      this.studio.loadTifo(JSON.parse(await this.contest.readSent()));
-      storage.set(STORAGE.sentTifo, sentAt);
+      return JSON.parse(storage.get(STORAGE.weeklyOwner));
     } catch {
-      showToast(t('connection.unreachable'));
+      return null;
     }
   }
 
+  saveOwner(sentAt) {
+    const owner = { week: this.contest.week.name, card: this.supporter.card.number, sentAt };
+    storage.set(STORAGE.weeklyOwner, JSON.stringify(owner));
+  }
+
+  /** Back to the tifo of the creation mode. */
   stopComposing() {
     if (!this.isComposing) return;
     this.isComposing = false;
     this.studio.setPixelized(false);
+    this.studio.setTitle('studio.title');
+    this.game.switchTifo(null);
     this.showSendButtons();
   }
 
@@ -145,7 +181,7 @@ export class WeeklyTifo {
     try {
       const { game, contest } = this;
       const sentAt = await contest.send(game.world.tifo.toJSON());
-      storage.set(STORAGE.sentTifo, sentAt);
+      this.saveOwner(sentAt);
       this.studio.close();
       // Before the message: the picture stops the page for a moment.
       const photo = takeCardPhoto(game);

@@ -50,6 +50,7 @@ function setUpInterface(game) {
   const seasonMenu = new SeasonMenu({
     onOpen: closeMenus,
     onCreate: () => {
+      weeklyTifo.stopComposing();
       enter();
       studio.open();
     },
