@@ -94,6 +94,8 @@ export const londonBlack = stadiumFromPlan({
   apronColor: 0x4f8a45,
   dronePosition: [168, 108, 132],
   screens: [
+    { t: 1.7, mount: 'hanging', offset: 33, height: 33.4, width: 12 },
+    { t: 3.3, mount: 'hanging', offset: 33, height: 33.4, width: 12 },
     { t: 5.7, mount: 'hanging', offset: 33, height: 33.4, width: 12 },
     { t: 7.3, mount: 'hanging', offset: 33, height: 33.4, width: 12 },
   ],

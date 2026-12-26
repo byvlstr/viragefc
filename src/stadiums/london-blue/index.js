@@ -64,8 +64,8 @@ export const londonBlue = stadiumFromPlan({
   apronColor: 0x2f7f6c,
   dronePosition: [-150, 96, 128],
   screens: [
-    { t: 1.5, mount: 'hanging', corner: [77, 45], height: 31, width: 9 },
-    { t: 5.5, mount: 'hanging', corner: [75, 41], height: 26, width: 9 },
+    { t: 1.5, mount: 'hanging', corner: [62.4, 43], height: 29.9, width: 10.5 },
+    { t: 5.5, mount: 'hanging', corner: [60.8, 41.4], height: 25.1, width: 10.5 },
   ],
   landscape: {
     hasDistantBuildings: false,
