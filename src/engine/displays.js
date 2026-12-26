@@ -81,15 +81,14 @@ export class Displays {
     centreText(context);
   }
 
+  /** The visitors never score. */
   showScore() {
     const { context, texture } = this.screen;
     this.drawScreenBackground();
     context.font = font(150);
     context.fillText(this.stadium.city.toUpperCase(), 512, 170, 900);
-    context.font = font(190);
-    context.fillText(String(this.score), 512, 355);
-    context.font = font(44, 600);
-    context.fillText(this.score > 1 ? 'buts marqués' : 'but marqué', 512, 480);
+    context.font = font(230);
+    context.fillText(`${this.score}:0`, 512, 385, 900);
     texture.needsUpdate = true;
   }
 
