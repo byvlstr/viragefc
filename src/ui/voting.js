@@ -1,6 +1,7 @@
 import { Votes } from '../app/votes.js';
 import { currentLanguage, onLanguageChange, t } from '../texts/index.js';
 import { all, byId, createElement, showToast } from './dom.js';
+import { setMessageIcon } from './message-icon.js';
 
 const MINUTE = 60_000;
 /** Messages of the server, by code of error. */
@@ -59,8 +60,9 @@ export class Voting {
     else summary.textContent = t(total ? 'votes.done' : 'votes.open');
   }
 
-  /** Shows one of the messages of the screen: a title, a date and an explanation. */
-  showMessage({ title, date = '', details = '', canRetry = false, canStart = false }) {
+  /** Shows one of the messages of the screen: an icon, a title, a date and an explanation. */
+  showMessage({ icon, title, date = '', details = '', canRetry = false, canStart = false }) {
+    setMessageIcon('votes-icon', icon);
     byId('votes-title').textContent = title;
     byId('votes-date').textContent = date;
     byId('votes-details').textContent = details;
@@ -75,9 +77,14 @@ export class Voting {
     await contest.refresh();
     if (!contest.week) this.showProblem();
     else if (!contest.match) {
-      this.showMessage({ title: t('weekly.break'), details: t('weekly.breakDetails') });
+      this.showMessage({
+        icon: 'ball',
+        title: t('weekly.break'),
+        details: t('weekly.breakDetails'),
+      });
     } else if (contest.isOpen) {
       this.showMessage({
+        icon: 'whistle',
         title: t('votes.waiting'),
         date: formatMoment(contest.match.kickOff),
         details: t('votes.waitingDetails'),
@@ -102,8 +109,19 @@ export class Voting {
     }
     const date = t('votes.closing', { date: formatMoment(this.contest.week.end) });
     if (current.done)
-      this.showMessage({ title: t('votes.thanks'), date, details: t('votes.results') });
-    else this.showMessage({ title: t('votes.none'), date, details: t('votes.noneDetails') });
+      this.showMessage({
+        icon: 'check',
+        title: t('votes.thanks'),
+        date,
+        details: t('votes.results'),
+      });
+    else
+      this.showMessage({
+        icon: 'seat',
+        title: t('votes.none'),
+        date,
+        details: t('votes.noneDetails'),
+      });
   }
 
   /** Before the first mark: what the votes change for the tifo of the player. */
@@ -111,6 +129,7 @@ export class Voting {
     let rules = 'votes.waitingDetails';
     if (this.contest.week.sentAt) rules = total > 1 ? 'votes.rules' : 'votes.oneRule';
     this.showMessage({
+      icon: 'star',
       title: t(total > 1 ? 'votes.left' : 'votes.oneLeft', { left: total }),
       date: t('votes.closing', { date: formatMoment(this.contest.week.end) }),
       details: t(rules, { total, minimum: Math.ceil(total / 2) }),
@@ -120,7 +139,7 @@ export class Voting {
 
   showProblem(error) {
     const details = t(ERRORS[error?.code] ?? 'connection.unreachable');
-    this.showMessage({ title: '', details, canRetry: true });
+    this.showMessage({ icon: 'floodlight', title: '', details, canRetry: true });
   }
 
   /* ---- Stars ---- */

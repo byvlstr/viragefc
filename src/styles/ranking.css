@@ -12,8 +12,7 @@
   display: none;
 }
 
-#ranking-message,
-#ranking-mine,
+#ranking-mine:not(.message),
 #ranking-lists {
   display: flex;
   flex-direction: column;

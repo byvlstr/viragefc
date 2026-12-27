@@ -327,6 +327,7 @@ test('after the kick-off nothing can be sent, and a break is announced', async (
   );
   await page.click('#open-weekly');
   assert.equal(await page.textContent('#weekly-break .weekly-title'), "C'est la trêve.");
+  assert.ok(await page.isVisible('#weekly-break .message-icon'));
 });
 
 test('the tifo of the week and the one of the creation mode are kept apart', async () => {
@@ -416,6 +417,7 @@ test('the tifos of the others are marked, in several times, from every view', as
   await page.click('#open-votes');
   await page.waitForFunction(() => document.getElementById('votes-date').textContent);
   assert.match(await page.textContent('#votes-title'), /ouvrent au coup d'envoi/);
+  assert.equal(await page.getAttribute('#votes-icon', 'data-icon'), 'whistle');
   await page.click('#votes [data-season-close]');
   await page.click('#enter-pitch');
   const own = await readFirstColor(page);
@@ -545,6 +547,7 @@ test('the results show the rank of the player first, then the whole ranking', as
   await page.waitForSelector('#mine-rank b', { state: 'visible' });
   assert.equal(await page.textContent('#mine-rank'), '3esur 4');
   assert.match(await page.textContent('#mine-details'), /4 sur 5.*10 points/);
+  assert.ok(await page.isHidden('#mine-icon'), 'the tifo is the picture');
   await page.click('#show-ranking');
   const readNames = () =>
     page.$$eval('#ranking-list .ranked-name b', (names) => names.map((name) => name.textContent));
@@ -609,6 +612,7 @@ test('a tifo that is not ranked says why, and the first week has no ranking', as
   await page.click('#open-ranking');
   await page.waitForSelector('#mine-title', { state: 'visible' });
   assert.equal(await page.textContent('#mine-title'), "Ton tifo n'est pas classé");
+  assert.equal(await page.getAttribute('#mine-icon', 'data-icon'), 'flag');
   assert.match(await page.textContent('#mine-details'), /2 sur 5.*au moins 3/);
   assert.ok(await page.isHidden('#share-result'));
   assert.ok(await page.isHidden('#mine-rank'));

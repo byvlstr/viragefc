@@ -210,6 +210,64 @@
   <button class="button" id="test-goal-sound" data-text="sounds.testGoal"></button>
 </section>
 
+<svg class="symbols" width="0" height="0" aria-hidden="true">
+  <symbol id="icon-star" viewBox="0 0 48 48">
+    <path
+      d="M24 5l5.7 12.4 13.3 1.5-9.9 9.1 2.7 13.4L24 34.8 12.2 41.4l2.7-13.4L5 18.9l13.3-1.5z"
+    />
+  </symbol>
+  <symbol id="icon-whistle" viewBox="0 0 48 48">
+    <path d="M20 17h23v8H31.5a12.5 12.5 0 1 1-11.500-8z" />
+    <circle cx="19" cy="29.500" r="4.500" />
+    <path d="M27 17v5M9 11l-3-4M16 9l-1-5M23 10l2-4" />
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 48 48">
+    <path
+      d="M24 5l5.7 12.4 13.3 1.5-9.9 9.1 2.7 13.4L24 34.8 12.2 41.4l2.7-13.4L5 18.9l13.3-1.5z"
+    />
+    <path
+      d="M17.500 24.500l4.700 4.700 8.500-9"
+      fill="none"
+      stroke="#1b1f25"
+      stroke-width="3.400"
+    />
+  </symbol>
+  <symbol id="icon-seat" viewBox="0 0 48 48">
+    <path d="M14 26V12a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7v14" />
+    <path d="M21 12.500h6" />
+    <path d="M9 26h30l-2.500 8h-25z" fill="#ffd02e" />
+    <path d="M24 34v9M15 43h18" />
+  </symbol>
+  <symbol id="icon-trophy" viewBox="0 0 48 48">
+    <path
+      d="M14 6h20v11a10 10 0 0 1-20 0zM14 10H7c0 7 2.500 10.500 8 11M34 10h7c0 7-2.500 10.500-8 11M24 27v6M17 41h9"
+    />
+    <circle cx="35" cy="35" r="8" fill="#1b1f25" />
+    <path d="M35 30.500V35l3 2" />
+  </symbol>
+  <symbol id="icon-flag" viewBox="0 0 48 48">
+    <path d="M12 44V5" />
+    <path d="M12 6h26v20H12z" />
+    <path d="M12 6h13v10H12zM25 16h13v10H25z" fill="#ffd02e" />
+  </symbol>
+  <symbol id="icon-yellowCard" viewBox="0 0 48 48">
+    <rect x="11.500" y="6" width="25" height="36" rx="3" transform="rotate(10 24 24)" />
+  </symbol>
+  <symbol id="icon-redCard" viewBox="0 0 48 48">
+    <rect x="11.500" y="6" width="25" height="36" rx="3" transform="rotate(10 24 24)" />
+  </symbol>
+  <symbol id="icon-ball" viewBox="0 0 48 48">
+    <circle cx="20" cy="28" r="15" />
+    <path
+      d="M20 21.500l6.200 4.500-2.400 7.300h-7.600L13.800 26zM20 21.500V13M26.200 26l8-2.600M23.800 33.300l5 6.800M16.200 33.300l-5 6.800M13.800 26l-8-2.600"
+    />
+    <path d="M34 5h9l-9 9h9M27 3h5l-5 5h5" />
+  </symbol>
+  <symbol id="icon-floodlight" viewBox="0 0 48 48">
+    <path d="M11 6h26v14H11zM24 20v22M16 43h16" />
+    <path d="M15.500 10.500l5 5M20.500 10.500l-5 5M27.500 10.500l5 5M32.500 10.500l-5 5" />
+  </symbol>
+</svg>
 <section id="season-menu" role="dialog" data-label="common.season" hidden>
   <div class="season-view" id="season-home">
     <div class="panel-header">
@@ -357,11 +415,17 @@
     </div>
 
     <p class="hint" id="weekly-loading" data-text="weekly.loading"></p>
-    <div id="weekly-error" hidden>
+    <div class="message" id="weekly-error" hidden>
+      <svg class="message-icon" data-icon="floodlight" aria-hidden="true">
+        <use href="#icon-floodlight" />
+      </svg>
+
       <p class="hint" data-text="connection.unreachable"></p>
       <button class="button" id="retry-week" data-text="weekly.retry"></button>
     </div>
-    <div id="weekly-break" hidden>
+    <div class="message" id="weekly-break" hidden>
+      <svg class="message-icon" data-icon="ball" aria-hidden="true"><use href="#icon-ball" /></svg>
+
       <p class="weekly-title" data-text="weekly.break"></p>
       <p class="hint" data-text="weekly.breakDetails"></p>
     </div>
@@ -386,7 +450,8 @@
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
-    <div class="season-view" role="status">
+    <div class="message" role="status">
+      <svg class="message-icon" id="votes-icon" hidden aria-hidden="true"><use href="" /></svg>
       <p class="weekly-title" id="votes-title"></p>
       <p id="votes-date"></p>
       <p class="hint" id="votes-details"></p>
@@ -404,12 +469,16 @@
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
-    <div id="ranking-message" role="status">
+    <div class="message" id="ranking-message" role="status">
+      <svg class="message-icon" id="ranking-icon" hidden aria-hidden="true"><use href="" /></svg>
+
       <p class="weekly-title" id="ranking-title"></p>
       <p class="hint" id="ranking-details"></p>
       <button class="button" id="retry-ranking" data-text="weekly.retry" hidden></button>
     </div>
     <div id="ranking-mine" hidden>
+      <svg class="message-icon" id="mine-icon" hidden aria-hidden="true"><use href="" /></svg>
+
       <p class="hint" id="mine-match"></p>
       <img id="mine-picture" alt="" hidden />
       <p class="weekly-title" id="mine-title"></p>
@@ -425,7 +494,12 @@
         <button data-period="season" data-text="ranking.seasonTab"></button>
       </div>
       <p class="hint" id="ranking-hint"></p>
-      <p id="ranking-none" data-text="ranking.none" hidden></p>
+      <div class="message" id="ranking-none" hidden>
+        <svg class="message-icon" data-icon="seat" aria-hidden="true">
+          <use href="#icon-seat" />
+        </svg>
+        <p data-text="ranking.none"></p>
+      </div>
       <ol id="ranking-list"></ol>
       <button class="text-button" id="show-mine" data-text="ranking.mine"></button>
     </div>

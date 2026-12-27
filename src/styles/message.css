@@ -1,0 +1,137 @@
+/* A message that fills a screen of the season menu, below a large icon. */
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 10px;
+  text-align: center;
+}
+
+.message[hidden],
+.message-icon[hidden] {
+  display: none;
+}
+
+.message > .button,
+.message > .primary-button {
+  align-self: stretch;
+}
+
+.message-icon {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  fill: none;
+  stroke: var(--logo-yellow);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.message-icon[data-icon='check'],
+.message-icon[data-icon='yellowCard'] {
+  fill: var(--logo-yellow);
+}
+
+.message-icon[data-icon='redCard'] {
+  fill: #e5303c;
+  stroke: #e5303c;
+}
+
+@media (max-width: 759px) and (min-height: 501px) {
+  .message {
+    padding-top: 9vh;
+  }
+  .message-icon {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 8px;
+  }
+}
+
+/* One short movement when the screen opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .message-icon {
+    animation: icon-appears 0.5s ease-out;
+  }
+  .message-icon[data-icon='whistle'] {
+    animation: icon-shakes 0.7s ease-in-out;
+  }
+  .message-icon[data-icon='check'] {
+    animation: icon-fills 0.8s ease-out;
+  }
+  .message-icon[data-icon='flag'] {
+    animation: icon-waves 0.8s ease-in-out;
+  }
+  .message-icon[data-icon='yellowCard'],
+  .message-icon[data-icon='redCard'] {
+    animation: icon-is-raised 0.5s ease-out;
+  }
+  .message-icon[data-icon='floodlight'] {
+    animation: icon-flickers 0.8s linear;
+  }
+}
+
+@keyframes icon-appears {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes icon-shakes {
+  20%,
+  60% {
+    transform: rotate(-9deg);
+  }
+  40%,
+  80% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes icon-fills {
+  from {
+    fill: transparent;
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes icon-waves {
+  25%,
+  75% {
+    transform: skewY(-7deg);
+  }
+  50% {
+    transform: skewY(7deg);
+  }
+}
+
+@keyframes icon-is-raised {
+  from {
+    transform: translateY(40px) rotate(-25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes icon-flickers {
+  0%,
+  30%,
+  60% {
+    opacity: 1;
+  }
+  15%,
+  45%,
+  75% {
+    opacity: 0.25;
+  }
+}

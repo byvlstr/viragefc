@@ -210,9 +210,7 @@
 }
 
 /* Match of the week. */
-#weekly-match,
-#weekly-break,
-#weekly-error {
+#weekly-match {
   display: grid;
   gap: 8px;
 }

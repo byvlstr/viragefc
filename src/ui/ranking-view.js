@@ -2,9 +2,13 @@ import { Ranking } from '../app/ranking.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { cityName, currentLanguage, onLanguageChange, t } from '../texts/index.js';
 import { all, byId, createElement, setPressed, showToast } from './dom.js';
+import { setMessageIcon } from './message-icon.js';
 
 const ADDRESS = 'https://viragefc.com';
 const STAR = 'M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z';
+
+/** Icons of the reasons why a tifo is not ranked. */
+const REASONS = { votes: 'flag', noVote: 'seat', paused: 'yellowCard', removed: 'redCard' };
 
 const formatStars = (average) =>
   average.toLocaleString(currentLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -85,7 +89,8 @@ export class RankingView {
     this.seasonMenu.menu.scrollTop = 0;
   }
 
-  showMessage(title, details, canRetry = false) {
+  showMessage({ icon, title = '', details, canRetry = false }) {
+    setMessageIcon('ranking-icon', icon);
     byId('ranking-title').textContent = title;
     byId('ranking-details').textContent = details;
     byId('retry-ranking').hidden = !canRetry;
@@ -93,16 +98,25 @@ export class RankingView {
   }
 
   async prepare() {
-    this.showMessage('', t('ranking.loading'));
+    this.showMessage({ details: t('ranking.loading') });
     try {
       await this.ranking.refresh();
     } catch {
-      this.showMessage('', t('connection.unreachable'), true);
+      this.showMessage({
+        icon: 'floodlight',
+        details: t('connection.unreachable'),
+        canRetry: true,
+      });
       return;
     }
     const { week, mine } = this.ranking.data;
-    if (!week) this.showMessage(t('ranking.empty'), t('ranking.emptyDetails'));
-    else if (mine && this.ranking.hasNews) this.showMine();
+    if (!week) {
+      this.showMessage({
+        icon: 'trophy',
+        title: t('ranking.empty'),
+        details: t('ranking.emptyDetails'),
+      });
+    } else if (mine && this.ranking.hasNews) this.showMine();
     else this.showLists();
   }
 
@@ -127,6 +141,8 @@ export class RankingView {
     const { mine, week, season } = this.ranking.data;
     const isRanked = mine.state === 'ranked';
     this.showMatch('mine-match');
+    byId('ranking-mine').classList.toggle('message', !isRanked);
+    setMessageIcon('mine-icon', REASONS[mine.state]);
     const image = byId('mine-picture');
     image.hidden = true;
     if (mine.hasPhoto) this.showPicture(image, mine.tifo);
