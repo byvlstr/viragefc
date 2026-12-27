@@ -472,7 +472,7 @@ test('the season menu greys out what is not ready, and leads to the creation mod
   assert.ok(await page.isHidden('#connected'));
   assert.deepEqual(options, [
     ['Mon tifo hebdo', false],
-    ['Mes votes', true],
+    ['Mes votes', false],
     ['Classement', true],
     ['Ma carte supporter', false],
     ['Mode création', false],
