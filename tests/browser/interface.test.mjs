@@ -462,7 +462,7 @@ test('on a phone, the picture and the panels fit the screen', async () => {
   assert.equal(await page.evaluate(() => window.virage.ui.studio.isOpen), false);
 });
 
-test('the season menu greys out what is not ready, and leads to the creation mode', async () => {
+test('the season menu leads to the creation mode', async () => {
   const page = await open({ enter: false });
   await page.click('#intro [data-open-season]');
   const options = await page.$$eval('#season-menu .option:not(#open-install)', (list) =>
@@ -473,7 +473,7 @@ test('the season menu greys out what is not ready, and leads to the creation mod
   assert.deepEqual(options, [
     ['Mon tifo hebdo', false],
     ['Mes votes', false],
-    ['Classement', true],
+    ['Classement', false],
     ['Ma carte supporter', false],
     ['Mode création', false],
     ['Paramètres', false],

@@ -1,6 +1,6 @@
 import { Votes } from '../app/votes.js';
 import { currentLanguage, onLanguageChange, t } from '../texts/index.js';
-import { all, byId, createElement, openSheet, showToast } from './dom.js';
+import { all, byId, createElement, showToast } from './dom.js';
 
 const MINUTE = 60_000;
 /** Messages of the server, by code of error. */
@@ -22,11 +22,10 @@ const formatMoment = (date) =>
 /** The marks given to the tifos of the others: their screen in the season menu, and the stars. */
 export class Voting {
   isBusy = false;
-  report = byId('report-sheet');
   stars = all('#vote-stars input');
 
-  constructor({ contest, seasonMenu, viewer }) {
-    Object.assign(this, { contest, seasonMenu, viewer });
+  constructor({ contest, seasonMenu, viewer, reportSheet }) {
+    Object.assign(this, { contest, seasonMenu, viewer, reportSheet });
     this.votes = new Votes(contest);
     seasonMenu.menu.addEventListener('viewshown', ({ detail }) => {
       if (detail === 'votes') this.prepare();
@@ -37,16 +36,7 @@ export class Voting {
       event.preventDefault();
       this.send({ stars: this.chosenStars });
     };
-    byId('report-tifo').onclick = () => openSheet(this.report);
-    byId('send-report').onclick = () => {
-      this.report.close();
-      this.send({ isReport: true });
-    };
-    for (const button of all('[data-close-sheet]', this.report)) {
-      button.onclick = () => this.report.close();
-    }
-    // Escape closes the sheet only.
-    this.report.onkeydown = (event) => event.stopPropagation();
+    byId('start-votes').onclick = () => this.start();
     contest.addEventListener('change', () => this.showSummary());
     onLanguageChange(() => this.showSummary());
     setInterval(() => this.showSummary(), MINUTE / 2);
@@ -70,11 +60,12 @@ export class Voting {
   }
 
   /** Shows one of the messages of the screen: a title, a date and an explanation. */
-  showMessage({ title, date = '', details = '', canRetry = false }) {
+  showMessage({ title, date = '', details = '', canRetry = false, canStart = false }) {
     byId('votes-title').textContent = title;
     byId('votes-date').textContent = date;
     byId('votes-details').textContent = details;
     byId('retry-votes').hidden = !canRetry;
+    byId('start-votes').hidden = !canStart;
   }
 
   /** Goes straight to the next tifo, or says why there is none. */
@@ -104,12 +95,27 @@ export class Voting {
     }
     if (current.tifo) {
       // Else the player has already left this screen.
-      if (this.seasonMenu.isOpen && !byId('votes').hidden) this.start();
+      if (!this.seasonMenu.isOpen || byId('votes').hidden) return;
+      if (current.done) this.start();
+      else this.showRules(current);
       return;
     }
     const date = t('votes.closing', { date: formatMoment(this.contest.week.end) });
-    if (current.done) this.showMessage({ title: t('votes.thanks'), date });
+    if (current.done)
+      this.showMessage({ title: t('votes.thanks'), date, details: t('votes.results') });
     else this.showMessage({ title: t('votes.none'), date, details: t('votes.noneDetails') });
+  }
+
+  /** Before the first mark: what the votes change for the tifo of the player. */
+  showRules({ total }) {
+    let rules = 'votes.waitingDetails';
+    if (this.contest.week.sentAt) rules = total > 1 ? 'votes.rules' : 'votes.oneRule';
+    this.showMessage({
+      title: t(total > 1 ? 'votes.left' : 'votes.oneLeft', { left: total }),
+      date: t('votes.closing', { date: formatMoment(this.contest.week.end) }),
+      details: t(rules, { total, minimum: Math.ceil(total / 2) }),
+      canStart: true,
+    });
   }
 
   showProblem(error) {
@@ -141,11 +147,12 @@ export class Voting {
 
   start() {
     this.viewer.open({
-      titleKey: 'season.votes',
+      title: t('season.votes'),
       form: 'vote-form',
+      onReport: () => this.reportSheet.open('votes', () => this.send({ isReport: true })),
       onClose: () => {
         const { tifo, done } = this.votes.current;
-        if (this.report.open) this.report.close();
+        this.reportSheet.close();
         if (tifo && done) showToast(t('votes.comeBack'));
       },
     });

@@ -77,7 +77,8 @@
   display: none;
 }
 
-#review-state {
+#review-state,
+#review-nickname {
   margin: 0;
   text-align: center;
 }

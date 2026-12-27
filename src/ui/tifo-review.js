@@ -11,8 +11,9 @@ export class TifoReview {
     this.viewer = viewer;
     byId('review-form').onsubmit = (event) => event.preventDefault();
     for (const button of all('[data-decision]')) {
-      button.onclick = () => this.decide(button.dataset.decision);
+      button.onclick = () => this.decide({ decision: button.dataset.decision });
     }
+    byId('replace-nickname').onclick = () => this.decide({ replacesNickname: true });
   }
 
   async start() {
@@ -21,7 +22,7 @@ export class TifoReview {
     this.review = new Review(code);
     try {
       const details = await this.review.read();
-      this.viewer.open({ titleKey: 'review.title', form: 'review-form', onClose: () => {} });
+      this.viewer.open({ title: t('review.title'), form: 'review-form', onClose: () => {} });
       this.show(details);
       await this.viewer.show(details.stadium, () => this.review.readTifo());
     } catch (error) {
@@ -30,21 +31,22 @@ export class TifoReview {
     }
   }
 
-  show({ tifo, reports, decision }) {
+  show({ tifo, reports, decision, nickname }) {
     byId('viewer-name').textContent = t('review.name', { tifo });
     byId('viewer-count').textContent = t(reports > 1 ? 'review.reports' : 'review.oneReport', {
       reports,
     });
     byId('viewer-steps').replaceChildren();
+    byId('review-nickname').textContent = t('review.nickname', { nickname });
     byId('review-state').textContent = t(`review.${decision ?? 'waiting'}`);
     for (const button of all('[data-decision]')) {
       button.disabled = button.dataset.decision === decision;
     }
   }
 
-  async decide(decision) {
+  async decide(change) {
     try {
-      this.show(await this.review.decide(decision));
+      this.show(await this.review.decide(change));
     } catch {
       showToast(t('connection.unreachable'));
     }

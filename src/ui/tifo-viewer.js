@@ -1,5 +1,4 @@
 import { STADIUMS } from '../stadiums/index.js';
-import { t } from '../texts/index.js';
 import { openLayer } from './back-button.js';
 import { byId } from './dom.js';
 
@@ -13,11 +12,13 @@ export class TifoViewer {
   isOpen = false;
   leaveLayer = null;
   onClose = null;
+  onReport = null;
 
   /** `enter` closes the menus and leaves the welcome screen. */
   constructor(game, { enter }) {
     Object.assign(this, { game, enter });
     byId('close-viewer').onclick = () => this.close();
+    byId('report-tifo').onclick = () => this.onReport();
     byId('replay-raise').onclick = () => game.raiseTifo('lr');
     // The views and the joystick stay above the panel, whatever its height.
     new ResizeObserver(() => {
@@ -27,17 +28,23 @@ export class TifoViewer {
     }).observe(this.bottom);
   }
 
-  /** `form`: id of the part of the panel to show. `onClose` is called however it is closed. */
-  open({ titleKey, form, onClose }) {
+  setTitle(title) {
+    this.top.querySelector('h2').textContent = title;
+  }
+
+  /**
+   * `form`: id of the part of the panel to show. `onClose` is called however it is closed. Without
+   * `onReport`, nothing can be reported.
+   */
+  open({ title, form, onClose, onReport = null }) {
     this.enter();
     this.isOpen = true;
     this.onClose = onClose;
-    const title = this.top.querySelector('h2');
-    title.dataset.text = titleKey;
-    title.textContent = t(titleKey);
+    this.onReport = onReport;
+    this.setTitle(title);
     for (const element of this.bottom.querySelectorAll('form'))
       element.hidden = element.id !== form;
-    byId('report-tifo').hidden = form !== 'vote-form';
+    byId('report-tifo').hidden = !onReport;
     this.top.hidden = false;
     this.bottom.hidden = false;
     document.body.classList.add('is-viewing');

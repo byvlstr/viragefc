@@ -7,6 +7,7 @@ const VIEWS = {
   connection: 'open-connection',
   weekly: 'open-weekly',
   votes: 'open-votes',
+  ranking: 'open-ranking',
   card: 'open-card',
   /** Shown after the creation of a card. */
   newCard: null,

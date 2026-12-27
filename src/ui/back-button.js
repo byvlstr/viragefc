@@ -52,7 +52,8 @@ export function setUpBackButton() {
     if (isMoving) {
       isMoving = false;
     } else {
-      while (layers.length > historyDepth()) layers.pop().close();
+      // Closing a panel can open the one it came from, which stays.
+      for (const layer of layers.splice(historyDepth()).reverse()) layer.close();
     }
     matchHistoryLater();
   });

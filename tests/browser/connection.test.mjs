@@ -22,6 +22,9 @@ let photo;
 let toMark;
 let marks;
 let review;
+/** Answer of the ranking, and the tifos reported from it. */
+let ranking;
+let rankingReports;
 
 async function answer({ method, url, headers }, body) {
   const path = new URL(url, 'http://localhost').pathname;
@@ -47,13 +50,23 @@ async function answer({ method, url, headers }, body) {
     const tifo = done < toMark.length ? 100 + done : null;
     return [200, JSON.stringify({ done, total: toMark.length, tifo, stadium: 'angers' })];
   }
+  if (path === '/api/ranking') return [200, JSON.stringify(ranking)];
+  if (path === '/api/ranking/photo') return [404, '{"error":"photo"}'];
+  if (path === '/api/ranking/tifo') return [200, toMark[0], 'application/octet-stream'];
+  if (path === '/api/ranking/report') {
+    rankingReports.push(JSON.parse(body));
+    return [200, '{}'];
+  }
   if (path === '/api/vote/tifo') return [200, toMark[marks.length], 'application/octet-stream'];
   if (path.startsWith('/api/review') && headers.authorization !== `Bearer ${CODE}`) {
     return [401, '{"error":"code"}'];
   }
   if (path === '/api/review/tifo') return [200, toMark[0], 'application/octet-stream'];
   if (path === '/api/review') {
-    if (method === 'PUT') Object.assign(review, JSON.parse(body));
+    if (method === 'PUT') {
+      const { replacesNickname, ...change } = JSON.parse(body);
+      Object.assign(review, replacesNickname ? { nickname: 'Supporter 9' } : change);
+    }
     return [200, JSON.stringify(review)];
   }
   if (path === '/api/card/photo') {
@@ -85,7 +98,9 @@ beforeEach(() => {
   photo = null;
   toMark = [];
   marks = [];
-  review = { tifo: 100, stadium: 'angers', decision: null, reports: 3 };
+  ranking = { week: null, season: null, mine: null };
+  rankingReports = [];
+  review = { tifo: 100, stadium: 'angers', decision: null, nickname: 'Red Kop', reports: 3 };
   const match = { id: 1, league: 'FL1', home: 'Angers SCO', away: 'Lille OSC', stadium: 'angers' };
   const kickOff = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
   week = { name: '2026-12-22', match: { ...match, kickOff }, sentAt: null };
@@ -408,6 +423,7 @@ test('the tifos of the others are marked, in several times, from every view', as
 
   week.match.kickOff = new Date(Date.now() - 1000).toISOString();
   week.votes = { done: 0, total: 3 };
+  week.sentAt = new Date().toISOString();
   await page.reload();
   await waitUntilLoaded(page);
   await page.click('#intro [data-open-season]');
@@ -415,6 +431,9 @@ test('the tifos of the others are marked, in several times, from every view', as
     () => document.getElementById('votes-summary').textContent === '3 tifos à noter',
   );
   await page.click('#open-votes');
+  await page.waitForSelector('#start-votes', { state: 'visible' });
+  assert.match(await page.textContent('#votes-details'), /au moins 2 sur 3/);
+  await page.click('#start-votes');
   await waitForTifo(page, 0x0000ff);
   assert.equal(await page.textContent('#viewer-count'), '1 sur 3');
   assert.ok(await page.isDisabled('#send-vote'));
@@ -474,6 +493,136 @@ test('without another tifo, the votes say so', async () => {
   assert.ok(await page.isHidden('#viewer-bottom'));
 });
 
+const PLAYERS = ['Red Kop', 'La Doublure', 'Gone du 69', 'Kutte'];
+/** Results of a week, whose third tifo is the one of the player. */
+function giveResults(state = 'ranked') {
+  const isRanked = state === 'ranked';
+  const list = PLAYERS.map((nickname, index) => ({
+    rank: index + 1,
+    nickname,
+    stadium: 'lyon',
+    points: 90 - 10 * index,
+    isMine: index === 2,
+  })).filter(({ isMine }) => isRanked || !isMine);
+  week.lastResult = '2026-12-15';
+  week.end = '2026-12-22T19:00:00.000Z';
+  ranking = {
+    week: {
+      name: '2026-12-15',
+      home: 'Angers',
+      away: 'Nantes',
+      list: list.map((line, index) => ({
+        ...line,
+        tifo: index + 1,
+        marks: 4,
+        average: 4.5,
+        played: 'angers',
+        hasPhoto: false,
+      })),
+    },
+    season: { matches: 2, counted: 15, list },
+    mine: {
+      tifo: 3,
+      marks: 4,
+      average: 4,
+      done: isRanked ? 4 : 2,
+      target: 5,
+      minimum: 3,
+      points: isRanked ? 70 : null,
+      hasPhoto: false,
+      state,
+    },
+  };
+}
+
+test('the results show the rank of the player first, then the whole ranking', async () => {
+  giveResults();
+  const page = await openSeason();
+  await page.waitForFunction(
+    () => document.getElementById('ranking-summary').textContent === 'Tes résultats sont là',
+  );
+  await page.click('#open-ranking');
+  await page.waitForSelector('#mine-rank b', { state: 'visible' });
+  assert.equal(await page.textContent('#mine-rank'), '3esur 4');
+  assert.match(await page.textContent('#mine-details'), /4 sur 5.*10 points/);
+  await page.click('#show-ranking');
+  const readNames = () =>
+    page.$$eval('#ranking-list .ranked-name b', (names) => names.map((name) => name.textContent));
+  assert.deepEqual(await readNames(), ['Red Kop', 'La Doublure', 'Toi', 'Kutte']);
+  await page.click('[data-period=season]');
+  assert.match(await page.textContent('#ranking-hint'), /2 matchs.*15 meilleurs/);
+  assert.equal(await page.locator('#ranking-list button').count(), 0);
+
+  // Seen once, the result leaves the place to the ranking.
+  await page.click('#ranking [data-season-back]');
+  assert.match(await page.textContent('#ranking-summary'), /^Résultats mardi/);
+  await page.click('#open-ranking');
+  await page.waitForSelector('#ranking-lists', { state: 'visible' });
+  await page.click('#show-mine');
+  assert.ok(await page.isVisible('#mine-rank'));
+  assert.deepEqual(page.problems, []);
+});
+
+test('a ranked tifo is visited in its stadium, then reported', async () => {
+  giveResults();
+  const page = await openSeason();
+  toMark = await makeTifos(page, ['#0000ff']);
+  const own = await readFirstColor(page);
+  await page.click('#open-ranking');
+  await page.click('#show-ranking');
+  await page.click('#ranking-list li:nth-child(1) button');
+  await waitForTifo(page, 0x0000ff);
+  assert.equal(await page.textContent('#viewer-top h2'), 'Red Kop');
+  assert.equal(await page.textContent('#viewer-count'), '1er de la semaine');
+  assert.ok(await page.isDisabled('#previous-ranked'));
+  const isReady = () => page.waitForFunction(() => !window.virage.ui.ranking.isBusy);
+  await isReady();
+  await page.click('#next-ranked');
+  await isReady();
+  assert.equal(await page.textContent('#viewer-top h2'), 'La Doublure');
+  await page.click('#report-tifo');
+  assert.match(await page.textContent('#report-title'), /pseudo/);
+  await page.click('#send-report');
+  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('envoyé'));
+  assert.deepEqual(rankingReports, [{ tifo: 2 }]);
+  await page.click('#next-ranked');
+  await isReady();
+  assert.ok(await page.isHidden('#report-tifo'), 'their own');
+
+  // The back button goes back to the ranking, then to the menu, then to the game.
+  await page.goBack();
+  await page.waitForSelector('#ranking-lists', { state: 'visible' });
+  assert.ok(await page.isHidden('#viewer-top'));
+  assert.equal(await readFirstColor(page), own);
+  await page.waitForFunction(() => history.state?.depth === 2);
+  await page.goBack();
+  await page.waitForSelector('#season-home', { state: 'visible' });
+  await page.waitForFunction(() => history.state?.depth === 1);
+  await page.goBack();
+  await page.waitForSelector('#season-menu', { state: 'hidden' });
+  assert.deepEqual(page.problems, []);
+});
+
+test('a tifo that is not ranked says why, and the first week has no ranking', async () => {
+  giveResults('votes');
+  const page = await openSeason();
+  await page.click('#open-ranking');
+  await page.waitForSelector('#mine-title', { state: 'visible' });
+  assert.equal(await page.textContent('#mine-title'), "Ton tifo n'est pas classé");
+  assert.match(await page.textContent('#mine-details'), /2 sur 5.*au moins 3/);
+  assert.ok(await page.isHidden('#share-result'));
+  assert.ok(await page.isHidden('#mine-rank'));
+
+  week.lastResult = null;
+  ranking = { week: null, season: null, mine: null };
+  const early = await openSeason();
+  await early.click('#open-ranking');
+  await early.waitForFunction(
+    () => document.getElementById('ranking-title').textContent === 'Pas encore de classement',
+  );
+  assert.deepEqual(early.problems, []);
+});
+
 test('the publisher opens a reported tifo with the link of the mail, and decides', async () => {
   const page = await open();
   toMark = await makeTifos(page, ['#0000ff']);
@@ -483,6 +632,11 @@ test('the publisher opens a reported tifo with the link of the mail, and decides
   await waitForTifo(page, 0x0000ff);
   assert.ok(!page.url().includes(CODE));
   assert.equal(await page.textContent('#viewer-count'), '3 signalements');
+  assert.match(await page.textContent('#review-nickname'), /Red Kop/);
+  await page.click('#replace-nickname');
+  await page.waitForFunction(() =>
+    document.getElementById('review-nickname').textContent.includes('Supporter 9'),
+  );
   assert.ok(await page.isHidden('#vote-form'));
   await page.click('[data-decision=removed]');
   await page.waitForFunction(() =>

@@ -11,6 +11,8 @@ import { byId, showToast } from './ui/dom.js';
 import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
+import { RankingView } from './ui/ranking-view.js';
+import { ReportSheet } from './ui/report-sheet.js';
 import { SeasonMenu } from './ui/season-menu.js';
 import { SeatCard } from './ui/seat-card.js';
 import { SoundMenu } from './ui/sound-menu.js';
@@ -81,7 +83,9 @@ function setUpInterface(game) {
       enter();
     },
   });
-  const voting = new Voting({ contest, seasonMenu, viewer });
+  const reportSheet = new ReportSheet();
+  const voting = new Voting({ contest, seasonMenu, viewer, reportSheet });
+  const ranking = new RankingView({ contest, seasonMenu, viewer, reportSheet });
   const review = new TifoReview(viewer);
   game.addEventListener('goal', () => showToast(t('goal')));
 
@@ -135,6 +139,7 @@ function setUpInterface(game) {
     weeklyTifo,
     invitation,
     voting,
+    ranking,
     review,
   };
 }

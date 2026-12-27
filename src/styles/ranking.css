@@ -1,0 +1,223 @@
+/* Results of the week and of the season. */
+
+#ranking-summary.is-waiting {
+  color: var(--logo-yellow);
+}
+
+#ranking p {
+  margin: 0;
+}
+
+#ranking p:empty {
+  display: none;
+}
+
+#ranking-message,
+#ranking-mine,
+#ranking-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#ranking [hidden] {
+  display: none;
+}
+
+#ranking .weekly-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+#mine-picture {
+  width: 100%;
+  border-radius: 8px;
+}
+
+#mine-rank {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #c9ced6;
+  font-size: 22px;
+}
+
+#mine-rank b {
+  color: #fff;
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#ranking sup {
+  font-size: 0.45em;
+  line-height: 0;
+}
+
+.facts {
+  display: flex;
+  gap: 8px;
+}
+
+.facts div {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.facts b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.facts div > span {
+  color: #c9ced6;
+  font-size: 14px;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.star {
+  width: 0.8em;
+  height: 0.8em;
+  fill: var(--logo-yellow);
+}
+
+#ranking-periods button {
+  flex: 1;
+}
+
+#ranking-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 6px;
+  background: #30353d;
+  text-align: left;
+}
+
+button.ranked:hover {
+  background: #3d434d;
+}
+
+.ranked-place {
+  flex: none;
+  min-width: 24px;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ranked-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranked-name > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranked-name b,
+.ranked-score b {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ranked-name span,
+.ranked-score .stars {
+  color: #c9ced6;
+  font-size: 14px;
+}
+
+.ranked-score {
+  flex: none;
+  display: grid;
+  justify-items: end;
+}
+
+.ranked img {
+  flex: none;
+  width: 66px;
+  height: 42px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ranked.is-first {
+  flex-wrap: wrap;
+  overflow: hidden;
+  padding: 0 12px 8px 8px;
+}
+
+.ranked.is-first img {
+  width: calc(100% + 20px);
+  height: auto;
+  margin: 0 -12px 0 -8px;
+  border-radius: 0;
+}
+
+.ranked.is-first .ranked-place {
+  color: var(--logo-yellow);
+}
+
+/* The line of the player stays in sight, wherever it is in the list. */
+.has-mine {
+  position: sticky;
+  z-index: 1;
+  /* Over the margin of the menu, where the other lines would show. */
+  top: -14px;
+  bottom: -14px;
+}
+
+.ranked.is-mine,
+button.ranked.is-mine:hover {
+  background: var(--logo-yellow);
+  color: #15181d;
+}
+
+.ranked.is-mine .ranked-place,
+.ranked.is-mine .ranked-name span,
+.ranked.is-mine .stars {
+  color: inherit;
+}
+
+.ranked.is-mine .star {
+  fill: currentColor;
+}
+
+.ranked-steps {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ranked-steps .text-button {
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ranked-steps .text-button:disabled {
+  opacity: 0.35;
+}

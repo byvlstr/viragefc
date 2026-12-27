@@ -18,7 +18,7 @@ export async function unpack(blob) {
 
 /** The match of the week and the tifo of the player. Sends `change` when they change. */
 export class Contest extends EventTarget {
-  /** { name, end, match, sentAt, votes: { done, total } or null }, see the server. null until it has answered. */
+  /** { name, end, match, sentAt, votes: { done, total } or null, lastResult }, see the server. null until it has answered. */
   week = null;
   hasFailed = false;
   fetchedAt = 0;

@@ -242,12 +242,12 @@
             /></svg
           ><span><b data-text="season.votes"></b><span id="votes-summary"></span></span>
         </button>
-        <button class="option" disabled>
+        <button class="option" id="open-ranking">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
             /></svg
-          ><span><b data-text="season.ranking"></b><span data-text="season.soon"></span></span>
+          ><span><b data-text="season.ranking"></b><span id="ranking-summary"></span></span>
         </button>
         <button class="option" id="open-card">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg
@@ -340,6 +340,7 @@
         ><span data-text="connection.stadium"></span
         ><select id="card-stadium"></select
       ></label>
+      <p class="hint" data-text="connection.public"></p>
       <button class="primary-button red" data-text="connection.create"></button>
     </form>
     <p id="connection-error" role="alert" hidden></p>
@@ -390,7 +391,44 @@
       <p id="votes-date"></p>
       <p class="hint" id="votes-details"></p>
     </div>
+    <button class="primary-button red" id="start-votes" data-text="votes.start" hidden></button>
     <button class="button" id="retry-votes" data-text="weekly.retry" hidden></button>
+  </div>
+  <div class="season-view" id="ranking" hidden>
+    <div class="panel-header">
+      <button class="icon-button" data-season-back data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="season.ranking"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div id="ranking-message" role="status">
+      <p class="weekly-title" id="ranking-title"></p>
+      <p class="hint" id="ranking-details"></p>
+      <button class="button" id="retry-ranking" data-text="weekly.retry" hidden></button>
+    </div>
+    <div id="ranking-mine" hidden>
+      <p class="hint" id="mine-match"></p>
+      <img id="mine-picture" alt="" hidden />
+      <p class="weekly-title" id="mine-title"></p>
+      <div id="mine-rank"></div>
+      <div class="facts" id="mine-facts"></div>
+      <p id="mine-details"></p>
+      <button class="primary-button red" id="show-ranking" data-text="ranking.show"></button>
+      <button class="button" id="share-result" data-text="ranking.share"></button>
+    </div>
+    <div id="ranking-lists" hidden>
+      <div class="segmented" id="ranking-periods">
+        <button data-period="week" data-text="ranking.week"></button>
+        <button data-period="season" data-text="ranking.seasonTab"></button>
+      </div>
+      <p class="hint" id="ranking-hint"></p>
+      <p id="ranking-none" data-text="ranking.none" hidden></p>
+      <ol id="ranking-list"></ol>
+      <button class="text-button" id="show-mine" data-text="ranking.mine"></button>
+    </div>
   </div>
   <div class="season-view" id="newCard" hidden>
     <div class="panel-header">
@@ -533,7 +571,7 @@
 
 <header id="viewer-top" hidden>
   <div class="panel-header">
-    <h2 data-text="season.votes"></h2>
+    <h2></h2>
     <button class="icon-button" id="close-viewer" data-label="common.close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
@@ -585,6 +623,7 @@
   </form>
   <form id="review-form" hidden>
     <p id="review-state"></p>
+    <p id="review-nickname"></p>
     <div class="two-columns">
       <button class="button" type="button" data-decision="kept" data-text="review.keep"></button>
       <button
@@ -594,6 +633,29 @@
         data-text="review.remove"
       ></button>
     </div>
+    <button
+      class="button"
+      type="button"
+      id="replace-nickname"
+      data-text="review.replaceNickname"
+    ></button>
+  </form>
+  <form id="ranking-form" hidden>
+    <div class="facts" id="ranked-facts"></div>
+    <div class="ranked-steps">
+      <button
+        class="text-button"
+        type="button"
+        id="previous-ranked"
+        data-text="ranking.previous"
+      ></button>
+      <button
+        class="text-button"
+        type="button"
+        id="next-ranked"
+        data-text="ranking.following"
+      ></button>
+    </div>
   </form>
   <div class="viewer-links">
     <button class="text-button" id="replay-raise" data-text="votes.replay"></button>
@@ -601,9 +663,9 @@
   </div>
 </section>
 <dialog class="sheet" id="report-sheet" aria-labelledby="report-title">
-  <h2 id="report-title" data-text="votes.reportTitle"></h2>
-  <p data-text="votes.reportReasons"></p>
-  <p class="hint" data-text="votes.reportDetails"></p>
+  <h2 id="report-title"></h2>
+  <p id="report-reasons"></p>
+  <p class="hint" id="report-details"></p>
   <button class="primary-button red" id="send-report" data-text="votes.report"></button>
   <button class="button" data-close-sheet data-text="common.cancel"></button>
 </dialog>

@@ -46,7 +46,7 @@ export class Review {
     this.code = code;
   }
 
-  /** { tifo, stadium, decision, reports } */
+  /** { tifo, stadium, nickname, decision, reports } */
   read() {
     return callServer('review', { cardCode: this.code });
   }
@@ -57,8 +57,8 @@ export class Review {
     );
   }
 
-  /** `decision`: 'kept' or 'removed'. */
-  decide(decision) {
-    return callServer('review', { method: 'PUT', cardCode: this.code, body: { decision } });
+  /** `body`: { decision: 'kept' or 'removed' }, or { replacesNickname: true }. */
+  decide(body) {
+    return callServer('review', { method: 'PUT', cardCode: this.code, body });
   }
 }
