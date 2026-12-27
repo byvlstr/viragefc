@@ -236,8 +236,7 @@ export class Game extends EventTarget {
     const viewerSeat = this.animation.viewerSeat.value;
     viewerSeat.set(0, -99, 0);
     bannerCloths.hideSide(-1);
-    if (view === 'pitch' && this.guestSide === null) this.rig.showPitch(stadium.homeSide);
-    else if (view === 'pitch') this.rig.showWholeSide(this.guestSide, this.world.pitch);
+    if (view === 'pitch') this.rig.showPitch(this.guestSide ?? stadium.homeSide);
     if (view === 'drone') this.rig.showDrone(stadium.dronePosition);
     if (view === 'seat') {
       const seat = bowl.seats[seatIndex];

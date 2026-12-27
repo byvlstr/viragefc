@@ -6,12 +6,10 @@ const EYE_HEIGHT = 1.75;
 const SEATED_EYE_HEIGHT = 1.32;
 const WALK_SPEED = 3.4;
 const RUN_SPEED = 7.5;
-/** Metres from the centre spot: further, the net of the goal hides the view. */
-const IN_FRONT_OF_GOAL = 48;
 /** Point that the drone looks at when it arrives. */
 const DRONE_TARGET = new THREE.Vector3(0, 4, -8);
 /** Field of view of each view, in degrees. */
-const FIELD_OF_VIEW = { pitch: 62, widePitch: 74, drone: 46, seat: 60 };
+const FIELD_OF_VIEW = { pitch: 62, drone: 46, seat: 60 };
 /** Direction of each side seen from the centre spot. */
 const YAW_TO_SIDE = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
 
@@ -58,25 +56,13 @@ export class CameraRig {
     return this.flight !== null;
   }
 
-  showPitch(homeSide) {
+  /** From the centre spot, towards a side. */
+  showPitch(side) {
     this.view = 'pitch';
     this.position.set(0, EYE_HEIGHT, 0);
-    this.yaw = YAW_TO_SIDE[homeSide];
+    this.yaw = YAW_TO_SIDE[side];
     this.pitch = 0.2;
     this.viewport.setFieldOfView(FIELD_OF_VIEW.pitch);
-    this.flyTo(this.position, this);
-  }
-
-  /** Same, but far enough to see a whole stand: on a narrow screen, from the end of the pitch. */
-  showWholeSide(side, { walkX, walkZ }) {
-    this.showPitch(side);
-    const { width, height } = this.viewport.size;
-    const isNarrow = width < height;
-    const furthest = Math.min(IN_FRONT_OF_GOAL, (side % 2 ? walkX : walkZ) * 0.9);
-    const distance = furthest * (isNarrow ? 1 : 0.4);
-    this.position.set(Math.sin(this.yaw) * distance, EYE_HEIGHT, Math.cos(this.yaw) * distance);
-    this.pitch = isNarrow ? 0.1 : 0.16;
-    if (isNarrow) this.viewport.setFieldOfView(FIELD_OF_VIEW.widePitch);
     this.flyTo(this.position, this);
   }
 

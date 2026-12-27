@@ -438,6 +438,8 @@ test('the tifos of the others are marked, in several times, from every view', as
   await page.click('#start-votes');
   await waitForTifo(page, 0x0000ff);
   assert.equal(await page.textContent('#viewer-count'), '1 sur 3');
+  const { x, z } = await page.evaluate(() => window.virage.game.rig.position);
+  assert.deepEqual([x, z], [0, 0], 'from the centre of the pitch');
   assert.ok(await page.isDisabled('#send-vote'));
   for (const view of ['drone', 'seat', 'pitch']) {
     await page.click(`[data-view=${view}]`);
