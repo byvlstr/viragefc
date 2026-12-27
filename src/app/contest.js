@@ -10,7 +10,7 @@ async function pack(text) {
   return new Response(stream).blob();
 }
 
-async function unpack(blob) {
+export async function unpack(blob) {
   const [first, second] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
   if (first !== 0x1f || second !== 0x8b) return blob.text();
   return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -18,10 +18,12 @@ async function unpack(blob) {
 
 /** The match of the week and the tifo of the player. Sends `change` when they change. */
 export class Contest extends EventTarget {
-  /** { name, end, match, sentAt }, see the server. null until it has answered. */
+  /** { name, end, match, sentAt, votes: { done, total } or null }, see the server. null until it has answered. */
   week = null;
   hasFailed = false;
   fetchedAt = 0;
+  /** Promise of the last request. */
+  refreshing = null;
   /** Clock of the server less the one of the device, which can be wrong. */
   clockError = 0;
 
@@ -50,9 +52,15 @@ export class Contest extends EventTarget {
     return this.timeLeft > 0;
   }
 
-  async refresh() {
-    if (Date.now() - this.fetchedAt < FRESHNESS) return;
-    this.fetchedAt = Date.now();
+  refresh() {
+    if (Date.now() - this.fetchedAt >= FRESHNESS) {
+      this.fetchedAt = Date.now();
+      this.refreshing = this.fetchWeek();
+    }
+    return this.refreshing;
+  }
+
+  async fetchWeek() {
     try {
       this.week = await callServer('week', { cardCode: this.cardCode });
       this.clockError = Date.parse(this.week.now) - Date.now();
@@ -61,6 +69,13 @@ export class Contest extends EventTarget {
       this.hasFailed = true;
       this.fetchedAt = 0;
     }
+    this.dispatchEvent(new Event('change'));
+  }
+
+  /** Counts the marks without asking the week again. */
+  keepVotes({ done, total }) {
+    if (!this.week) return;
+    this.week.votes = { done, total };
     this.dispatchEvent(new Event('change'));
   }
 

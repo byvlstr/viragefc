@@ -235,12 +235,12 @@
             <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
           ><span><b data-text="season.tifo"></b><span id="weekly-summary"></span></span>
         </button>
-        <button class="option" disabled>
+        <button class="option" id="open-votes">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"
             /></svg
-          ><span><b data-text="season.votes"></b><span data-text="season.soon"></span></span>
+          ><span><b data-text="season.votes"></b><span id="votes-summary"></span></span>
         </button>
         <button class="option" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -374,6 +374,23 @@
       <button class="primary-button red" id="compose-weekly"></button>
       <p class="hint" id="weekly-votes" data-text="weekly.votes" hidden></p>
     </div>
+  </div>
+  <div class="season-view" id="votes" hidden>
+    <div class="panel-header">
+      <button class="icon-button" data-season-back data-label="common.back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <h2 data-text="season.votes"></h2>
+      <button class="icon-button" data-season-close data-label="common.close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="season-view" role="status">
+      <p class="weekly-title" id="votes-title"></p>
+      <p id="votes-date"></p>
+      <p class="hint" id="votes-details"></p>
+    </div>
+    <button class="button" id="retry-votes" data-text="weekly.retry" hidden></button>
   </div>
   <div class="season-view" id="newCard" hidden>
     <div class="panel-header">
@@ -512,6 +529,83 @@
     <h3 data-text="legal.sameAuthor"></h3>
     <p data-text="legal.sameAuthorText"></p>
   </div>
+</dialog>
+
+<header id="viewer-top" hidden>
+  <div class="panel-header">
+    <h2 data-text="season.votes"></h2>
+    <button class="icon-button" id="close-viewer" data-label="common.close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <p class="viewer-line"><span id="viewer-name"></span><span id="viewer-count"></span></p>
+  <div id="viewer-steps" aria-hidden="true"></div>
+</header>
+<section id="viewer-bottom" hidden>
+  <form id="vote-form">
+    <fieldset id="vote-stars">
+      <legend data-text="votes.question"></legend>
+      <label
+        ><input type="radio" name="stars" value="1" data-label="votes.star1" /><svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+      ></label>
+      <label
+        ><input type="radio" name="stars" value="2" data-label="votes.star2" /><svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+      ></label>
+      <label
+        ><input type="radio" name="stars" value="3" data-label="votes.star3" /><svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+      ></label>
+      <label
+        ><input type="radio" name="stars" value="4" data-label="votes.star4" /><svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+      ></label>
+      <label
+        ><input type="radio" name="stars" value="5" data-label="votes.star5" /><svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" /></svg
+      ></label>
+    </fieldset>
+    <button class="primary-button red" id="send-vote" data-text="votes.confirm" disabled></button>
+  </form>
+  <form id="review-form" hidden>
+    <p id="review-state"></p>
+    <div class="two-columns">
+      <button class="button" type="button" data-decision="kept" data-text="review.keep"></button>
+      <button
+        class="primary-button red"
+        type="button"
+        data-decision="removed"
+        data-text="review.remove"
+      ></button>
+    </div>
+  </form>
+  <div class="viewer-links">
+    <button class="text-button" id="replay-raise" data-text="votes.replay"></button>
+    <button class="text-button" id="report-tifo" data-text="votes.report"></button>
+  </div>
+</section>
+<dialog class="sheet" id="report-sheet" aria-labelledby="report-title">
+  <h2 id="report-title" data-text="votes.reportTitle"></h2>
+  <p data-text="votes.reportReasons"></p>
+  <p class="hint" data-text="votes.reportDetails"></p>
+  <button class="primary-button red" id="send-report" data-text="votes.report"></button>
+  <button class="button" data-close-sheet data-text="common.cancel"></button>
 </dialog>
 
 <section id="film" role="dialog" data-label="film.title" hidden>

@@ -1,15 +1,7 @@
 import { Installation } from '../app/installation.js';
 import { formatCode, readCode } from '../app/supporter.js';
 import { t } from '../texts/index.js';
-import { openLayer } from './back-button.js';
-import { all, byId, showToast } from './dom.js';
-
-/** Opens a sheet at the bottom of the screen, that the back button and a click beside it close. */
-function openSheet(dialog) {
-  dialog.showModal();
-  const leave = openLayer(() => dialog.close());
-  dialog.addEventListener('close', leave, { once: true });
-}
+import { all, byId, openSheet, showToast } from './dom.js';
 
 /** Invites players to install the game: welcome screen, new card, and season menu. */
 export class InstallInvitation {

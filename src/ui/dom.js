@@ -1,3 +1,5 @@
+import { openLayer } from './back-button.js';
+
 export const byId = (id) => document.getElementById(id);
 export const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -24,4 +26,11 @@ export function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.hidden = true;
   }, TOAST_DURATION);
+}
+
+/** Opens a sheet at the bottom of the screen, that the back button also closes. */
+export function openSheet(dialog) {
+  dialog.showModal();
+  const leave = openLayer(() => dialog.close());
+  dialog.addEventListener('close', leave, { once: true });
 }

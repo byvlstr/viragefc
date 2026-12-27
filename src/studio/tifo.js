@@ -114,6 +114,17 @@ export class Tifo {
     this.showAll();
   }
 
+  /** Side with the most to see: the home stand, unless another one holds much more. */
+  get mainSide() {
+    const { homeSide } = this.stadium;
+    const counts = ALL_SIDES.map((side) => (this.banners.has(side) ? 1500 : 0));
+    this.bowl.seats.forEach(({ side }, index) => {
+      if (this.colors[index] !== NO_SHEET) counts[side]++;
+    });
+    const best = counts.indexOf(Math.max(...counts));
+    return counts[homeSide] >= counts[best] / 3 ? homeSide : best;
+  }
+
   /* ---- Banners ---- */
 
   setBanner(zone, tier, src, size) {

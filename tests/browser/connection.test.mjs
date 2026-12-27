@@ -18,6 +18,10 @@ let isServerDown;
 let week;
 let sentTifo;
 let photo;
+/** Files of the tifos to mark, what was answered, and the reported tifo of the publisher. */
+let toMark;
+let marks;
+let review;
 
 async function answer({ method, url, headers }, body) {
   const path = new URL(url, 'http://localhost').pathname;
@@ -36,6 +40,21 @@ async function answer({ method, url, headers }, body) {
     sentTifo = body;
     week.sentAt = new Date().toISOString();
     return [200, JSON.stringify({ sentAt: week.sentAt })];
+  }
+  if (path === '/api/vote') {
+    if (method === 'PUT') marks.push(JSON.parse(body));
+    const done = marks.length;
+    const tifo = done < toMark.length ? 100 + done : null;
+    return [200, JSON.stringify({ done, total: toMark.length, tifo, stadium: 'angers' })];
+  }
+  if (path === '/api/vote/tifo') return [200, toMark[marks.length], 'application/octet-stream'];
+  if (path.startsWith('/api/review') && headers.authorization !== `Bearer ${CODE}`) {
+    return [401, '{"error":"code"}'];
+  }
+  if (path === '/api/review/tifo') return [200, toMark[0], 'application/octet-stream'];
+  if (path === '/api/review') {
+    if (method === 'PUT') Object.assign(review, JSON.parse(body));
+    return [200, JSON.stringify(review)];
   }
   if (path === '/api/card/photo') {
     if (method === 'GET') return [200, photo, 'image/jpeg'];
@@ -64,6 +83,9 @@ beforeEach(() => {
   cards = new Map();
   isServerDown = false;
   photo = null;
+  toMark = [];
+  marks = [];
+  review = { tifo: 100, stadium: 'angers', decision: null, reports: 3 };
   const match = { id: 1, league: 'FL1', home: 'Angers SCO', away: 'Lille OSC', stadium: 'angers' };
   const kickOff = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
   week = { name: '2026-12-22', match: { ...match, kickOff }, sentAt: null };
@@ -348,6 +370,128 @@ test('the tifo of the week and the one of the creation mode are kept apart', asy
   await openSeasonMenu();
   await edit();
   assert.equal(await readColor(), 0x0000ff, 'the last one sent wins');
+  assert.deepEqual(page.problems, []);
+});
+
+/** Files of tifos of one colour, made by the game. */
+const makeTifos = (page, colors) =>
+  page.evaluate((list) => {
+    const { tifo } = window.virage.game.world;
+    const former = tifo.toJSON();
+    const files = list.map((color) => {
+      const settings = { zone: 'all', tier: 'all', colors: [color, color, color] };
+      tifo.apply({ pattern: 'solid', ...settings });
+      return tifo.toJSON();
+    });
+    tifo.load(JSON.parse(former));
+    return files;
+  }, colors);
+const readFirstColor = (page) => page.evaluate(() => window.virage.game.world.tifo.colors[0]);
+const waitForTifo = (page, color) =>
+  page.waitForFunction((value) => {
+    const { game, ui } = window.virage;
+    return !ui.voting.isBusy && game.world.tifo.colors[0] === value;
+  }, color);
+
+test('the tifos of the others are marked, in several times, from every view', async () => {
+  const page = await openSeason();
+  await page.waitForFunction(() =>
+    document.getElementById('votes-summary').textContent.includes("coup d'envoi"),
+  );
+  await page.click('#open-votes');
+  await page.waitForFunction(() => document.getElementById('votes-date').textContent);
+  assert.match(await page.textContent('#votes-title'), /ouvrent au coup d'envoi/);
+  await page.click('#votes [data-season-close]');
+  await page.click('#enter-pitch');
+  const own = await readFirstColor(page);
+  toMark = await makeTifos(page, ['#0000ff', '#00ff00', '#ff0000']);
+
+  week.match.kickOff = new Date(Date.now() - 1000).toISOString();
+  week.votes = { done: 0, total: 3 };
+  await page.reload();
+  await waitUntilLoaded(page);
+  await page.click('#intro [data-open-season]');
+  await page.waitForFunction(
+    () => document.getElementById('votes-summary').textContent === '3 tifos à noter',
+  );
+  await page.click('#open-votes');
+  await waitForTifo(page, 0x0000ff);
+  assert.equal(await page.textContent('#viewer-count'), '1 sur 3');
+  assert.ok(await page.isDisabled('#send-vote'));
+  for (const view of ['drone', 'seat', 'pitch']) {
+    await page.click(`[data-view=${view}]`);
+    assert.equal(await page.evaluate(() => window.virage.game.rig.view), view);
+  }
+  await page.check('#vote-stars input[value="4"]', { force: true });
+  assert.equal(await page.locator('#vote-stars .is-on').count(), 4);
+  await page.click('#send-vote');
+  await waitForTifo(page, 0x00ff00);
+  assert.equal(await page.textContent('#viewer-count'), '2 sur 3');
+  assert.equal(await page.locator('#vote-stars .is-on').count(), 0);
+
+  // The back button leaves, and the player finds their own tifo again.
+  await page.goBack();
+  await page.waitForSelector('#viewer-top', { state: 'hidden' });
+  assert.equal(await readFirstColor(page), own);
+  assert.match(await page.textContent('#toast'), /plus tard/);
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.equal(await readFirstColor(page), own, 'the tifo of someone else is not kept');
+
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-votes');
+  await waitForTifo(page, 0x00ff00);
+  await page.click('#report-tifo');
+  await page.click('#report-sheet .button');
+  assert.equal(marks.length, 1, 'changed their mind');
+  await page.click('#report-tifo');
+  await page.click('#send-report');
+  await waitForTifo(page, 0xff0000);
+  await page.check('#vote-stars input[value="1"]', { force: true });
+  await page.click('#send-vote');
+  await page.waitForFunction(() =>
+    document.getElementById('votes-title').textContent.includes('Merci'),
+  );
+  assert.ok(await page.isHidden('#viewer-bottom'));
+  assert.deepEqual(marks, [
+    { tifo: 100, stars: 4 },
+    { tifo: 101, isReport: true },
+    { tifo: 102, stars: 1 },
+  ]);
+  await page.click('#votes [data-season-back]');
+  assert.equal(await page.textContent('#votes-summary'), 'Tes votes sont faits');
+  assert.deepEqual(page.problems, []);
+});
+
+test('without another tifo, the votes say so', async () => {
+  week.match.kickOff = new Date(Date.now() - 1000).toISOString();
+  week.votes = { done: 0, total: 0 };
+  const page = await openSeason();
+  await page.click('#open-votes');
+  await page.waitForFunction(
+    () => document.getElementById('votes-title').textContent === 'Aucun tifo à noter',
+  );
+  assert.ok(await page.isHidden('#viewer-bottom'));
+});
+
+test('the publisher opens a reported tifo with the link of the mail, and decides', async () => {
+  const page = await open();
+  toMark = await makeTifos(page, ['#0000ff']);
+  await page.goto('about:blank');
+  await page.goto(`${address}?q=low&fix=1&dpr=0.1&ff=1#signalement=${CODE}`);
+  await waitUntilLoaded(page);
+  await waitForTifo(page, 0x0000ff);
+  assert.ok(!page.url().includes(CODE));
+  assert.equal(await page.textContent('#viewer-count'), '3 signalements');
+  assert.ok(await page.isHidden('#vote-form'));
+  await page.click('[data-decision=removed]');
+  await page.waitForFunction(() =>
+    document.getElementById('review-state').textContent.includes('retiré'),
+  );
+  assert.equal(review.decision, 'removed');
+  await page.click('[data-decision=kept]');
+  await page.waitForSelector('[data-decision=kept]:disabled');
+  assert.equal(review.decision, 'kept');
   assert.deepEqual(page.problems, []);
 });
 

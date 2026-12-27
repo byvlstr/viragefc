@@ -187,6 +187,28 @@
   bottom: max(6vh, 24px, env(safe-area-inset-bottom, 0px));
 }
 
+#votes-summary.is-waiting {
+  color: var(--logo-yellow);
+}
+
+#votes p {
+  margin: 0;
+}
+
+#votes .weekly-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+#votes p:empty {
+  display: none;
+}
+
+#votes-date::first-letter {
+  text-transform: uppercase;
+}
+
 /* Match of the week. */
 #weekly-match,
 #weekly-break,

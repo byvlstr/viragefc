@@ -6,9 +6,9 @@ const CODE = /^[0-9A-HJKMNP-TV-Z]{24}$/;
 const LINK_NAME = 'carte';
 
 /** Finds the code in what was typed, pasted or scanned: a code with spaces or dashes, or a link. */
-export function readCode(text) {
+export function readCode(text, linkName = LINK_NAME) {
   const code = text
-    .split(`#${LINK_NAME}=`)
+    .split(`#${linkName}=`)
     .at(-1)
     .replace(/[\s-]/g, '')
     .toUpperCase()
@@ -26,9 +26,9 @@ export const linkTo = (code) =>
   `${location.origin}${location.pathname}#${LINK_NAME}=${formatCode(code)}`;
 
 /** The code of the link that opened the page, removed from the address and from the history. */
-export function takeCodeFromAddress() {
-  if (!location.hash.startsWith(`#${LINK_NAME}=`)) return null;
-  const code = readCode(location.hash);
+export function takeCodeFromAddress(linkName = LINK_NAME) {
+  if (!location.hash.startsWith(`#${linkName}=`)) return null;
+  const code = readCode(location.hash, linkName);
   history.replaceState(history.state, '', location.pathname + location.search);
   return code;
 }

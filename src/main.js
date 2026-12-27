@@ -17,7 +17,10 @@ import { SoundMenu } from './ui/sound-menu.js';
 import { setUpSettings, startLanguage } from './ui/settings.js';
 import { StadiumPicker } from './ui/stadium-picker.js';
 import { Studio } from './ui/studio.js';
+import { TifoReview } from './ui/tifo-review.js';
+import { TifoViewer } from './ui/tifo-viewer.js';
 import { setUpToolbar } from './ui/toolbar.js';
+import { Voting } from './ui/voting.js';
 import { WeeklyTifo } from './ui/weekly-tifo.js';
 
 const FONTS = ['800 40px "Saira Semi Condensed"', '600 40px "Saira Semi Condensed"'];
@@ -59,8 +62,9 @@ function setUpInterface(game) {
   const supporter = new Supporter();
   const connection = new Connection(game, { seasonMenu, supporter });
   const invitation = new InstallInvitation({ connection, supporter, seasonMenu });
+  const contest = new Contest(supporter);
   const weeklyTifo = new WeeklyTifo(game, {
-    contest: new Contest(supporter),
+    contest,
     supporter,
     seasonMenu,
     studio,
@@ -69,6 +73,16 @@ function setUpInterface(game) {
       enter();
     },
   });
+  const viewer = new TifoViewer(game, {
+    enter: () => {
+      weeklyTifo.stopComposing();
+      studio.close();
+      closeMenus();
+      enter();
+    },
+  });
+  const voting = new Voting({ contest, seasonMenu, viewer });
+  const review = new TifoReview(viewer);
   game.addEventListener('goal', () => showToast(t('goal')));
 
   const canvas = byId('stage');
@@ -111,7 +125,18 @@ function setUpInterface(game) {
     setTimeout(() => studio.raise(), prefersCalm ? 100 : 2300);
   };
   byId('toggle-studio').addEventListener('click', closeMenus);
-  return { studio, picker, soundMenu, seasonMenu, seatCard, connection, weeklyTifo, invitation };
+  return {
+    studio,
+    picker,
+    soundMenu,
+    seasonMenu,
+    seatCard,
+    connection,
+    weeklyTifo,
+    invitation,
+    voting,
+    review,
+  };
 }
 
 /** The tifo texts and the screens are drawn with this font: wait for it, but not for long. */
@@ -135,6 +160,7 @@ async function start() {
   ui.soundMenu.preload();
   ui.connection.start();
   ui.invitation.start();
+  ui.review.start();
   // For the automated tests and the browser console.
   window.virage = { game, ui, takeCardPhoto };
 }

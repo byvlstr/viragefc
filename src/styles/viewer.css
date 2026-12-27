@@ -1,0 +1,210 @@
+/* The tifo of someone else: marks of the week, and review of the reports. */
+
+#viewer-top,
+#viewer-bottom {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  background: #1b1f25;
+}
+
+#viewer-top {
+  top: 0;
+  padding: max(8px, env(safe-area-inset-top, 0px)) var(--gutter-right) 12px var(--gutter-left);
+}
+
+#viewer-top h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+#viewer-top .icon-button {
+  margin-right: -10px;
+}
+
+.viewer-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+#viewer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#viewer-count {
+  flex: none;
+  font-weight: 800;
+}
+
+#viewer-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#viewer-steps:empty {
+  display: none;
+}
+
+#viewer-steps span {
+  flex: 1;
+  height: 5px;
+  border-radius: 2px;
+  background: #4a515d;
+}
+
+#viewer-steps .is-done {
+  background: var(--logo-yellow);
+}
+
+#viewer-bottom {
+  bottom: 0;
+  padding: 12px var(--gutter-right) max(4px, env(safe-area-inset-bottom, 0px)) var(--gutter-left);
+}
+
+#viewer-bottom form {
+  display: grid;
+  gap: 10px;
+}
+
+#viewer-bottom form[hidden] {
+  display: none;
+}
+
+#review-state {
+  margin: 0;
+  text-align: center;
+}
+
+#vote-stars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#vote-stars legend {
+  width: 100%;
+  padding: 0;
+  font-size: 21px;
+  font-weight: 800;
+  text-align: center;
+}
+
+#vote-stars label {
+  position: relative;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+#vote-stars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+#vote-stars svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--logo-yellow);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+#vote-stars .is-on svg {
+  fill: var(--logo-yellow);
+}
+
+#vote-stars input:focus-visible + svg {
+  outline: 2px solid #fff;
+  border-radius: 6px;
+}
+
+.viewer-links {
+  display: flex;
+  justify-content: space-between;
+}
+
+#report-tifo {
+  margin-left: auto;
+}
+
+#report-sheet {
+  text-align: center;
+}
+
+.is-viewing .top-bar,
+.is-viewing #raise,
+.is-viewing #toggle-studio,
+.is-viewing #compose-here {
+  display: none;
+}
+
+.is-viewing .bottom-bar {
+  bottom: calc(var(--viewer-bottom, 200px) + 10px);
+}
+
+body.is-viewing #joystick {
+  bottom: calc(var(--viewer-bottom, 200px) + 72px);
+}
+
+body.is-viewing #seat-card {
+  top: calc(var(--viewer-top, 110px) + 10px);
+}
+
+/* On a wide screen the panel is a box in the corner: it leaves the view free. */
+@media (min-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  #viewer-top,
+  #viewer-bottom {
+    right: auto;
+    left: var(--gutter-left);
+    width: 360px;
+    padding: 14px 16px;
+  }
+  #viewer-top {
+    top: 14px;
+    border-radius: 10px 10px 0 0;
+  }
+  #viewer-bottom {
+    top: calc(14px + var(--viewer-top, 110px));
+    bottom: auto;
+    border-radius: 0 0 10px 10px;
+  }
+  .is-viewing .bottom-bar {
+    left: calc(var(--gutter-left) + 370px);
+    bottom: var(--gutter-bottom);
+  }
+  body.is-viewing #joystick {
+    left: auto;
+    right: calc(var(--gutter-right) + 6px);
+    bottom: calc(var(--gutter-bottom) + 72px);
+  }
+  body.is-viewing #seat-card {
+    top: 14px;
+    left: calc(var(--gutter-left) + 370px);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #viewer-top {
+    padding: 6px 16px 8px;
+  }
+  #viewer-bottom {
+    padding: 4px 16px 0;
+  }
+  #viewer-bottom form {
+    gap: 4px;
+  }
+}

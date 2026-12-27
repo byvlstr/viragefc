@@ -45,6 +45,8 @@ export class Game extends EventTarget {
   lastFrame = performance.now();
   /** Where the tifo of the contest is kept, or null: each stadium then has its own tifo. */
   contestPlace = null;
+  /** Side of the tifo of someone else, while it is shown instead of the one of the player. */
+  guestSide = null;
 
   constructor(canvas) {
     super();
@@ -92,6 +94,7 @@ export class Game extends EventTarget {
     };
     if (this.world) {
       this.saveTifo();
+      this.guestSide = null;
       if (key !== this.world.key) this.contestPlace = null;
       this.world.dispose();
     }
@@ -153,7 +156,35 @@ export class Game extends EventTarget {
   }
 
   saveTifo() {
+    if (this.guestSide !== null) return;
     storage.set(this.tifoPlace, this.world.tifo.toJSON());
+  }
+
+  /** Shows the tifo of someone else. Nothing of it is kept on this device. */
+  showGuestTifo(file) {
+    const { tifo } = this.world;
+    this.saveTifo();
+    if (!tifo.load(file)) throw new Error('Unreadable tifo');
+    tifo.history = [];
+    this.guestSide = tifo.mainSide;
+    this.emit('tifochange');
+  }
+
+  /** Back to the tifo of the player. */
+  hideGuestTifo() {
+    if (this.guestSide === null) return;
+    this.guestSide = null;
+    this.showOwnTifo();
+    if (this.rig.view === 'pitch') this.showView('pitch');
+  }
+
+  showOwnTifo() {
+    const { tifo } = this.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+    this.restoreTifo();
+    tifo.history = []; // "Annuler" must not bring back the other tifo
+    this.showTifoRaised();
+    this.emit('tifochange');
   }
 
   /** Leaves the current tifo, which is kept, for the one of the contest, or back with null. */
@@ -161,12 +192,7 @@ export class Game extends EventTarget {
     if (contestPlace === this.contestPlace) return;
     this.saveTifo();
     this.contestPlace = contestPlace;
-    const { tifo } = this.world;
-    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
-    this.restoreTifo();
-    tifo.history = []; // "Annuler" must not bring back the other tifo
-    this.showTifoRaised();
-    this.emit('tifochange');
+    this.showOwnTifo();
   }
 
   /* ---- Settings ---- */
@@ -210,7 +236,8 @@ export class Game extends EventTarget {
     const viewerSeat = this.animation.viewerSeat.value;
     viewerSeat.set(0, -99, 0);
     bannerCloths.hideSide(-1);
-    if (view === 'pitch') this.rig.showPitch(stadium.homeSide);
+    if (view === 'pitch' && this.guestSide === null) this.rig.showPitch(stadium.homeSide);
+    else if (view === 'pitch') this.rig.showWholeSide(this.guestSide, this.world.pitch);
     if (view === 'drone') this.rig.showDrone(stadium.dronePosition);
     if (view === 'seat') {
       const seat = bowl.seats[seatIndex];
