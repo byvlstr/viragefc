@@ -8,8 +8,8 @@ const ALL_SIDES = [0, 1, 2, 3];
 const MAX_HISTORY = 25;
 /** Offset where positions along a stand are measured, in metres behind the front line. */
 const MEASURE_OFFSET = 30;
-/** Part of a side, around its middle, where the rows are counted to centre an image. */
-const IMAGE_MIDDLE = 0.2;
+/** Part of a side, around its middle, where the rows are counted to centre a text or an image. */
+const MIDDLE_PART = 0.2;
 /** Space left between two tiers in the height of a stand, in rows. */
 const TIER_GAP = 1.5;
 /** A text is never wider than this, in metres, so that it can be read from the pitch. */
@@ -193,14 +193,14 @@ export class Tifo {
 
   /**
    * Rows that exist in the middle of a side. Some stands are lower there than at their ends:
-   * an image centred on the whole height would be too high, and cut.
+   * a text or an image centred on the whole height would be too high, and cut.
    */
   middleRange(side, options) {
     let lowest = Infinity;
     let highest = -Infinity;
     for (const seat of this.bowl.seats) {
       if (seat.side !== side || !options.isSelected(seat)) continue;
-      if (Math.abs(seat.along) > this.halfLengths[side] * IMAGE_MIDDLE) continue;
+      if (Math.abs(seat.along) > this.halfLengths[side] * MIDDLE_PART) continue;
       lowest = Math.min(lowest, seat.level);
       highest = Math.max(highest, seat.level);
     }
@@ -221,10 +221,8 @@ export class Tifo {
   }
 
   paintSide(side, options) {
-    const range =
-      options.pattern === 'image'
-        ? this.middleRange(side, options)
-        : this.levelRange(side, options.tier);
+    const isCentred = options.pattern === 'text' || options.pattern === 'image';
+    const range = isCentred ? this.middleRange(side, options) : this.levelRange(side, options.tier);
     const halfLength = this.halfLengths[side];
     this.paintArea({
       ...options,
@@ -266,8 +264,14 @@ export class Tifo {
       if (!isInArea(seat)) return;
       const range = rangeOf(seat);
       const height = (seat.level - range.start + 0.5) / range.count;
-      // Rows above or below the image, where the stand is higher than in its middle.
-      if (pattern === 'image' && (height < 0 || height > 1)) return;
+      // Rows above or below, where the stand is higher than in its middle: nothing around an
+      // image, the background around a text.
+      const isOutside = height < 0 || height > 1;
+      if (isOutside && pattern === 'image') return;
+      if (isOutside && pattern === 'text') {
+        this.colors[index] = parseInt(colors[1].slice(1), 16);
+        return;
+      }
       const x = toPixel(across(seat), canvas.width);
       const y = toPixel(1 - height, canvas.height);
       const pixel = (y * canvas.width + x) * 4;

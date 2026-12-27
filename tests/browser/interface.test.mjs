@@ -255,6 +255,31 @@ test('an image is centred on the rows of the stand, and moves up and down', asyn
   assert.deepEqual(page.problems, []);
 });
 
+test('a text is centred on the rows of the stand, and never cut', async () => {
+  const page = await open({ stadium: 'manchester-red' });
+  await page.click('#toggle-studio');
+  await page.selectOption('#zone', 's3');
+  await page.selectOption('#tier', 'all');
+  await page.fill('#tifo-text', 'III');
+  await page.click('#apply-text');
+  const { below, above } = await page.evaluate(() => {
+    const { tifo, bowl } = window.virage.game.world;
+    const ink = parseInt(document.getElementById('color-1').value.slice(1), 16);
+    const seats = bowl.seats
+      .map((seat, index) => ({ ...seat, color: tifo.colors[index] }))
+      .filter((seat) => seat.side === 3 && Math.abs(seat.along) < 6);
+    const levels = seats.map((seat) => seat.level);
+    const letters = seats.filter((seat) => seat.color === ink).map((seat) => seat.level);
+    return {
+      below: Math.min(...letters) - Math.min(...levels),
+      above: Math.max(...levels) - Math.max(...letters),
+    };
+  });
+  assert.ok(above > 4, `${above} rows above the letters`);
+  assert.ok(Math.abs(above - below) <= 8, `${below} / ${above}`);
+  assert.deepEqual(page.problems, []);
+});
+
 test('an image becomes a banner that can be resized and removed', async () => {
   const page = await open();
   await page.click('#toggle-studio');
