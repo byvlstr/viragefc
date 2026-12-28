@@ -16,9 +16,12 @@ export class WeeklyTifo {
   /** The player came to compose for the contest: the send buttons are shown. */
   isComposing = false;
 
-  /** `onCompose` closes the menu and leaves the welcome screen. */
-  constructor(game, { contest, supporter, seasonMenu, studio, onCompose }) {
-    Object.assign(this, { game, contest, supporter, seasonMenu, studio, onCompose });
+  /**
+   * `onCompose` closes the menu and leaves the welcome screen. `onSent` can answer the player, and
+   * then returns true.
+   */
+  constructor(game, { contest, supporter, seasonMenu, studio, onCompose, onSent }) {
+    Object.assign(this, { game, contest, supporter, seasonMenu, studio, onCompose, onSent });
     this.sendButtons = [byId('send-tifo'), byId('send-from-studio')];
     byId('compose-weekly').onclick = () => this.compose();
     byId('retry-week').onclick = () => contest.refresh();
@@ -185,7 +188,7 @@ export class WeeklyTifo {
       this.studio.close();
       // Before the message: the picture stops the page for a moment.
       const photo = takeCardPhoto(game);
-      showToast(t('weekly.sent'));
+      if (!this.onSent()) showToast(t('weekly.sent'));
       // The tifo is safe: a problem with the picture of the card does not matter.
       await this.supporter.savePhoto(photo).catch(() => {});
     } catch (error) {

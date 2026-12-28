@@ -36,6 +36,7 @@ export const STORAGE = {
   visits: 'tifo3d-visits',
   installRefusal: 'tifo3d-install-refus',
   installWelcome: 'tifo3d-install-vu',
+  reminders: 'tifo3d-rappels',
   /** Last week whose results were seen. */
   rankingSeen: 'tifo3d-classement-vu',
   /** The tifo of the week being composed, and { week, card, sentAt } that says whose it is. */

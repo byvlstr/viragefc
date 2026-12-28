@@ -275,11 +275,24 @@
   },
   "settings": {
     "title": "Paramètres",
-    "details": "Langue et stade favori",
+    "details": "Langue, stade favori et rappels",
     "language": "Langue",
     "stadium": "Stade favori",
     "stadiumDetails": "Ta carte supporter prend les couleurs de ce stade.",
     "stadiumChanged": "Ta carte est maintenant aux couleurs de {city}"
+  },
+  "reminders": {
+    "title": "Rappels",
+    "receive": "Recevoir les rappels",
+    "moments": "Le mardi à 20:00, 24 h avant le match et quand les votes ouvrent. Trois par semaine au maximum.",
+    "sent": "Tifo envoyé !",
+    "reason": "Active les notifications pour recevoir les rappels.",
+    "installFirst": "Sur iPhone, installe d'abord Virage FC pour recevoir les rappels.",
+    "accept": "Activer",
+    "later": "Plus tard",
+    "on": "Rappels activés",
+    "blocked": "Les notifications sont bloquées sur cet appareil. Autorise Virage FC dans les réglages, puis reviens ici.",
+    "failed": "Ton navigateur ne permet pas les rappels"
   },
   "studio": {
     "title": "Studio tifo",
@@ -394,6 +407,7 @@
     "privacy": "Confidentialité",
     "privacyText": "Pas de cookie, pas de publicité et pas de mesure d'audience. Tes tifos et tes réglages sont enregistrés dans ton navigateur, sur ton appareil. Les images que tu ajoutes y restent aussi, sauf si tu envoies ton tifo au concours. Tu peux tout effacer en supprimant les données du site dans ton navigateur.",
     "cardPrivacy": "La carte supporter est facultative. Si tu en crées une, nous enregistrons ton pseudo, ton stade favori, la date de création, la date de dernière utilisation, une empreinte de ton code secret, les tifos que tu envoies au concours et l'image du dernier, tes votes et tes signalements, chez l'hébergeur alwaysdata, en France. Ton pseudo, ton stade favori et tes tifos classés sont visibles par les autres supporters qui ont une carte. Ces données servent seulement à te reconnaître et à organiser le concours. Elles sont effacées dès que tu supprimes ta carte, ou après 3 ans sans utilisation.",
+    "reminderPrivacy": "Si tu actives les rappels, nous enregistrons l'adresse de notification de ton appareil avec ta carte. Les messages passent par le service de ton navigateur ou de ton téléphone (Google, Apple, Mozilla ou Microsoft). Cette adresse est effacée quand tu désactives les rappels ou supprimes ta carte.",
     "hostPrivacy": "Pour afficher le site et le protéger, GitHub reçoit et enregistre l'adresse IP des visiteurs, aux États-Unis notamment (intérêt légitime). Les détails et les durées sont dans la [déclaration de confidentialité de GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement).",
     "rights": "Si tu nous écris, ton adresse email sert seulement à te répondre. Tu peux demander l'accès à tes données, leur rectification ou leur suppression, ou t'opposer à leur utilisation, à contact[at]viragefc.com. Tu peux aussi adresser une réclamation à la [CNIL](https://www.cnil.fr).",
     "ai": "Intelligence artificielle",

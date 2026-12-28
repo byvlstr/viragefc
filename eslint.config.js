@@ -15,6 +15,10 @@ export default [
   },
   { files: ['src/**/*.js'], languageOptions: { globals: globals.browser } },
   {
+    files: ['src/service-worker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ['scripts/**', 'tests/**', 'tools/**', '*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },

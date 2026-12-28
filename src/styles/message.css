@@ -57,7 +57,8 @@
   .message-icon {
     animation: icon-appears 0.5s ease-out;
   }
-  .message-icon[data-icon='whistle'] {
+  .message-icon[data-icon='whistle'],
+  .message-icon[data-icon='bell'] {
     animation: icon-shakes 0.7s ease-in-out;
   }
   .message-icon[data-icon='check'] {
@@ -134,4 +135,16 @@
   75% {
     opacity: 0.25;
   }
+}
+
+.sheet .message {
+  padding: 14px 0 0;
+}
+
+.sheet .message p {
+  margin-bottom: 6px;
+}
+
+.hint.is-warning {
+  color: var(--logo-yellow);
 }

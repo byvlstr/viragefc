@@ -146,7 +146,7 @@ test('the two main colours can be inverted for what comes next', async () => {
   await page.selectOption('#zone', 'all');
   await page.click('[data-pattern=solid]');
   assert.deepEqual([...new Set(await readColors(page))], [first]);
-  await page.click('label.tick');
+  await page.click('#studio label.tick');
   assert.ok(await page.isChecked('#invert-colors'));
   // Nothing moves until the next pattern, and the colours stay in their places.
   assert.deepEqual([...new Set(await readColors(page))], [first]);

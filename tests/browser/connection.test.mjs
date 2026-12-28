@@ -7,7 +7,7 @@ import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support/game-page.mjs';
 
 const SITE = new URL('../../dist/site/', import.meta.url);
-const TYPES = { woff2: 'font/woff2', webp: 'image/webp' };
+const TYPES = { woff2: 'font/woff2', webp: 'image/webp', js: 'text/javascript' };
 const CODE = '0123456789ABCDEFGHJKMNPQ';
 let browser;
 let server;
@@ -25,6 +25,8 @@ let review;
 /** Answer of the ranking, and the tifos reported from it. */
 let ranking;
 let rankingReports;
+/** What the server received about the reminders. */
+let reminderCalls;
 
 async function answer({ method, url, headers }, body) {
   const path = new URL(url, 'http://localhost').pathname;
@@ -69,6 +71,12 @@ async function answer({ method, url, headers }, body) {
     }
     return [200, JSON.stringify(review)];
   }
+  if (path === '/api/reminders') {
+    if (method === 'GET') return [200, '{"key":"BAECAw"}'];
+    const code = headers.authorization?.slice(7);
+    reminderCalls.push({ method, code, ...JSON.parse(body) });
+    return [200, '{}'];
+  }
   if (path === '/api/card/photo') {
     if (method === 'GET') return [200, photo, 'image/jpeg'];
     photo = body;
@@ -100,6 +108,7 @@ beforeEach(() => {
   marks = [];
   ranking = { week: null, season: null, mine: null };
   rankingReports = [];
+  reminderCalls = [];
   review = { tifo: 100, stadium: 'angers', decision: null, nickname: 'Red Kop', reports: 3 };
   const match = { id: 1, league: 'FL1', home: 'Angers SCO', away: 'Lille OSC', stadium: 'angers' };
   const kickOff = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
@@ -731,5 +740,158 @@ test('on an iPhone the steps are explained, then the card is found again', async
   await page.click('#paste-install-code');
   await page.waitForSelector('#connected', { state: 'visible' });
   assert.ok(await page.isHidden('#open-install'));
+  assert.deepEqual(page.problems, []);
+});
+
+/** The push service of the browser needs the internet: an imitation of it, kept by the page. */
+const imitatePushService = (page) =>
+  page.evaluate(() => {
+    let current = null;
+    PushManager.prototype.getSubscription = async () => current;
+    PushManager.prototype.subscribe = async ({ applicationServerKey }) => {
+      if (applicationServerKey.join() !== '4,1,2,3') throw new Error('Wrong key');
+      const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+      current = {
+        endpoint,
+        toJSON: () => ({ endpoint, keys: { p256dh: 'p', auth: 'a' } }),
+        unsubscribe: async () => {
+          current = null;
+        },
+      };
+      return current;
+    };
+  });
+/** The browser of the tests has no notifications: only what it would answer. */
+const setPermission = (page, permission) =>
+  page.evaluate((value) => {
+    Object.defineProperty(Notification, 'permission', { value, configurable: true });
+    Notification.requestPermission = async () => value;
+  }, permission);
+const composeAndSend = async (page) => {
+  await page.click('.top-bar [data-open-season]');
+  await page.click('#open-weekly');
+  await page.click('#compose-weekly');
+  await page.waitForFunction(() => window.virage.ui.studio.isOpen);
+  await page.click('#send-from-studio');
+  await page.waitForFunction(() => !window.virage.ui.weeklyTifo.isSending);
+};
+const openSettings = async (page) => {
+  await page.click('.top-bar [data-open-season]');
+  await page.click('#open-settings');
+};
+
+test('after the first tifo, the reminders are proposed once, then shown and opened', async () => {
+  const page = await openSeason();
+  await page.click('#season-home [data-season-close]');
+  await page.click('#enter-pitch');
+  await setPermission(page, 'granted');
+  await imitatePushService(page);
+  await composeAndSend(page);
+  await page.waitForSelector('#reminder-sheet', { state: 'visible' });
+  assert.match(await page.textContent('#reminder-reason'), /^Active les notifications/);
+  await page.click('#accept-reminders');
+  await page.waitForFunction(() => document.getElementById('receive-reminders').checked);
+  assert.ok(await page.isHidden('#reminder-sheet'));
+  const site = new URL(address).origin;
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+  const keys = { p256dh: 'p', auth: 'a' };
+  assert.deepEqual(reminderCalls, [
+    { method: 'PUT', code: CODE, endpoint, keys, language: 'fr', site },
+  ]);
+
+  // A reminder is touched while the game is open.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const message = { data: { address: 'https://viragefc.com/#ouvrir=votes' } };
+    navigator.serviceWorker.dispatchEvent(new MessageEvent('message', message));
+  });
+  await page.waitForSelector('#votes', { state: 'visible' });
+  await page.click('#votes [data-season-close]');
+
+  await composeAndSend(page);
+  assert.ok(await page.isHidden('#reminder-sheet'), 'asked only once');
+  await openSettings(page);
+  assert.ok(await page.isVisible('#reminder-setting'));
+  await page.click('#languages [lang="de"]');
+  await page.waitForTimeout(200);
+  assert.equal(reminderCalls.at(-1).language, 'de');
+  await page.uncheck('#receive-reminders');
+  await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
+  assert.deepEqual(reminderCalls.at(-1), { method: 'DELETE', code: undefined, endpoint });
+  await page.check('#receive-reminders');
+  await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
+  assert.equal(reminderCalls.at(-1).method, 'PUT');
+
+  // The reminders stop with the card.
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.evaluate(() => document.getElementById('disconnect').click());
+  await page.waitForFunction(() => document.getElementById('reminder-setting').hidden);
+  await page.waitForTimeout(200);
+  assert.equal(reminderCalls.at(-1).method, 'DELETE');
+  assert.deepEqual(page.problems, []);
+});
+
+test('a phone that blocks the reminders is explained, and "later" is respected', async () => {
+  const page = await openSeason();
+  await page.click('#season-home [data-season-close]');
+  await page.click('#enter-pitch');
+  await setPermission(page, 'denied');
+  await openSettings(page);
+  assert.ok(await page.isDisabled('#receive-reminders'));
+  assert.match(await page.textContent('#reminder-hint'), /bloquées/);
+  await page.click('#settings [data-season-close]');
+  await setPermission(page, 'default');
+  await composeAndSend(page);
+  await page.click('#refuse-reminders');
+  await openSettings(page);
+  assert.ok(await page.isEnabled('#receive-reminders'));
+  // The player closes the window of the browser without an answer.
+  await page.click('#receive-reminders');
+  await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
+  assert.ok(!(await page.isChecked('#receive-reminders')));
+  await setPermission(page, 'granted');
+  await imitatePushService(page);
+  isServerDown = true;
+  await page.click('#receive-reminders');
+  await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
+  assert.ok(!(await page.isChecked('#receive-reminders')), 'the server did not answer');
+  assert.deepEqual(reminderCalls, []);
+  assert.ok(page.problems.every((problem) => problem.includes('502')));
+});
+
+test('on an iPhone, the game is installed before the reminders', async () => {
+  cards.set(CODE, { number: 12, createdOn: '2026-12-26', nickname: 'Ana', stadium: 'angers' });
+  const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Safari/604.1';
+  const page = await open({ userAgent, viewport: { width: 390, height: 700 } });
+  await openConnection(page);
+  await page.fill('#card-code', CODE);
+  await page.click('#use-card button');
+  await page.waitForSelector('#connected', { state: 'visible' });
+  await page.evaluate(() => delete window.PushManager);
+  await page.click('#season-home [data-season-close]');
+  await page.click('#enter-pitch');
+  await composeAndSend(page);
+  assert.match(await page.textContent('#reminder-reason'), /^Sur iPhone/);
+  await page.click('#accept-reminders');
+  await page.waitForSelector('#install-steps', { state: 'visible' });
+  await page.click('#install-steps [data-close-sheet]');
+  await openSettings(page);
+  assert.ok(await page.isDisabled('#receive-reminders'));
+  await page.click('#install-for-reminders');
+  await page.waitForSelector('#install-steps', { state: 'visible' });
+  assert.deepEqual(page.problems, []);
+});
+
+test('a reminder that starts the game opens its view', async () => {
+  const page = await openSeason();
+  await page.goto(`${page.url()}#ouvrir=hebdo`);
+  await page.waitForSelector('#weekly', { state: 'visible' });
+  assert.ok(!page.url().includes('#'));
+  await page.evaluate(() => {
+    location.hash = 'ouvrir=classement';
+  });
+  await page.reload();
+  await waitUntilLoaded(page);
+  await page.waitForSelector('#ranking', { state: 'visible' });
   assert.deepEqual(page.problems, []);
 });

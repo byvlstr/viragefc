@@ -92,6 +92,7 @@ ${look(styles)}`;
     await writeFile(join(site, name), content);
   }
   await cp(source('cards'), join(site, 'cards'), { recursive: true });
+  await copyFile(source('service-worker.js'), join(site, 'service-worker.js'));
   for (const name of SITE_IMAGES) await copyFile(source('brand', name), join(site, name));
 }
 

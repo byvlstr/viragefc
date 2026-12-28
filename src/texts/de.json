@@ -275,11 +275,24 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "details": "Sprache und Lieblingsstadion",
+    "details": "Sprache, Lieblingsstadion und Erinnerungen",
     "language": "Sprache",
     "stadium": "Lieblingsstadion",
     "stadiumDetails": "Deine Fankarte bekommt die Farben dieses Stadions.",
     "stadiumChanged": "Deine Karte hat jetzt die Farben von {city}"
+  },
+  "reminders": {
+    "title": "Erinnerungen",
+    "receive": "Erinnerungen erhalten",
+    "moments": "Dienstags um 20:00 Uhr, 24 Stunden vor dem Spiel und zum Start der Abstimmung. Höchstens drei pro Woche.",
+    "sent": "Choreo gesendet!",
+    "reason": "Aktiviere die Mitteilungen, um Erinnerungen zu erhalten.",
+    "installFirst": "Installiere auf dem iPhone zuerst Virage FC, um Erinnerungen zu erhalten.",
+    "accept": "Aktivieren",
+    "later": "Später",
+    "on": "Erinnerungen aktiviert",
+    "blocked": "Mitteilungen sind auf diesem Gerät blockiert. Erlaube Virage FC in den Einstellungen und komm dann hierher zurück.",
+    "failed": "Dein Browser erlaubt keine Erinnerungen"
   },
   "studio": {
     "title": "Choreo-Studio",
@@ -394,6 +407,7 @@
     "privacy": "Datenschutz",
     "privacyText": "Keine Cookies, keine Werbung und keine Besucherstatistik. Deine Choreos und deine Einstellungen werden in deinem Browser auf deinem Gerät gespeichert. Auch die Bilder, die du hinzufügst, bleiben dort, außer du sendest deine Choreo zum Wettbewerb. Du kannst alles löschen, indem du die Websitedaten in deinem Browser entfernst.",
     "cardPrivacy": "Die Fankarte ist freiwillig. Wenn du eine erstellst, speichern wir deinen Spitznamen, dein Lieblingsstadion, das Erstellungsdatum, das Datum der letzten Nutzung, einen Fingerabdruck deines Geheimcodes, die Choreos, die du zum Wettbewerb sendest, und das Bild der letzten, deine Bewertungen und deine Meldungen beim Hoster alwaysdata in Frankreich. Dein Spitzname, dein Lieblingsstadion und deine platzierten Choreos sind für andere Fans mit Karte sichtbar. Diese Daten dienen nur dazu, dich wiederzuerkennen und den Wettbewerb durchzuführen. Sie werden gelöscht, sobald du deine Karte löschst, oder nach 3 Jahren ohne Nutzung.",
+    "reminderPrivacy": "Wenn du die Erinnerungen aktivierst, speichern wir die Mitteilungsadresse deines Geräts zusammen mit deiner Karte. Die Nachrichten laufen über den Dienst deines Browsers oder Telefons (Google, Apple, Mozilla oder Microsoft). Diese Adresse wird gelöscht, wenn du die Erinnerungen deaktivierst oder deine Karte löschst.",
     "hostPrivacy": "Um die Website anzuzeigen und zu schützen, empfängt und speichert GitHub die IP-Adresse der Besucher, unter anderem in den USA (berechtigtes Interesse). Einzelheiten und Speicherdauer stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).",
     "rights": "Wenn du uns schreibst, nutzen wir deine E-Mail-Adresse nur, um dir zu antworten. Unter contact[at]viragefc.com kannst du Auskunft über deine Daten, ihre Berichtigung oder ihre Löschung verlangen oder ihrer Nutzung widersprechen. Du kannst dich auch bei der französischen Datenschutzbehörde [CNIL](https://www.cnil.fr) beschweren.",
     "ai": "Künstliche Intelligenz",

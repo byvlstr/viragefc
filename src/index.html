@@ -211,6 +211,10 @@
 </section>
 
 <svg class="symbols" width="0" height="0" aria-hidden="true">
+  <symbol id="icon-bell" viewBox="0 0 48 48">
+    <path d="M24 4v4M11 35h26c-3-3-4-6-4-14a9 9 0 0 0-18 0c0 8-1 11-4 14z" />
+    <path d="M20 41a4.500 4.500 0 0 0 8 0M6 19a13 13 0 0 1 4-10M42 19a13 13 0 0 0-4-10" />
+  </symbol>
   <symbol id="icon-star" viewBox="0 0 48 48">
     <path
       d="M24 5l5.7 12.4 13.3 1.5-9.9 9.1 2.7 13.4L24 34.8 12.2 41.4l2.7-13.4L5 18.9l13.3-1.5z"
@@ -361,6 +365,14 @@
       <h3 id="stadium-setting-title" data-text="settings.stadium"></h3>
       <select id="favourite-stadium" aria-labelledby="stadium-setting-title"></select>
       <p class="hint" data-text="settings.stadiumDetails"></p>
+    </div>
+    <div id="reminder-setting" hidden>
+      <h3 data-text="reminders.title"></h3>
+      <label class="tick"
+        ><input type="checkbox" id="receive-reminders" /><span data-text="reminders.receive"></span
+      ></label>
+      <p class="hint" id="reminder-hint"></p>
+      <button class="button" id="install-for-reminders" data-text="install.menu" hidden></button>
     </div>
   </div>
   <div class="season-view" id="connection" hidden>
@@ -598,6 +610,18 @@
   <p class="hint" data-install-way="apple" data-text="install.shareHint"></p>
 </dialog>
 
+<dialog class="sheet" id="reminder-sheet" aria-labelledby="reminder-sheet-title">
+  <div class="message">
+    <svg class="message-icon" data-icon="bell" viewBox="0 0 48 48" aria-hidden="true">
+      <use href="#icon-bell" />
+    </svg>
+    <h2 id="reminder-sheet-title" data-text="reminders.sent"></h2>
+    <p id="reminder-reason"></p>
+    <button class="primary-button send" id="accept-reminders"></button>
+    <button class="button" id="refuse-reminders" data-text="reminders.later"></button>
+  </div>
+</dialog>
+
 <dialog class="sheet" id="install-welcome" aria-labelledby="install-welcome-title">
   <div class="panel-header">
     <h2 id="install-welcome-title" data-text="install.welcome"></h2>
@@ -634,6 +658,7 @@
     <h3 data-text="legal.privacy"></h3>
     <p data-text="legal.privacyText"></p>
     <p data-text="legal.cardPrivacy"></p>
+    <p data-text="legal.reminderPrivacy"></p>
     <p data-text="legal.hostPrivacy"></p>
     <p data-text="legal.rights"></p>
     <h3 data-text="legal.ai"></h3>

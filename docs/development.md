@@ -77,6 +77,14 @@ or with steps to follow on an iPhone. `src/ui/install-invitation.js` invites pla
 screen from the second visit (again 30 days after a refusal), after the creation of a card, and in
 "Ma saison". An installed game on an iPhone has its own storage: it asks for the card once.
 
+## Reminders
+
+The server sends up to three reminders a week to the devices that asked for them. `src/app/reminders.js`
+gives it the address of the device, `src/ui/reminder-settings.js` asks the player once, after a tifo
+was sent, and holds the setting in "Ma saison", "Paramètres". `src/service-worker.js` shows the
+reminders when the game is closed. Their texts are on the server, in the language of the device. On an
+iPhone, only an installed game can receive them.
+
 ## The season and its server
 
 The game works without a server. The season needs one, in a private repository: its address is in

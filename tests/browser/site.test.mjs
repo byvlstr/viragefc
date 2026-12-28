@@ -8,7 +8,7 @@ import { closePages, launchBrowser, openGame, waitUntilLoaded } from '../support
 
 const SITE = new URL('../../dist/site/', import.meta.url);
 /** What a visitor downloads before the game appears, compressed. */
-const MAX_PAGE_SIZE = 450_000;
+const MAX_PAGE_SIZE = 470_000;
 const TYPES = {
   html: 'text/html',
   mp3: 'audio/mpeg',

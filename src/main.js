@@ -3,6 +3,7 @@ import { Contest } from './app/contest.js';
 import { prefersCalm } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
+import { Reminders } from './app/reminders.js';
 import { Supporter } from './app/supporter.js';
 import { onLanguageChange, t, translatePage } from './texts/index.js';
 import { setUpBackButton } from './ui/back-button.js';
@@ -12,6 +13,7 @@ import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
 import { RankingView } from './ui/ranking-view.js';
+import { ReminderSettings } from './ui/reminder-settings.js';
 import { ReportSheet } from './ui/report-sheet.js';
 import { SeasonMenu } from './ui/season-menu.js';
 import { SeatCard } from './ui/seat-card.js';
@@ -74,6 +76,7 @@ function setUpInterface(game) {
       seasonMenu.close();
       enter();
     },
+    onSent: () => reminderSettings.ask(),
   });
   const viewer = new TifoViewer(game, {
     enter: () => {
@@ -82,6 +85,14 @@ function setUpInterface(game) {
       closeMenus();
       enter();
     },
+  });
+  const reminders = new Reminders({ supporter, installation: invitation.installation });
+  const reminderSettings = new ReminderSettings({
+    reminders,
+    supporter,
+    invitation,
+    seasonMenu,
+    viewer,
   });
   const reportSheet = new ReportSheet();
   const voting = new Voting({ contest, seasonMenu, viewer, reportSheet });
@@ -141,6 +152,7 @@ function setUpInterface(game) {
     voting,
     ranking,
     review,
+    reminderSettings,
   };
 }
 
@@ -166,6 +178,7 @@ async function start() {
   ui.connection.start();
   ui.invitation.start();
   ui.review.start();
+  ui.reminderSettings.start();
   // For the automated tests and the browser console.
   window.virage = { game, ui, takeCardPhoto };
 }

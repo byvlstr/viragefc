@@ -240,5 +240,6 @@ export const SITE_IMAGES = [
   'apple-touch-icon.png',
   'icon-192.png',
   'icon-512.png',
+  'badge-96.png',
   'social-card.jpg',
 ];
