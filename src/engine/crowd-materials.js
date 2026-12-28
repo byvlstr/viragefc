@@ -89,7 +89,7 @@ export function createCrowdMaterials(uniforms) {
     name: 'sheet',
     // x: moment when the sheet goes up (0–1); y: 1 when the seat holds a sheet, else 0
     declarations: 'attribute vec2 sheetState;\n',
-    varyings: 'varying float vRaise;\n',
+    varyings: 'varying float vRaise;\nvarying float vShade;\n',
     vertex: /* glsl */ `
       vec3 transformed = position;
       ${INSTANCE_RANDOM}
@@ -111,8 +111,10 @@ export function createCrowdMaterials(uniforms) {
       transformed.y += sin(time * 2.1 + random * 50.) * .012 * raise;
       transformed *= sheetState.y;
       if (distance(seatPosition, viewerSeat) < 3.3) transformed *= 0.;
-      vRaise = raise;`,
-    fragment: 'diffuseColor.rgb *= mix(.35, 1., vRaise);',
+      vRaise = raise;
+      // No two sheets catch the light the same way: a single colour does not look flat.
+      vShade = mix(.94, 1.06, fract(random * 17.));`,
+    fragment: 'diffuseColor.rgb *= mix(.35, 1., vRaise) * vShade;',
   });
 
   return { seat, person, sheet };
