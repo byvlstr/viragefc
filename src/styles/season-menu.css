@@ -21,7 +21,7 @@
 
 .season-button svg,
 #season-menu .option svg,
-.instagram-link svg {
+.social-link svg {
   flex: none;
   width: 22px;
   height: 22px;
@@ -156,16 +156,27 @@
   justify-content: space-between;
 }
 
-.instagram-link {
+.social-links {
+  display: flex;
+  margin-right: -11px;
+}
+
+.social-link {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -11px;
   color: #d3d8df;
 }
 
-.instagram-link:hover {
+.social-link .is-filled {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.social-link:hover {
   color: #fff;
 }
 
