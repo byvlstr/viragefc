@@ -12,22 +12,30 @@ const { STADIUMS, COUNTRIES, LANGUAGES, cityName } = await importSource(`
 
 const SITE_URL = 'https://viragefc.com/';
 const REPOSITORY_URL = 'https://github.com/byvlstr/viragefc';
+const INSTAGRAM_URL = 'https://www.instagram.com/viragefc/';
+const TIKTOK_URL = 'https://www.tiktok.com/@viragefc';
 const AUTHOR = 'Valentin Lungenstrass';
 const NAME = 'Virage FC';
-const TITLE = 'Virage FC : créez vos tifos de football en 3D';
-const DESCRIPTION =
-  'Créez un tifo de football siège par siège, puis regardez-le se lever dans un stade 3D ' +
-  'réaliste : Lyon, Marseille, Paris, Lille, Rennes, Lens, Munich… Jeu en ligne gratuit.';
+const TITLE = 'Virage FC : le fantasy foot des tribunes, avec tes tifos en 3D';
+export const DESCRIPTION =
+  'Virage FC, le fantasy foot des tribunes. Un jeu mobile inédit. Chaque semaine, un match. ' +
+  'Crée ton tifo, note ceux des autres, grimpe au classement. Sur Android, iOS et PC.';
 const SOCIAL_CARD = `${SITE_URL}social-card.jpg`;
-const SOCIAL_CARD_TEXT = 'Menu de Virage FC, avec le stade de Lyon en 3D et son tifo rouge et bleu';
+const SOCIAL_CARD_TEXT =
+  'Virage FC, le fantasy foot des tribunes, avec le stade de Lyon en 3D et son tifo';
 
 const FEATURES = [
+  'Chaque semaine, un vrai match tiré au sort et un tifo à créer pour son stade',
+  'Votes entre joueurs, classement de la semaine et de la saison',
+  'Carte supporter gratuite, sans e-mail ni mot de passe',
+  'Rappels pour ne manquer ni le match, ni les votes, ni les résultats',
   'Création de tifos siège par siège, au pinceau',
   'Motifs, textes, images en feuilles et banderoles',
   'Lever du tifo animé, feuille par feuille',
   'Vues depuis la pelouse, un drone ou n’importe quel siège',
   'Ambiance sonore de stade, fumigènes, jour, soir et nuit',
   'Tirs au but avec le ballon',
+  'Mode création libre dans tous les stades',
   'Sauvegarde du tifo, photo PNG, vidéo 360° et plan des feuilles par siège',
 ];
 
@@ -81,12 +89,12 @@ const structuredData = {
       description: DESCRIPTION,
       image: SOCIAL_CARD,
       inLanguage: Object.keys(LANGUAGES),
-      genre: ['Football', 'Simulation', 'Création'],
+      genre: ['Football', 'Fantasy football', 'Simulation', 'Création'],
       applicationCategory: 'GameApplication',
-      operatingSystem: 'Any',
+      operatingSystem: 'Android, iOS, Windows, macOS, Linux',
       browserRequirements: 'Requires JavaScript and WebGL 2',
       gamePlatform: ['Web browser', 'Smartphone'],
-      playMode: 'SinglePlayer',
+      playMode: ['SinglePlayer', 'MultiPlayer'],
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       featureList: FEATURES,
@@ -96,7 +104,7 @@ const structuredData = {
       })),
       author: { '@id': `${SITE_URL}#author` },
       license: `${REPOSITORY_URL}/blob/main/LICENSE`,
-      sameAs: REPOSITORY_URL,
+      sameAs: [REPOSITORY_URL, INSTAGRAM_URL, TIKTOK_URL],
     },
   ],
 };
@@ -154,7 +162,7 @@ export function noScriptContent() {
 <main style="max-width:42em;margin:auto;padding:24px">
 <h1>${escapeHtml(TITLE)}</h1>
 <p>${escapeHtml(DESCRIPTION)}</p>
-<p>Activez JavaScript pour jouer.</p>
+<p>Active JavaScript pour jouer.</p>
 <h2>Dans le jeu</h2><ul>${items(FEATURES)}</ul>
 <h2>Les stades</h2><ul>${items(places)}</ul>
 <p><a href="${REPOSITORY_URL}">Code source</a></p>
@@ -170,18 +178,33 @@ function llmsText() {
   );
   return `# ${NAME}
 
-> ${NAME} is a football game where you create tifos seat by seat, then watch them rise in a realistic 3D stadium. It is free, runs in a web browser and works on smartphones. The interface is in French and German.
+> ${NAME} is the fantasy football of the stands: a new kind of mobile game. One match every week. Create your tifo, rate those of the others, climb the ranking. On Android, iOS and PC. It is free, and the interface is in French and German.
 
 A tifo is a display made by the fans in the stands of a football stadium, usually with coloured sheets held up at every seat, large banners, or both.
 
 - Website: ${SITE_URL}
 - Author: ${AUTHOR}
 - Languages of the game: French and German
-- Price: free, no account needed
+- Price: free. The creation mode needs no account; the weekly contest needs a free supporter card, without email or password
+- Install: it opens in the web browser and can be installed on the home screen from there. It is not in the App Store or on Google Play
 - Needs: a web browser with WebGL 2, on a computer or a smartphone
 - Licence of the code: MIT
+- Instagram: ${INSTAGRAM_URL}
+- TikTok: ${TIKTOK_URL}
 
-## What players can do
+## The weekly contest
+
+Unlike other fantasy football games, players do not pick footballers: they design the display of the fans.
+
+- Every Tuesday at 20:00 (Paris time), one real match of the coming weekend is drawn, in one of the stadiums of the game
+- Until the kick-off, each player creates and sends one tifo for the stadium of this match
+- From the kick-off to the next Tuesday at 20:00, players rate up to 5 tifos of others, from 1 to 5 stars, without knowing who made them
+- The average gives up to 100 points. A player who rates too few tifos loses points or is not ranked
+- There is a ranking of the week and a ranking of the season, from August to June, with the 15 best results of each player
+- In weeks without a match, the contest takes a break
+- Players can turn on reminders for the results, the end of the submissions and the votes
+
+## What players can do with a tifo
 
 - Fill a stand, a tier or the whole stadium with patterns: plain, stripes, bands, two-colour bands, checkers, diagonal, sunburst, chevrons
 - Write a text, turn their own image into coloured sheets or into a banner, or paint seat by seat with a brush

@@ -13,7 +13,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import { importSource } from './import-source.mjs';
-import { headTags, noScriptContent, SEARCH_TEXT, SITE_IMAGES, siteFiles } from './site.mjs';
+import {
+  DESCRIPTION,
+  headTags,
+  noScriptContent,
+  SEARCH_TEXT,
+  SITE_IMAGES,
+  siteFiles,
+} from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -22,7 +29,6 @@ const source = (...path) => join(root, 'src', ...path);
 const read = (...path) => readFile(source(...path), 'utf8');
 
 const TITLE = 'Virage FC';
-const DESCRIPTION = 'Composez vos tifos et vivez-les en 3D depuis la pelouse.';
 
 async function dataUri(type, ...path) {
   const content = await readFile(source(...path));

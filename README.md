@@ -2,13 +2,22 @@
   <img src="docs/images/logo.svg" alt="Virage FC" width="100%">
 </p>
 
-Virage FC is a new football game, where you can create football tifos, seat by seat, then watch them rise in a realistic 3D stadium.
+**The fantasy football of the stands. A new kind of mobile game.** One match every week. Create your tifo, rate those of the others, climb the ranking. On Android, iOS and PC.
 
-Available on the web and compatible with smartphones
+It opens in the browser, and can be installed on the home screen from there: no app store needed.
 
 **[Play now on viragefc.com](https://viragefc.com)**
 
 ![Virage FC menu, with the Lyon stadium in the background](docs/images/menu-lyon.jpg)
+
+## The weekly contest
+
+1. 🎲 **Every Tuesday at 20:00**, a real match of the coming weekend is drawn, in one of the stadiums below
+2. 🎨 **Before the kick-off**, create your tifo for this stadium and send it
+3. ⭐ **After the kick-off**, rate up to 5 tifos of other players
+4. 🏆 **The next Tuesday**, discover your points, the ranking of the week and the one of the season
+
+All you need is a free supporter card, without email or password. The creation mode needs nothing.
 
 ## What you can do
 
@@ -18,7 +27,7 @@ Available on the web and compatible with smartphones
 - ⚽ **Take a shot** and hear the crowd celebrate your goal
 - 💾 **Keep your work**: save your tifo, export a photo or a vertical 360° video, or get the colour of the sheet for every seat
 
-The game is in French and German.
+The game is in French and German. Follow it on [Instagram](https://www.instagram.com/viragefc/) and [TikTok](https://www.tiktok.com/@viragefc).
 
 ## Stadiums
 
