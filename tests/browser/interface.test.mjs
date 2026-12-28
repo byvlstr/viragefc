@@ -501,7 +501,7 @@ test('the legal notice opens from the welcome screen and from the season menu', 
   await page.click('.top-bar [data-open-season]');
   assert.equal(
     await page.getAttribute('#season-menu .instagram-link', 'href'),
-    'https://www.instagram.com/funligues/',
+    'https://www.instagram.com/viragefc/',
   );
   await page.click('#season-menu [data-open-legal]');
   const isStudioOpen = () => page.evaluate(() => window.virage.ui.studio.isOpen);
