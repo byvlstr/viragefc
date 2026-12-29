@@ -2,7 +2,7 @@
   <img src="docs/images/logo.svg" alt="Virage FC" width="100%">
 </p>
 
-**The fantasy football of the stands. A new kind of mobile game.** One match every week. Create your tifo, rate those of the others, climb the ranking. On Android, iOS and PC.
+**The fantasy football of the stands. A new kind of mobile game.** One match every week. Create your tifo, rate those of the others, climb the rankings. On Android, iOS and PC.
 
 It opens in the browser, and can be installed on the home screen from there: no app store needed.
 
@@ -17,7 +17,7 @@ It opens in the browser, and can be installed on the home screen from there: no 
 3. ⭐ **After the kick-off**, rate up to 5 tifos of other players
 4. 🏆 **The next Tuesday**, discover your points, the ranking of the week and the one of the season
 
-All you need is a free supporter card, without email or password. The creation mode needs nothing.
+All you need is a free supporter card, without email or password. Creative mode needs nothing.
 
 ## What you can do
 
@@ -35,7 +35,7 @@ The game is in French, German and English. Follow it on [Instagram](https://www.
 
 | Stadium            |   Seats |
 | ------------------ | ------: |
-| 🇪🇸 Barcelone       | 104,762 |
+| 🇪🇸 Barcelona       | 104,762 |
 | 🇪🇸 Madrid          |  83,232 |
 | 🇩🇪 Dortmund        |  81,348 |
 | 🇮🇹 Milan           |  75,890 |
@@ -45,7 +45,7 @@ The game is in French, German and English. Follow it on [Instagram](https://www.
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Black    |  62,729 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Red      |  60,911 |
-| 🇩🇪 Francfort       |  59,816 |
+| 🇩🇪 Frankfurt       |  59,816 |
 | 🇫🇷 Lyon            |  59,270 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Blue |  53,302 |
 | 🇫🇷 Lille           |  50,194 |

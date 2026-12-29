@@ -173,19 +173,19 @@ export function noScriptContent() {
 /** Facts for AI assistants, see https://llmstxt.org */
 function llmsText() {
   const list = stadiums.map(
-    ({ city, country, officialCapacity }) =>
-      `- ${city} (${COUNTRIES[country].english}): ${officialCapacity.toLocaleString('en-US')} seats`,
+    ({ key, country, officialCapacity }) =>
+      `- ${LANGUAGES.en.cities[key]} (${COUNTRIES[country].english}): ${officialCapacity.toLocaleString('en-US')} seats`,
   );
   return `# ${NAME}
 
-> ${NAME} is the fantasy football of the stands: a new kind of mobile game. One match every week. Create your tifo, rate those of the others, climb the ranking. On Android, iOS and PC. It is free, and the interface is in French, German and English.
+> ${NAME} is the fantasy football of the stands: a new kind of mobile game. One match every week. Create your tifo, rate those of the others, climb the rankings. On Android, iOS and PC. It is free, and the interface is in French, German and English.
 
 A tifo is a display made by the fans in the stands of a football stadium, usually with coloured sheets held up at every seat, large banners, or both.
 
 - Website: ${SITE_URL}
 - Author: ${AUTHOR}
 - Languages of the game: French, German and English
-- Price: free. The creation mode needs no account; the weekly contest needs a free supporter card, without email or password
+- Price: free. Creative mode needs no account; the weekly contest needs a free supporter card, without email or password
 - Install: it opens in the web browser and can be installed on the home screen from there. It is not in the App Store or on Google Play
 - Needs: a web browser with WebGL 2, on a computer or a smartphone
 - Licence of the code: MIT
