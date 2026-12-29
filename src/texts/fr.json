@@ -295,9 +295,11 @@
     "installFirst": "Sur iPhone, installe d'abord Virage FC pour recevoir les rappels.",
     "accept": "Activer",
     "later": "Plus tard",
-    "on": "Rappels activés",
+    "on": "Rappels activés : une première notification arrive",
     "blocked": "Les notifications sont bloquées sur cet appareil. Autorise Virage FC dans les réglages, puis reviens ici.",
-    "failed": "Ton navigateur ne permet pas les rappels"
+    "failed": "Ton navigateur ne permet pas les rappels",
+    "notAllowed": "Pour recevoir les rappels, accepte les notifications",
+    "notSent": "La notification n'a pas pu être envoyée. Réessaie plus tard."
   },
   "studio": {
     "title": "Studio tifo",

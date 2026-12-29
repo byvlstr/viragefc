@@ -295,9 +295,11 @@
     "installFirst": "Installiere auf dem iPhone zuerst Virage FC, um Erinnerungen zu erhalten.",
     "accept": "Aktivieren",
     "later": "Später",
-    "on": "Erinnerungen aktiviert",
+    "on": "Erinnerungen aktiviert: Eine erste Mitteilung kommt gleich",
     "blocked": "Mitteilungen sind auf diesem Gerät blockiert. Erlaube Virage FC in den Einstellungen und komm dann hierher zurück.",
-    "failed": "Dein Browser erlaubt keine Erinnerungen"
+    "failed": "Dein Browser erlaubt keine Erinnerungen",
+    "notAllowed": "Erlaube die Mitteilungen, um Erinnerungen zu erhalten",
+    "notSent": "Die Mitteilung konnte nicht gesendet werden. Versuche es später noch einmal."
   },
   "studio": {
     "title": "Choreo-Studio",

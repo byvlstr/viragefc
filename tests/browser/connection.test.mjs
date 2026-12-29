@@ -796,7 +796,7 @@ test('after the first tifo, the reminders are proposed once, then shown and open
   const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
   const keys = { p256dh: 'p', auth: 'a' };
   assert.deepEqual(reminderCalls, [
-    { method: 'PUT', code: CODE, endpoint, keys, language: 'fr', site },
+    { method: 'PUT', code: CODE, endpoint, keys, language: 'fr', site, isNew: true },
   ]);
 
   // A reminder is touched while the game is open.
@@ -822,12 +822,24 @@ test('after the first tifo, the reminders are proposed once, then shown and open
   await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
   assert.equal(reminderCalls.at(-1).method, 'PUT');
 
-  // The reminders stop with the card.
+  // They stop when the player signs out, and start again with the next card.
+  reminderCalls = [];
   page.once('dialog', (dialog) => dialog.accept());
   await page.evaluate(() => document.getElementById('disconnect').click());
   await page.waitForFunction(() => document.getElementById('reminder-setting').hidden);
-  await page.waitForTimeout(200);
-  assert.equal(reminderCalls.at(-1).method, 'DELETE');
+  await page.evaluate(async (code) => {
+    const { reminders, supporter } = window.virage.ui.reminderSettings;
+    await supporter.connect(code);
+    await reminders.work;
+  }, CODE);
+  assert.ok(await page.isChecked('#receive-reminders'));
+  assert.deepEqual(
+    reminderCalls.map(({ method, isNew }) => [method, isNew]),
+    [
+      ['DELETE', undefined],
+      ['PUT', false],
+    ],
+  );
   assert.deepEqual(page.problems, []);
 });
 
@@ -849,6 +861,7 @@ test('a phone that blocks the reminders is explained, and "later" is respected',
   await page.click('#receive-reminders');
   await page.waitForFunction(() => !document.getElementById('receive-reminders').disabled);
   assert.ok(!(await page.isChecked('#receive-reminders')));
+  assert.match(await page.textContent('#toast'), /accepte les notifications/);
   await setPermission(page, 'granted');
   await imitatePushService(page);
   isServerDown = true;

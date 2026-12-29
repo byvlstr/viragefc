@@ -9,6 +9,9 @@ const readKey = (text) =>
 
 /** Reminders received on this device, sent by the server. Sends `change` when they change. */
 export class Reminders extends EventTarget {
+  /** The calls are made one after the other: a player can sign out, then in again at once. */
+  work = Promise.resolve();
+
   constructor({ supporter, installation }) {
     super();
     Object.assign(this, { supporter, installation });
@@ -20,6 +23,12 @@ export class Reminders extends EventTarget {
   /** What the player chose on this device: 'on', 'off', or null when never asked. */
   get choice() {
     return storage.get(STORAGE.reminders);
+  }
+
+  inOrder(task) {
+    const result = this.work.then(task);
+    this.work = result.catch(() => {});
+    return result;
   }
 
   /** 'on', 'off', 'blocked' by the device, 'install' when it comes first, or 'unavailable'. */
@@ -40,16 +49,15 @@ export class Reminders extends EventTarget {
   }
 
   choose(choice) {
-    if (choice) storage.set(STORAGE.reminders, choice);
-    else storage.remove(STORAGE.reminders);
+    storage.set(STORAGE.reminders, choice);
     this.dispatchEvent(new Event('change'));
   }
 
-  /** Call it after a touch: the browser then asks the player. */
+  /** Call it after a touch: the browser then asks the player. A first reminder arrives at once. */
   async turnOn() {
     try {
       if ((await Notification.requestPermission()) !== 'granted') return;
-      await this.subscribe();
+      await this.inOrder(() => this.subscribe({ isNew: true }));
       this.choose('on');
     } finally {
       // The browser may have changed its mind too.
@@ -57,7 +65,9 @@ export class Reminders extends EventTarget {
     }
   }
 
-  async subscribe() {
+  async subscribe({ isNew = false } = {}) {
+    const { card } = this.supporter;
+    if (!card) return;
     await navigator.serviceWorker.register('service-worker.js');
     const { pushManager } = await navigator.serviceWorker.ready;
     let subscription = await pushManager.getSubscription();
@@ -71,8 +81,8 @@ export class Reminders extends EventTarget {
     const { endpoint, keys } = subscription.toJSON();
     await callServer('reminders', {
       method: 'PUT',
-      cardCode: this.supporter.card.code,
-      body: { endpoint, keys, language: currentLanguage(), site: location.origin },
+      cardCode: card.code,
+      body: { endpoint, keys, language: currentLanguage(), site: location.origin, isNew },
     });
   }
 
@@ -80,27 +90,35 @@ export class Reminders extends EventTarget {
   async renew() {
     if (!this.supporter.card || this.state !== 'on') return;
     // Without the server, the former address stays.
-    await this.subscribe().catch(() => {});
+    await this.inOrder(() => this.subscribe()).catch(() => {});
   }
 
-  /** `choice`: null when the player will be asked again. */
-  async turnOff(choice = 'off') {
-    this.choose(choice);
+  async turnOff() {
+    this.choose('off');
+    await this.inOrder(() => this.unsubscribe());
+  }
+
+  /** `isPaused` keeps the permission of the browser, for the next card. */
+  async unsubscribe({ isPaused = false } = {}) {
     const registration = await navigator.serviceWorker?.getRegistration();
     const subscription = await registration?.pushManager.getSubscription();
     if (!subscription) return;
     const { endpoint } = subscription;
-    // Without the server, it finds out at the next reminder that the address is gone.
-    await callServer('reminders', { method: 'DELETE', body: { endpoint } }).catch(() => {});
+    try {
+      await callServer('reminders', { method: 'DELETE', body: { endpoint } });
+      if (isPaused) return;
+    } catch {
+      // The server finds out at the next reminder that the address is gone.
+    }
     await subscription.unsubscribe();
   }
 
-  /** The reminders are those of a card. */
+  /** The reminders are those of the card in use. The choice stays the one of the device. */
   followCard() {
     const number = this.supporter.card?.number;
     if (number === this.card) return;
     this.card = number;
     if (number) this.renew();
-    else if (this.choice === 'on') this.turnOff(null);
+    else if (this.choice === 'on') this.inOrder(() => this.unsubscribe({ isPaused: true }));
   }
 }

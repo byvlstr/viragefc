@@ -295,9 +295,11 @@
     "installFirst": "On iPhone, install Virage FC first to receive reminders.",
     "accept": "Turn on",
     "later": "Later",
-    "on": "Reminders are on",
+    "on": "Reminders are on: a first notification is on its way",
     "blocked": "Notifications are blocked on this device. Allow Virage FC in the settings, then come back here.",
-    "failed": "Your browser does not support reminders"
+    "failed": "Your browser does not support reminders",
+    "notAllowed": "To receive reminders, allow notifications",
+    "notSent": "The notification could not be sent. Try again later."
   },
   "studio": {
     "title": "Tifo studio",

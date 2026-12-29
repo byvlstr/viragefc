@@ -4,6 +4,9 @@ import { all, byId, openSheet, showToast } from './dom.js';
 const LINK_NAME = 'ouvrir';
 /** Views of the season menu that a reminder can open. The names are written by the server. */
 const VIEWS = { hebdo: 'weekly', votes: 'votes', classement: 'ranking' };
+/** Answers after the player asked for the reminders. */
+const ANSWERS = { on: 'reminders.on', blocked: 'reminders.blocked', off: 'reminders.notAllowed' };
+const FAILURES = { unreachable: 'connection.unreachable', push: 'reminders.notSent' };
 const HINTS = { install: 'reminders.installFirst', blocked: 'reminders.blocked' };
 
 /** Asks the player for the reminders, shows them in the settings, and opens the ones touched. */
@@ -59,10 +62,9 @@ export class ReminderSettings {
         return;
       }
       await reminders.turnOn();
-      if (reminders.state === 'on') showToast(t('reminders.on'));
-      if (reminders.state === 'blocked') showToast(t('reminders.blocked'));
+      showToast(t(ANSWERS[reminders.state]));
     } catch (error) {
-      showToast(t(error.code ? 'connection.unreachable' : 'reminders.failed'));
+      showToast(t(FAILURES[error.code] ?? 'reminders.failed'));
     } finally {
       this.show();
     }
