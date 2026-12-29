@@ -2,6 +2,7 @@ import { doubleSided } from '../../engine/material-types.js';
 
 /** Materials that only this stadium uses. */
 export const createMaterials = () => ({
+  whiteWall: doubleSided({ color: 0xe4e6e8, roughness: 0.75 }),
   steelBands: doubleSided({
     color: 0x8f98a3,
     roughness: 0.36,

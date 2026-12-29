@@ -11,9 +11,10 @@ const contains = (intervals, along) => intervals.some(([from, to]) => along > fr
  * A stand made of straight rows whose number changes along the way.
  * Its outer walls go down to the ground, or to `section.wallsFrom` metres.
  * Also records in `section.frontSpans` where the first row exists.
- * `frontColor`: wall around the pitch, [r, g, b]; `isCovered`: another tier hides the last row.
+ * `frontColor`: wall around the pitch, [r, g, b]; `isCovered`: another tier hides the last row;
+ * `aisleColor`: painted steps, [r, g, b].
  */
-export function polygonalStand(section, curve, { frontColor, isCovered }) {
+export function polygonalStand(section, curve, { frontColor, isCovered, aisleColor }) {
   const { rowCount, rowDepth, offset, backOffset, baseHeight, rowIntervals, heightAt } = section;
   const mesh = new QuadMesh();
   const cells = cutIntoCells(section);
@@ -72,15 +73,22 @@ export function polygonalStand(section, curve, { frontColor, isCovered }) {
           height,
           nextHeight: cellHeight(cell, row + 1),
           facing,
+          color: aisleColor,
         });
       } else {
-        const color = cut ? TINT.opening : TINT.step;
+        // Painted aisles: also the gaps between two blocks that are too wide for stairs.
+        const isGap = aisleColor && !isLast && !contains(rowIntervals[row], cell.middle);
+        const treadColor = isGap ? aisleColor : TINT.step;
+        const color = cut ? TINT.opening : treadColor;
         addTread(mesh, { frontA, frontB, backA, backB, height, color });
       }
 
       if (Math.abs(height - previousHeight) > 0.01) {
         const sign = height > previousHeight ? -1 : 1;
-        const plainColor = isFirst ? frontWallColor : TINT.riser;
+        const isGap =
+          aisleColor && !contains(rowIntervals[Math.min(row, rowCount - 1)], cell.middle);
+        const riserColor = isGap ? aisleColor : TINT.riser;
+        const plainColor = isFirst ? frontWallColor : riserColor;
         const parapet = isFirst && cell.firstRow ? 0.8 : 0;
         addWall(mesh, {
           from: frontA,

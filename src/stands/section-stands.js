@@ -1,3 +1,4 @@
+import { Color } from 'three';
 import { TIER_PASS_LENGTH } from '../engine/boards.js';
 import { QuadMesh, scaleU, sweepAlongCurve } from '../engine/geometry.js';
 import { addMesh, addStairs, addTread, addWall, TINT } from './parts.js';
@@ -47,6 +48,7 @@ export function buildSectionStands(bowl, root, materials) {
       ? polygonalStand(section, curve, {
           frontColor: materials.pitchWall.color.toArray(),
           isCovered: sections.some(({ tier }) => tier > section.tier),
+          aisleColor: stadium.aisleColor && new Color(stadium.aisleColor).toArray(),
         })
       : regularStand(section, stadium);
     touchable.push(addMesh(root, geometry, materials.concrete, { castShadow: section.tier > 0 }));

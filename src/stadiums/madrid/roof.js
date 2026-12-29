@@ -1,5 +1,7 @@
 import { evenPositions, TexturedMesh } from '../../engine/geometry.js';
+import { mix } from '../../engine/mix.js';
 import { RoofKit } from '../../roofs/roof-kit.js';
+import { addStandDetails } from './stands.js';
 
 /*
  * From an aerial picture of the renovated stadium: a skin of steel bands, a dark slit, and a
@@ -38,12 +40,26 @@ const CEILING = [
 const BAND_HEIGHT = 1.5;
 
 /**
- * The 360° screen is a rectangle hanging from the roof. Along the touchlines it repeats the adverts
- * of the pitch; above the goals it is taller and shows the match.
+ * The 360° screen is one ribbon hanging from the roof, with round corners and a level top edge.
+ * Along the touchlines it repeats the adverts of the pitch. Above each goal its bottom edge slopes
+ * down to a taller part, which shows the match.
  */
-const SCREEN = { halfLength: 63, halfWidth: 44.5, top: 57.4, sideHeight: 6.5, endHeight: 11 };
+const SCREEN = {
+  halfLength: 63,
+  halfWidth: 44.5,
+  radius: 15,
+  top: 57.4,
+  sideHeight: 6,
+  endHeight: 10.4,
+  /** Half-width of the tall part, then length of the slope on each side of it. */
+  tallHalf: 24.5,
+  slope: 5,
+  pictures: 3,
+};
 /** How far the bottom of the screen is behind its top, per metre of height. */
 const SCREEN_TILT = 0.14;
+/** Part of the match picture without any text, for the corners: from left to right. */
+const PLAIN = [0.004, 0.03];
 
 const COLOR = { truss: 0x9a9fa6, catwalk: 0x3a3e44, column: 0x8b8f94 };
 
@@ -54,7 +70,7 @@ export function buildRoof({ bowl, root, materials }) {
   addGroundFloor(kit, around);
   addCeiling(kit, around);
   addScreen(kit);
-  addCornerTowers(kit);
+  addStandDetails(kit, bowl);
   kit.finish({ lampWidth: 2.2 });
 }
 
@@ -188,87 +204,105 @@ function addCeiling(kit, around) {
   });
 }
 
-function addScreen(kit) {
-  const { halfLength, halfWidth, top, sideHeight, endHeight } = SCREEN;
-  for (const side of [-1, 1]) {
-    // Seen from the pitch, the left end of each panel comes first.
-    addScreenPanel(kit, {
-      from: [side * halfLength, side * halfWidth],
-      to: [-side * halfLength, side * halfWidth],
-      outwards: [0, side],
-      height: sideHeight,
-      material: kit.materials.led,
-      // One pass of the slogans is 32 times longer than high on the texture.
-      repeats: (2 * halfLength) / (sideHeight * 16),
-    });
-    addScreenPanel(kit, {
-      from: [side * halfLength, -side * halfWidth],
-      to: [side * halfLength, side * halfWidth],
-      outwards: [side, 0],
-      height: endHeight,
-      material: kit.materials.screen,
-      pictures: 5,
-    });
+/**
+ * Points of the ribbon, always from left to right seen from the pitch: { x, z, outX, outZ, part },
+ * where `part` is the picture shown up to the next point.
+ */
+function screenPath() {
+  const { halfLength, halfWidth, radius, tallHalf, slope } = SCREEN;
+  const points = [];
+  const straight = halfWidth - radius;
+  for (const side of [1, -1]) {
+    const add = (x, z, outX, outZ, part) =>
+      points.push({ x: side * x, z: side * z, outX: side * outX, outZ: side * outZ, part });
+    const corner = (centreX, centreZ, from) => {
+      const steps = 14;
+      for (let i = 0; i < steps; i++) {
+        const angle = from + ((i / steps) * Math.PI) / 2;
+        const [outX, outZ] = [Math.cos(angle), Math.sin(angle)];
+        add(centreX + radius * outX, centreZ + radius * outZ, outX, outZ, 'plain');
+      }
+    };
+    // Along the touchline, around the corner, then above the goal.
+    add(halfLength - radius, halfWidth, 0, 1, 'adverts');
+    corner(radius - halfLength, straight, Math.PI / 2);
+    add(-halfLength, straight, -1, 0, 'plain');
+    add(-halfLength, tallHalf + slope, -1, 0, 'plain');
+    add(-halfLength, tallHalf, -1, 0, 'match');
+    add(-halfLength, -tallHalf, -1, 0, 'plain');
+    add(-halfLength, -tallHalf - slope, -1, 0, 'plain');
+    corner(radius - halfLength, -straight, Math.PI);
   }
-
-  // Frame above and below the screen.
-  const { steel } = kit;
-  const corners = [
-    [-halfLength, -halfWidth],
-    [halfLength, -halfWidth],
-    [halfLength, halfWidth],
-    [-halfLength, halfWidth],
-  ];
-  corners.forEach(([x, z], index) => {
-    const [nextX, nextZ] = corners[(index + 1) % 4];
-    const height = index % 2 ? endHeight : sideHeight;
-    for (const level of [top + 0.3, top - height - 0.3]) {
-      const reach = 1 + ((top - level) * SCREEN_TILT) / 50;
-      const from = [x * reach, level, z * reach];
-      steel.add(from, [nextX * reach, level, nextZ * reach], 0.8, 0.6, COLOR.catwalk);
-    }
+  return points.filter(({ x, z }, i) => {
+    const next = points[(i + 1) % points.length];
+    return Math.hypot(next.x - x, next.z - z) > 0.01;
   });
 }
 
-/** Straight part of the screen, leaning towards the pitch, with its dark back. */
-function addScreenPanel(kit, { from, to, outwards, height, material, repeats = 1, pictures = 1 }) {
-  const { top } = SCREEN;
-  const lean = height * SCREEN_TILT;
-  const point = (share, level, shift) => [
-    from[0] + (to[0] - from[0]) * share + outwards[0] * shift,
-    level,
-    from[1] + (to[1] - from[1]) * share + outwards[1] * shift,
-  ];
-  const panel = new TexturedMesh();
-  for (let i = 0; i < pictures; i++) {
-    const [start, end] = [i / pictures, (i + 1) / pictures];
-    panel.quad(
-      point(start, top - height, lean),
-      point(end, top - height, lean),
-      point(end, top, 0),
-      point(start, top, 0),
-      [0, 0],
-      [repeats, 0],
-      [repeats, 1],
-      [0, 1],
-    );
-  }
-  kit.addSurface(panel.toGeometry(), material, { castShadow: false, receiveShadow: false });
-  kit.addGrid(kit.materials.darkWall, (u, v) => point(u, top - height * v, lean * v + 0.5));
-}
+function addScreen(kit) {
+  const { materials, steel } = kit;
+  const { top, sideHeight, endHeight, tallHalf, halfLength, pictures } = SCREEN;
+  const path = screenPath();
+  const heightOf = ({ x, z }) =>
+    Math.abs(x) > halfLength - 0.01 && Math.abs(z) < tallHalf + 0.01 ? endHeight : sideHeight;
+  /** Point of the ribbon, `share` of its height above the bottom and `shift` metres behind it. */
+  const at = (point, share, shift = 0) => {
+    const height = heightOf(point);
+    const back = height * (1 - share) * SCREEN_TILT + shift;
+    return [point.x + point.outX * back, top - height * (1 - share), point.z + point.outZ * back];
+  };
+  const between = (from, to, share) => ({
+    x: mix(from.x, to.x, share),
+    z: mix(from.z, to.z, share),
+    outX: from.outX,
+    outZ: from.outZ,
+  });
 
-/** Glazed towers in the two gaps of the upper decks, on both sides of the Este stand. */
-function addCornerTowers(kit) {
-  const { curve, materials } = kit;
-  for (const side of [-1, 1]) {
-    const limits = [curve.nearest(side * 76, -98), curve.nearest(side * 88, -101)];
-    const [from, to] = [Math.min(...limits), Math.max(...limits)];
-    const positions = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8);
-    const tower = [
-      [40, 26],
-      [40, 48],
-      [BACK_WALL, 48],
-    ];
-    kit.addSweep(positions, tower, materials.darkGlass, { closed: false });
-  }
+  const [match, adverts, back] = [new TexturedMesh(), new TexturedMesh(), new TexturedMesh()];
+  const pane = (mesh, from, to, [start, end], shift = 0) =>
+    mesh.quad(
+      at(from, 0, shift),
+      at(to, 0, shift),
+      at(to, 1, shift),
+      at(from, 1, shift),
+      [start, 0],
+      [end, 0],
+      [end, 1],
+      [start, 1],
+    );
+  path.forEach((point, i) => {
+    const next = path[(i + 1) % path.length];
+    if (point.part === 'adverts') {
+      pane(adverts, point, { ...next, outX: point.outX, outZ: point.outZ }, [0, 1]);
+    } else if (point.part === 'match') {
+      for (let k = 0; k < pictures; k++) {
+        const [from, to] = [k, k + 1].map((step) => between(point, next, step / pictures));
+        pane(match, from, to, [0, 1]);
+      }
+    } else {
+      pane(match, point, next, PLAIN);
+    }
+    pane(back, point, next, [0, 1], 0.7);
+    // Thin frame along both edges, which also closes the thickness of the ribbon.
+    for (const [share, lift] of [
+      [1, 0.12],
+      [0, -0.12],
+    ]) {
+      const [from, to] = [at(point, share, 0.32), at(next, share, 0.32)];
+      from[1] += lift;
+      to[1] += lift;
+      steel.add(from, to, 0.84, 0.24, COLOR.catwalk);
+    }
+  });
+  const flat = { castShadow: false, receiveShadow: false };
+  kit.addSurface(match.toGeometry(), materials.screen, flat);
+  kit.addSurface(adverts.toGeometry(), materials.led, flat);
+  kit.addSurface(back.toGeometry(), materials.darkWall, { castShadow: false });
+
+  // Short arms up to the roof.
+  path.forEach((point, i) => {
+    if (point.part !== 'plain' || i % 4) return;
+    const foot = at(point, 1, 0.4);
+    steel.add(foot, [foot[0], top + 1.6, foot[2]], 0.3, 0.3, COLOR.truss);
+  });
 }

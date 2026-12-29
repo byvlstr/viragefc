@@ -44,7 +44,7 @@ export function addWall(mesh, { from, to, low, high, normal, color, highEnd = hi
 export function addStairs(mesh, strip) {
   const { frontA, frontB, middleA, middleB, backA, backB, height, nextHeight, facing } = strip;
   const middleHeight = height + (nextHeight - height) / 2;
-  const color = TINT.aisle;
+  const color = strip.color ?? TINT.aisle;
   addTread(mesh, { frontA, frontB, backA: middleA, backB: middleB, height, color });
   if (middleHeight > height) {
     addWall(mesh, {
@@ -53,7 +53,7 @@ export function addStairs(mesh, strip) {
       low: height,
       high: middleHeight,
       normal: [-facing[0], 0, -facing[1]],
-      color: TINT.stairNosing,
+      color: strip.color ?? TINT.stairNosing,
     });
   }
   addTread(mesh, {

@@ -1,13 +1,15 @@
-import { stackRings } from '../../bowl/deck-alignment.js';
+import { fitBetween, stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
 import { createMaterials } from './materials.js';
 import { buildRoof } from './roof.js';
+import { VIP_BOX } from './stands.js';
 import { buildSurroundings, isFreeForBuildings, isFreeForTrees } from './surroundings.js';
 
 const palette = ['#ffffff', '#1e3f94', '#e3b23c'];
 const [white, blue, gold] = palette;
 
+const ESTE = 0;
 const SUR = 1;
 const NORTE = 3;
 
@@ -24,6 +26,13 @@ const stack = (decks, offset) => (blocks, length) =>
 /** Where the balconies start, in metres behind the first row. */
 const MIDDLE_FRONT = 17;
 const UPPER_FRONT = 30;
+/** The top of the Este stand is a balcony of its own, between two towers. */
+const isEsteTop = (name, x, z, deck) => deck >= 6 && z < -85 && Math.abs(x) < 80;
+const ESTE_TOP = { front: 44.6, back: 60.2 };
+
+/** Seats of the box in the middle of the Este stand: a block without a number on the plan. */
+const isBoxSeat = ({ side, tier, x, row }) =>
+  side === ESTE && tier === 0 && Math.abs(x) < VIP_BOX.halfWidth && row >= VIP_BOX.fromRow;
 
 /** The ticket plan is a sketch: depths were reduced to match the capacity. */
 export const madrid = stadiumFromPlan({
@@ -41,7 +50,8 @@ export const madrid = stadiumFromPlan({
   accent: '#1e3f94',
   accentAlt: '#14213f',
   screenColor: '#0a1c44',
-  seatColor: 0x1d3f86,
+  seatColorAt: (seat) => (isBoxSeat(seat) ? 0x14213f : 0x1d3f86),
+  aisleColor: 0xc87d55,
   wallColor: 0xb9bcc0,
   crowdColors: [0xf4f4f6, 0xf4f4f6, 0xf4f4f6, 0xe2e4ea, 0x1e3f94, 0x24262c, 0x4a4f5c, 0x8a6f4a],
   defaultText: 'MADRID',
@@ -104,16 +114,28 @@ export const madrid = stadiumFromPlan({
       hasLedBand: true,
       baseHeight: 12,
       slope: 0.42,
+      vomitoryRow: 9,
     },
     {
       tier: 2,
-      includes: isDeck(5, 6, 7),
-      arrange: stack([5, 6, 7], UPPER_FRONT),
+      includes: (name, x, z, deck) => deck >= 5 && !isEsteTop(name, x, z, deck),
+      arrange: stack([5, 6], UPPER_FRONT),
       hasLedBand: true,
-      baseHeight: 22,
+      baseHeight: 23.6,
       slope: 0.5,
       curvature: 0.001,
       vomitoryRow: 15,
+      vomitorySpacing: 1,
+    },
+    {
+      tier: 2,
+      side: ESTE,
+      includes: isEsteTop,
+      arrange: (blocks, length) => fitBetween(blocks, ESTE_TOP.front, ESTE_TOP.back, length),
+      hasLedBand: true,
+      baseHeight: 39,
+      wallsFrom: 37.8,
+      slope: 0.5,
     },
   ],
 });
