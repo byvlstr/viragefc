@@ -1,7 +1,7 @@
 import { takeCardPhoto } from '../app/card-photo.js';
 import { STORAGE, storage } from '../app/environment.js';
 import { STADIUMS } from '../stadiums/index.js';
-import { cityName, currentLanguage, onLanguageChange, t } from '../texts/index.js';
+import { cityName, formatDate, onLanguageChange, t } from '../texts/index.js';
 import { byId, showToast } from './dom.js';
 
 const MINUTE = 60_000;
@@ -83,7 +83,7 @@ export class WeeklyTifo {
   }
 
   get kickOffText() {
-    return new Date(this.contest.match.kickOff).toLocaleString(currentLanguage(), {
+    return formatDate(this.contest.match.kickOff, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

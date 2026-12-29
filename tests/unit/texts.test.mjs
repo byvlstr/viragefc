@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import { importSource } from '../../scripts/import-source.mjs';
 import { LANGUAGES, STADIUMS } from '../support/stadiums.mjs';
 
-const { closestLanguage, standNames, setLanguage } = await importSource(
-  `export { closestLanguage, standNames, setLanguage } from './texts/index.js';`,
+const { closestLanguage, formatDate, rankEnding, standNames, setLanguage } = await importSource(
+  `export { closestLanguage, formatDate, rankEnding, standNames, setLanguage } from './texts/index.js';`,
 );
 const source = new URL('../../src/', import.meta.url);
 const { fr, ...others } = LANGUAGES;
@@ -54,15 +54,27 @@ test('the page and the code only use texts that exist', async () => {
   assert.ok(count > 100);
 });
 
-test('the language comes from the device, else it is French', () => {
+test('the language comes from the device, else it is English', () => {
   assert.equal(closestLanguage(['de-AT', 'fr']), 'de');
-  assert.equal(closestLanguage(['en-GB', 'de']), 'de');
-  assert.equal(closestLanguage(['en-GB']), 'fr');
-  assert.equal(closestLanguage([]), 'fr');
+  assert.equal(closestLanguage(['es-ES', 'de']), 'de');
+  assert.equal(closestLanguage(['en-US', 'de']), 'en');
+  assert.equal(closestLanguage(['es-ES']), 'en');
 });
 
 test('the names of the stands are translated, except proper names', () => {
   setLanguage('de');
   assert.equal(standNames('Nord et Sud'), 'Nord und Süd');
   assert.equal(standNames('Kop et Anfield Road'), 'Kop und Anfield Road');
+});
+
+test('ranks and dates are written as in each language', () => {
+  const ranks = [1, 2, 3, 4, 11, 12, 21, 22, 103];
+  const endings = (language) => {
+    setLanguage(language);
+    return ranks.map((rank) => `${rank}${rankEnding(rank)}`).join(' ');
+  };
+  assert.equal(endings('en'), '1st 2nd 3rd 4th 11th 12th 21st 22nd 103rd');
+  assert.match(formatDate('2027-01-02T15:00:00', { month: 'long', day: 'numeric' }), /^2 January/);
+  assert.equal(endings('fr'), '1er 2e 3e 4e 11e 12e 21e 22e 103e');
+  assert.equal(endings('de'), '1. 2. 3. 4. 11. 12. 21. 22. 103.');
 });

@@ -1,6 +1,13 @@
 import { Ranking } from '../app/ranking.js';
 import { STADIUMS } from '../stadiums/index.js';
-import { cityName, currentLanguage, onLanguageChange, t } from '../texts/index.js';
+import {
+  cityName,
+  formatDate,
+  formatNumber,
+  onLanguageChange,
+  rankEnding,
+  t,
+} from '../texts/index.js';
 import { all, byId, createElement, setPressed, showToast } from './dom.js';
 import { setMessageIcon } from './message-icon.js';
 
@@ -11,10 +18,9 @@ const STAR = 'M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6
 const REASONS = { votes: 'flag', noVote: 'seat', paused: 'yellowCard', removed: 'redCard' };
 
 const formatStars = (average) =>
-  average.toLocaleString(currentLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  formatNumber(average, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** A stadium can be newer than the page. */
 const cityOf = (key) => (STADIUMS[key] ? cityName(STADIUMS[key]) : '');
-const ending = (rank) => t(rank === 1 ? 'ranking.first' : 'ranking.nth');
 
 function createStar() {
   const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -30,7 +36,9 @@ function createStar() {
 const createStars = (average) =>
   createElement('span', { className: 'stars', children: [formatStars(average), createStar()] });
 const createRank = (rank) =>
-  createElement('span', { children: [`${rank}`, createElement('sup', { text: ending(rank) })] });
+  createElement('span', {
+    children: [`${rank}`, createElement('sup', { text: rankEnding(rank) })],
+  });
 const createFact = (value, label) =>
   createElement('div', {
     children: [createElement('b', { children: [value] }), createElement('span', { text: label })],
@@ -74,7 +82,7 @@ export class RankingView {
     summary.classList.toggle('is-waiting', hasNews);
     if (hasNews) summary.textContent = t('ranking.news');
     else if (match) {
-      const date = new Date(week.end).toLocaleString(currentLanguage(), {
+      const date = formatDate(week.end, {
         weekday: 'long',
         hour: '2-digit',
         minute: '2-digit',
@@ -177,7 +185,7 @@ export class RankingView {
     const { mine, week } = this.ranking.data;
     const { rank } = week.list.find(({ isMine }) => isMine);
     const text = t('ranking.shared', {
-      rank: `${rank}${ending(rank)}`,
+      rank: `${rank}${rankEnding(rank)}`,
       total: week.list.length,
       match: `${week.home} – ${week.away}`,
       address: ADDRESS,
@@ -297,7 +305,7 @@ export class RankingView {
     const { rank, nickname, stadium, played, average, marks, points, tifo, isMine } = list[place];
     this.viewer.setTitle(isMine ? t('ranking.you') : nickname);
     byId('viewer-name').textContent = cityOf(stadium);
-    byId('viewer-count').textContent = t('ranking.ofWeek', { rank: `${rank}${ending(rank)}` });
+    byId('viewer-count').textContent = t('ranking.ofWeek', { rank: `${rank}${rankEnding(rank)}` });
     byId('viewer-steps').replaceChildren();
     byId('ranked-facts').replaceChildren(
       createFact(createStars(average), countVotes(marks)),

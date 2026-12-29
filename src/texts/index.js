@@ -5,13 +5,15 @@
  * In the files, {name} is replaced by a value and [text](address) is a link.
  */
 import de from './de.json';
+import en from './en.json';
 import fr from './fr.json';
 
-/** The first one is used when the visitor speaks none of them. */
-export const LANGUAGES = { fr, de };
-const [DEFAULT_LANGUAGE] = Object.keys(LANGUAGES);
+/** The first one is the one of the page before any script, which search engines read. */
+export const LANGUAGES = { fr, de, en };
+/** For a visitor who speaks none of them. */
+const COMMON_LANGUAGE = 'en';
 
-let current = DEFAULT_LANGUAGE;
+let [current] = Object.keys(LANGUAGES);
 const listeners = [];
 
 export const currentLanguage = () => current;
@@ -28,7 +30,7 @@ export function setLanguage(language) {
 /** `preferred`: languages of the browser, such as "de-AT", best first. */
 export function closestLanguage(preferred) {
   const codes = preferred.map((name) => name.toLowerCase().split('-')[0]);
-  return codes.find((code) => Object.hasOwn(LANGUAGES, code)) ?? DEFAULT_LANGUAGE;
+  return codes.find((code) => Object.hasOwn(LANGUAGES, code)) ?? COMMON_LANGUAGE;
 }
 
 /** The text of a key such as "studio.title", with its values. */
@@ -38,7 +40,16 @@ export function t(key, values = {}) {
   return text.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
 }
 
-export const formatNumber = (value) => value.toLocaleString(t('language.locale'));
+export const formatNumber = (value, options) => value.toLocaleString(t('language.locale'), options);
+
+export const formatDate = (date, options) =>
+  new Date(date).toLocaleString(t('language.locale'), options);
+
+/** End of a rank: "er" for 1, "nd" for 22… */
+export const rankEnding = (rank) => {
+  const rules = new Intl.PluralRules(t('language.locale'), { type: 'ordinal' });
+  return t(`ranking.ordinal.${rules.select(rank)}`);
+};
 
 export const cityName = (stadium) => t(`cities.${stadium.key}`);
 

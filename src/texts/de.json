@@ -221,8 +221,12 @@
     "empty": "Noch keine Rangliste",
     "emptyDetails": "Die ersten Ergebnisse kommen am Ende der Abstimmung.",
     "none": "Diese Woche ist keine Choreo platziert.",
-    "first": ".",
-    "nth": ".",
+    "ordinal": {
+      "one": ".",
+      "two": ".",
+      "few": ".",
+      "other": "."
+    },
     "outOf": "von {total}",
     "votes": "Deine Bewertungen: {done} von {target}. Nötig waren mindestens {minimum}.",
     "points": "Punkte",

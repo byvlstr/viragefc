@@ -27,7 +27,7 @@ All you need is a free supporter card, without email or password. The creation m
 - ⚽ **Take a shot** and hear the crowd celebrate your goal
 - 💾 **Keep your work**: save your tifo, export a photo or a vertical 360° video, or get the colour of the sheet for every seat
 
-The game is in French and German. Follow it on [Instagram](https://www.instagram.com/viragefc/) and [TikTok](https://www.tiktok.com/@viragefc).
+The game is in French, German and English. Follow it on [Instagram](https://www.instagram.com/viragefc/) and [TikTok](https://www.tiktok.com/@viragefc).
 
 ## Stadiums
 

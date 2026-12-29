@@ -1,5 +1,5 @@
 import { Votes } from '../app/votes.js';
-import { currentLanguage, onLanguageChange, t } from '../texts/index.js';
+import { formatDate, onLanguageChange, t } from '../texts/index.js';
 import { all, byId, createElement, showToast } from './dom.js';
 import { setMessageIcon } from './message-icon.js';
 
@@ -12,7 +12,7 @@ const ERRORS = {
 };
 
 const formatMoment = (date) =>
-  new Date(date).toLocaleString(currentLanguage(), {
+  formatDate(date, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

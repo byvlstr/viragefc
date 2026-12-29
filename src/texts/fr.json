@@ -221,8 +221,12 @@
     "empty": "Pas encore de classement",
     "emptyDetails": "Les premiers résultats arrivent à la fin des votes.",
     "none": "Aucun tifo n'est classé cette semaine.",
-    "first": "er",
-    "nth": "e",
+    "ordinal": {
+      "one": "er",
+      "two": "e",
+      "few": "e",
+      "other": "e"
+    },
     "outOf": "sur {total}",
     "votes": "Tes votes : {done} sur {target}. Il en fallait au moins {minimum}.",
     "points": "points",

@@ -529,7 +529,7 @@ test('the game follows the language of the device, then the choice made in the s
   await page.click('#open-settings');
   assert.deepEqual(
     await page.$$eval('#languages button', (list) => list.map((b) => b.textContent)),
-    ['Français', 'Deutsch'],
+    ['Français', 'Deutsch', 'English'],
   );
   assert.ok(await isPressed(page, '#languages [lang=de]'));
   await page.click('#languages [lang=fr]');
@@ -635,5 +635,19 @@ test('the video starts from where the visitor is', async () => {
   const length = Math.hypot(...middle.forward);
   const cosine = (middle.forward[0] * toCentre[0] + middle.forward[1] * toCentre[1]) / length;
   assert.ok(cosine > 0.98, 'faces the pitch half-way');
+  assert.deepEqual(page.problems, []);
+});
+
+test('a visitor who speaks another language plays in English, on a small phone too', async () => {
+  const viewport = { width: 320, height: 568 };
+  const page = await open({ stadium: 'munich', enter: false, locale: 'es-ES', viewport });
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.equal((await page.textContent('#enter-pitch')).trim(), 'Step onto the pitch');
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-settings');
+  const isTooWide = await page.$$eval('#settings, #languages, #languages button', (list) =>
+    list.some((element) => element.scrollWidth > element.clientWidth),
+  );
+  assert.ok(!isTooWide);
   assert.deepEqual(page.problems, []);
 });

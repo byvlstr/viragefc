@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { currentLanguage, t } from '../texts/index.js';
+import { formatDate, t } from '../texts/index.js';
 import { byId } from './dom.js';
 import { stadiumPlan } from './stadium-plan.js';
 
@@ -245,7 +245,7 @@ export async function drawBack({ card, link, stadium }) {
   const small = { size: 14, color: '#4b535f', maxWidth };
   write(context, `${card.nickname}, ${numberOf(card)}`, x, y + 10, small);
   if (card.createdOn) {
-    const date = new Date(`${card.createdOn}T12:00:00`).toLocaleDateString(currentLanguage(), {
+    const date = formatDate(`${card.createdOn}T12:00:00`, {
       dateStyle: 'long',
     });
     write(context, t('card.created', { date }), x, y + 30, small);
