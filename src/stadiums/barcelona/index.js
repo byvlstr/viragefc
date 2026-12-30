@@ -23,6 +23,9 @@ const DEPTHS = [
 ];
 const fitTier = (tier, blocks, length) => fitBetween(blocks, ...DEPTHS[tier], length);
 
+/** Metres left between two blocks: the plan draws its aisles wider than they are. */
+const AISLE_WIDTH = 1.1;
+
 const RED_SEAT = 0xc01232;
 const BLUE_SEAT = 0x2b2a78;
 /** Share of blue seats at the front and at the back of each tier: red below, blue at the top. */
@@ -100,7 +103,7 @@ export const barcelona = stadiumFromPlan({
   planReach: 140,
   planDepthScale: 0.75,
   rowDepth: 0.76,
-  seatPitch: 0.49,
+  seatPitch: 0.515,
   aisleHalfWidth: 0.55,
   planMargin: 3,
   frontRow: [
@@ -134,6 +137,7 @@ export const barcelona = stadiumFromPlan({
   levels: [
     {
       tier: 0,
+      aisleWidth: AISLE_WIDTH,
       includes: isDeck(0),
       arrange: (blocks, length) => fitTier(0, blocks, length),
       baseHeight: 1.1,
@@ -142,6 +146,7 @@ export const barcelona = stadiumFromPlan({
     },
     {
       tier: 1,
+      aisleWidth: AISLE_WIDTH,
       includes: isDeck(1, 2),
       arrange: (blocks, length) => {
         const rings = [1, 2].map((number) => blocks.filter(({ deck }) => deck === number));
@@ -156,6 +161,7 @@ export const barcelona = stadiumFromPlan({
     },
     {
       tier: 2,
+      aisleWidth: AISLE_WIDTH,
       includes: isDeck(3),
       arrange: (blocks, length) => fitTier(2, blocks, length),
       hasLedBand: true,
