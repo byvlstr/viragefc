@@ -17,7 +17,8 @@ const NO_BLOCK = 1e9;
  *    worked out from the blocks
  *  - levels: [{ tier, side?, includes(name, x, z, deck), baseHeight, slope, curvature?, … }];
  *    `arrange(blocks, length, ring)` moves the blocks, see deck-alignment.js; `seatPitch` and
- *    `rowDepth` replace the ones of the stadium, for standing areas
+ *    `rowDepth` replace the ones of the stadium, for standing areas; `aisleWidth` narrows the gaps
+ *    between the blocks
  *  - planMargin: how far in front of it, in metres (6 unless given; less for sharp corners)
  *  - planReach: how far from the first row the plan goes, in metres (70 unless given)
  *  - rowDepth, planDepthScale, aisleHalfWidth: found by tools/fit-capacity.mjs

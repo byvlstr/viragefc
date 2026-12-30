@@ -36,7 +36,7 @@ The game is in French, German and English. Follow it on [Instagram](https://www.
 | Stadium            |   Seats |
 | ------------------ | ------: |
 | 🇪🇸 Barcelona       | 104,762 |
-| 🇪🇸 Madrid          |  83,279 |
+| 🇪🇸 Madrid          |  83,170 |
 | 🇩🇪 Dortmund        |  81,348 |
 | 🇮🇹 Milan           |  75,890 |
 | 🇩🇪 Munich          |  75,074 |

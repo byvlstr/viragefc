@@ -1,4 +1,4 @@
-import { fitBetween, stackRings } from '../../bowl/deck-alignment.js';
+import { fitBetween, limitDepth, stackRings } from '../../bowl/deck-alignment.js';
 import { stadiumFromPlan } from '../../bowl/plan-bowl.js';
 import plan from './plan.json';
 import { createMaterials } from './materials.js';
@@ -22,6 +22,12 @@ const stack = (decks, offset) => (blocks, length) =>
     decks.map((number) => blocks.filter(({ deck }) => deck === number)),
     { offset, gap: 0.9, length },
   );
+/** The plan draws aisles twice as wide as this, in metres. */
+const AISLE_WIDTH = 1.1;
+/** From the rows behind these offsets, the balcony above would hide the other side of the pitch. */
+const LOWER_BACK = 21.5;
+const MIDDLE_BACK = 35.7;
+const upTo = (limit, arrange) => (blocks, length) => limitDepth(arrange(blocks, length), limit);
 /** Where the balconies start, in metres behind the first row. */
 const MIDDLE_FRONT = 17;
 const UPPER_FRONT = 30;
@@ -78,7 +84,7 @@ export const madrid = stadiumFromPlan({
   buildSurroundings,
 
   plan,
-  seatPitch: 0.46,
+  seatPitch: 0.4815,
   planReach: 105,
   planDepthScale: 1.065,
   rowDepth: 0.741,
@@ -97,7 +103,8 @@ export const madrid = stadiumFromPlan({
     {
       tier: 0,
       includes: isDeck(1, 2),
-      arrange: stack([1, 2], 0),
+      aisleWidth: AISLE_WIDTH,
+      arrange: upTo(LOWER_BACK, stack([1, 2], 0)),
       baseHeight: 1.2,
       slope: 0.27,
       curvature: 0.0035,
@@ -105,7 +112,8 @@ export const madrid = stadiumFromPlan({
     {
       tier: 1,
       includes: isDeck(3, 4),
-      arrange: stack([3, 4], MIDDLE_FRONT),
+      aisleWidth: AISLE_WIDTH,
+      arrange: upTo(MIDDLE_BACK, stack([3, 4], MIDDLE_FRONT)),
       hasLedBand: true,
       baseHeight: 15,
       slope: 0.42,
@@ -114,6 +122,7 @@ export const madrid = stadiumFromPlan({
     {
       tier: 2,
       includes: (name, x, z, deck) => deck >= 5 && !isEsteTop(name, x, z, deck),
+      aisleWidth: AISLE_WIDTH,
       arrange: stack([5, 6], UPPER_FRONT),
       hasLedBand: true,
       baseHeight: 27.9,
@@ -126,6 +135,7 @@ export const madrid = stadiumFromPlan({
       tier: 2,
       side: ESTE,
       includes: isEsteTop,
+      aisleWidth: AISLE_WIDTH,
       arrange: (blocks, length) => fitBetween(blocks, ESTE_TOP.front, ESTE_TOP.back, length),
       hasLedBand: true,
       baseHeight: 42,

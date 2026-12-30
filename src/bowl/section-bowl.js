@@ -181,6 +181,7 @@ function fillPolygonalSection(bowl, section) {
   const placed = section.blocks
     .map((source) => cutBlockIntoRows(bowl, section, source))
     .filter(Boolean);
+  if (section.aisleWidth) narrowAisles(section, placed, curve);
   section.rowIntervals = mergeRowIntervals(section, placed);
   if (section.vomitoryRow !== undefined) addVomitories(section);
   if (section.aisleVomitories) addAisleVomitories(section);
@@ -292,6 +293,42 @@ function cutBlockIntoRows({ stadium, curve, blocks }, section, source) {
     section.middleAisles.push({ along, fromRow: block.fromRow });
   }
   return block;
+}
+
+/** A wider gap between two blocks is not an aisle, in metres. */
+const WIDEST_AISLE = 3.6;
+
+/**
+ * Brings the blocks of a ring closer, row by row, so that `aisleWidth` metres are left between
+ * them: ticket plans often draw very wide aisles.
+ */
+function narrowAisles(section, blocks, curve) {
+  const { aisleWidth, rowCount, rowDepth, length, referenceOffset } = section;
+  for (let row = 0; row < rowCount; row++) {
+    const offset = section.offset + (row + 0.5) * rowDepth;
+    /** Metres on this row for one metre of the ring where the blocks are measured. */
+    const scaleAt = (along) => {
+      const [from, to] = [-0.5, 0.5].map((shift) =>
+        curve.arcLength(curve.fromArcLength(along + shift, referenceOffset), offset),
+      );
+      return to > from ? to - from : 1;
+    };
+    const wrap = (along) => ((along % length) + length) % length;
+    const intervals = blocks
+      .flatMap((block) => block.rowIntervals[row])
+      .sort((a, b) => wrap(a[0]) - wrap(b[0]));
+    const gaps = intervals.map((interval, i) => {
+      const next = intervals[(i + 1) % intervals.length];
+      return { interval, next, gap: wrap(next[0] - interval[1]) };
+    });
+    for (const { interval, next, gap } of gaps) {
+      const scale = scaleAt(interval[1] + gap / 2);
+      const excess = gap - aisleWidth / scale;
+      if (gap * scale > WIDEST_AISLE || excess <= 0) continue;
+      interval[1] += excess / 2;
+      next[0] -= excess / 2;
+    }
+  }
 }
 
 /** All covered intervals of each row; blocks crossing the origin of a ring are repeated. */
