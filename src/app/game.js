@@ -285,6 +285,18 @@ export class Game extends EventTarget {
     return point && Math.abs(point.x) <= walkX && Math.abs(point.z) <= walkZ ? point : null;
   }
 
+  /** What is under a screen position: the stands, else the ground, else a point in the air. */
+  stadiumPointAt(screenPoint) {
+    const stand = this.standPointAt(screenPoint);
+    if (stand) return stand;
+    const { ray } = this.raycasterAt(screenPoint);
+    const { camera, orbit } = this.rig;
+    const reach = camera.position.distanceTo(orbit.target);
+    const ground = ray.intersectPlane(GROUND, new THREE.Vector3());
+    const isClose = ground && ground.distanceTo(camera.position) < reach * 1.5;
+    return isClose ? ground : ray.at(reach, new THREE.Vector3());
+  }
+
   seatAt(screenPoint) {
     const point = this.standPointAt(screenPoint);
     return point ? this.world.seatFinder.nearest(point, 6) : -1;

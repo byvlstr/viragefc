@@ -52,6 +52,7 @@ export class Studio {
     begin: () => this.rememberTifo(),
     paint: (point) => this.paintAt(point),
     end: () => this.game.saveTifo(),
+    cancel: () => this.tifo.undo(),
   };
 
   constructor(game) {

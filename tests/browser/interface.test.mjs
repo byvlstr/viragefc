@@ -179,6 +179,70 @@ test('the brush paints seats and the eraser removes them', async () => {
   assert.equal(await countSheets(page), 0);
 });
 
+/** Metres between the drone and the seat it zooms on. */
+const distanceToSeat = (page, index) =>
+  page.evaluate((i) => {
+    const { game } = window.virage;
+    const { x, y, z } = game.world.bowl.seats[i];
+    const { position } = game.viewport.camera;
+    return Math.hypot(position.x - x, position.y - y, position.z - z);
+  }, index);
+
+test('the drone gets close to the stands with the wheel, and comes back', async () => {
+  const page = await open();
+  await page.click('[data-view=drone]');
+  await settle(page, 600);
+  const seat = await findSeat(page);
+  const point = await seatOnScreen(page, seat);
+  const farAway = await distanceToSeat(page, seat);
+  await page.mouse.move(point.x, point.y);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -120);
+  await settle(page, 600);
+  const close = await distanceToSeat(page, seat);
+  assert.ok(farAway > 60 && close < 12, `${farAway} m, then ${close} m`);
+  const closeUp = await seatOnScreen(page, seat);
+  assert.ok(Math.hypot(closeUp.x - point.x, closeUp.y - point.y) < 160, 'still under the pointer');
+
+  for (let i = 0; i < 60; i++) await page.mouse.wheel(0, 120);
+  await settle(page, 600);
+  assert.ok((await distanceToSeat(page, seat)) > 60);
+  const target = await page.evaluate(() => window.virage.game.rig.orbit.target.toArray());
+  assert.ok(Math.hypot(target[0], target[2]) < 25, 'looks at the pitch again');
+  assert.deepEqual(page.problems, []);
+});
+
+test('two fingers move the drone while the brush is active, without painting', async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    const { tifo } = window.virage.game.world;
+    tifo.apply({ pattern: 'clear', zone: 'all', tier: 'all' });
+  });
+  await page.click('[data-view=drone]');
+  await settle(page, 600);
+  await page.evaluate(() => window.virage.ui.studio.setBrushActive(true));
+  const seat = await findSeat(page);
+  const { x, y } = await seatOnScreen(page, seat);
+  const farAway = await distanceToSeat(page, seat);
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, gap) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: gap === null ? [] : [-gap, gap].map((shift, id) => ({ x: x + shift, y, id })),
+    });
+  await client.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: x - 15, y, id: 0 }],
+  });
+  await touch('touchStart', 15);
+  for (let gap = 20; gap <= 90; gap += 10) await touch('touchMove', gap);
+  await touch('touchEnd', null);
+  await settle(page, 600);
+  const closeUp = await distanceToSeat(page, seat);
+  assert.ok(closeUp < farAway * 0.4, `${farAway} m, then ${closeUp} m`);
+  assert.equal(await countSheets(page), 0);
+  assert.deepEqual(page.problems, []);
+});
+
 test('an image becomes coloured sheets, with a size and a pixel size', async () => {
   const page = await open();
   await page.evaluate(() => {
@@ -625,6 +689,17 @@ test('the video starts from where the visitor is', async () => {
   [start, middle] = await film();
   [start.x, start.y, start.z].forEach((value, i) => assert.ok(isNear(value, drone[i], 1)));
   assert.ok(isNear(middle.x, -start.x, 2), 'on the other side of the stadium');
+
+  // Next to a stand, the film still shows the whole stadium.
+  await page.evaluate(() => {
+    const { rig, viewport } = window.virage.game;
+    viewport.camera.position.set(0, 20, -52);
+    rig.orbit.target.set(0, 16, -60);
+  });
+  const usual = start;
+  await settle(page);
+  [start] = await film();
+  assert.ok(isNear(start.x, usual.x, 2) && isNear(start.z, usual.z, 2));
 
   await page.click('[data-view=seat]');
   await settle(page, 600);

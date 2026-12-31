@@ -105,6 +105,7 @@ function setUpInterface(game) {
     canvas,
     rig: game.rig,
     brush: studio.brush,
+    pointAt: (point) => game.stadiumPointAt(point),
     actions: {
       tap: (point) => {
         if (game.kickTowards(point)) seatCard.hide();

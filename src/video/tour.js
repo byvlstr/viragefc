@@ -1,4 +1,4 @@
-import { directionTo } from '../app/camera-rig.js';
+import { DRONE_TARGET, directionTo } from '../app/camera-rig.js';
 import { Film, FILM_SIZE, FRAMES_PER_SECOND } from './film.js';
 import { drawLogo } from './logo.js';
 
@@ -34,14 +34,16 @@ function seatPath({ position }) {
 }
 
 /** With the drone: around the stadium, starting where it is, on an oval like the stands. */
-function dronePath({ camera, orbit }, { curve }) {
-  const target = orbit.target.clone();
-  const { x, y, z } = camera.position;
+function dronePath({ camera, orbit }, { curve, stadium }) {
   const [halfLength, halfWidth] = [
     Math.abs(curve.pointAt(2.5, 0)[0]),
     Math.abs(curve.pointAt(0.5, 0)[1]),
   ];
   const ratio = halfLength / halfWidth;
+  // Close to a stand, the oval would go through the others: film the whole stadium instead.
+  const isNearStand = Math.hypot(orbit.target.x / halfLength, orbit.target.z / halfWidth) > 0.6;
+  const target = isNearStand ? DRONE_TARGET : orbit.target.clone();
+  const [x, y, z] = isNearStand ? stadium.dronePosition : camera.position.toArray();
   const width = Math.max(1, Math.hypot((x - target.x) / ratio, z - target.z));
   const start = Math.atan2(z - target.z, (x - target.x) / ratio);
   return (filmCamera, progress) => {

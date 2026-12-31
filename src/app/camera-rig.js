@@ -7,7 +7,12 @@ const SEATED_EYE_HEIGHT = 1.32;
 const WALK_SPEED = 3.4;
 const RUN_SPEED = 7.5;
 /** Point that the drone looks at when it arrives. */
-const DRONE_TARGET = new THREE.Vector3(0, 4, -8);
+export const DRONE_TARGET = new THREE.Vector3(0, 4, -8);
+/** How close the drone gets to what it zooms on, and how far it flies away, in metres. */
+const DRONE_CLOSEST = 5;
+const DRONE_FARTHEST = 420;
+/** Share of the zoom still to do that is done in a second. */
+const DRONE_ZOOM_SPEED = 12;
 /** Field of view of each view, in degrees. */
 const FIELD_OF_VIEW = { pitch: 62, drone: 46, seat: 60 };
 /** Direction of each side seen from the centre spot. */
@@ -40,6 +45,10 @@ export class CameraRig {
   pitchSpeed = 0;
   walked = 0;
   flight = null;
+  /** Zoom of the drone in progress: { point, amount }, `amount` being the logarithm of a factor. */
+  droneZoom = null;
+  /** Where the drone sees the whole stadium. */
+  droneHome = null;
 
   constructor(viewport) {
     this.viewport = viewport;
@@ -47,8 +56,8 @@ export class CameraRig {
     this.orbit = new OrbitControls(viewport.camera, viewport.canvas);
     this.orbit.enableDamping = true;
     this.orbit.maxPolarAngle = 1.52;
-    this.orbit.minDistance = 8;
-    this.orbit.maxDistance = 420;
+    // The drone zooms on what is under the pointer, not on the centre spot: see `zoomDrone`.
+    this.orbit.enableZoom = false;
     this.orbit.enabled = false;
   }
 
@@ -70,6 +79,7 @@ export class CameraRig {
     this.view = 'drone';
     this.viewport.setFieldOfView(FIELD_OF_VIEW.drone);
     const position = new THREE.Vector3(...dronePosition);
+    this.droneHome = position;
     this.flyTo(position, directionTo(position, DRONE_TARGET), {
       onArrival: () => {
         this.orbit.target.copy(DRONE_TARGET);
@@ -122,6 +132,7 @@ export class CameraRig {
       onArrival,
     };
     this.orbit.enabled = false;
+    this.droneZoom = null;
   }
 
   /** Turns the head after a drag of the given number of pixels. */
@@ -137,6 +148,67 @@ export class CameraRig {
     this.viewport.setFieldOfView(clamp(this.viewport.fieldOfView * factor, 18, 80));
   }
 
+  /** Brings the drone closer to a point of the stadium (factor below 1) or takes it away. */
+  zoomDrone(factor, point) {
+    if (this.isFlying || !this.hasEntered) return;
+    const amount = (this.droneZoom?.amount ?? 0) + Math.log(factor);
+    this.droneZoom = { point, amount };
+  }
+
+  continueDroneZoom(seconds) {
+    const { droneZoom } = this;
+    const share = prefersCalm ? 1 : Math.min(1, seconds * DRONE_ZOOM_SPEED);
+    const step = droneZoom.amount * share;
+    droneZoom.amount -= step;
+    if (Math.abs(droneZoom.amount) < 0.002) this.droneZoom = null;
+    if (step < 0) this.bringDroneCloser(Math.exp(step), droneZoom.point);
+    else this.takeDroneAway(Math.exp(step), droneZoom.point);
+  }
+
+  /** The point stays at the same place in the picture while the drone moves. */
+  bringDroneCloser(factor, point) {
+    const { camera, orbit } = this;
+    const distance = camera.position.distanceTo(point);
+    if (distance <= DRONE_CLOSEST) return;
+    const left = Math.max(DRONE_CLOSEST, distance * factor);
+    camera.position.sub(point).setLength(left).add(point);
+    // The drone then turns around what it is looking at, at the distance of the point.
+    const forward = camera.getWorldDirection(new THREE.Vector3());
+    orbit.target.copy(camera.position).addScaledVector(forward, left);
+  }
+
+  /** Back to the view of the whole stadium, from the side where the drone is; then further away. */
+  takeDroneAway(factor, point) {
+    const { camera, orbit, droneHome } = this;
+    const { position } = camera;
+    const reach = droneHome.distanceTo(DRONE_TARGET);
+    if (position.distanceTo(DRONE_TARGET) >= reach) {
+      const farther = Math.min(DRONE_FARTHEST, position.distanceTo(DRONE_TARGET) * factor);
+      position.sub(DRONE_TARGET).setLength(farther).add(DRONE_TARGET);
+      orbit.target.lerp(DRONE_TARGET, 1 - 1 / factor);
+      return;
+    }
+    const home = camera.getWorldDirection(new THREE.Vector3()).setY(0);
+    const width = Math.hypot(droneHome.x - DRONE_TARGET.x, droneHome.z - DRONE_TARGET.z);
+    home.setLength(-width).add(DRONE_TARGET).setY(droneHome.y);
+    const move = Math.max(DRONE_CLOSEST, position.distanceTo(point)) * (factor - 1);
+    const share = Math.min(1, move / Math.max(0.01, position.distanceTo(home)));
+    position.lerp(home, share);
+    orbit.target.lerp(DRONE_TARGET, share);
+  }
+
+  /** Slides the drone so that a point follows the fingers, moved by some pixels. */
+  panDrone(pixelsX, pixelsY, point) {
+    if (this.isFlying) return;
+    const { camera, orbit } = this;
+    const distance = camera.position.distanceTo(point);
+    const perPixel = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / innerHeight;
+    const move = new THREE.Vector3(-pixelsX * perPixel, pixelsY * perPixel, 0);
+    move.applyQuaternion(camera.quaternion);
+    camera.position.add(move);
+    orbit.target.add(move);
+  }
+
   /**
    * `walk` comes from the keyboard and the joystick: { x, z, isRunning }.
    * Returns true when the visitor is moving on the pitch.
@@ -144,7 +216,7 @@ export class CameraRig {
   update({ seconds, now, walk, limits, isDragging }) {
     if (this.flight) this.continueFlight(seconds);
     else if (!this.hasEntered) this.circleAbovePitch(now);
-    else if (this.view === 'drone') this.updateDrone();
+    else if (this.view === 'drone') this.updateDrone(seconds);
     else return this.updateFirstPerson({ seconds, walk, limits, isDragging });
     return false;
   }
@@ -168,7 +240,8 @@ export class CameraRig {
     this.camera.lookAt(-cos * 70, 13, -sin * 52);
   }
 
-  updateDrone() {
+  updateDrone(seconds) {
+    if (this.droneZoom) this.continueDroneZoom(seconds);
     this.orbit.autoRotate = this.isAutoRotating;
     this.orbit.autoRotateSpeed = 0.6;
     this.orbit.update();
