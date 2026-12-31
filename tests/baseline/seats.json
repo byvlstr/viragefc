@@ -158,5 +158,10 @@
     "seats": 59816,
     "blocks": 279,
     "hash": "84fa42fbe6ca6ba1"
+  },
+  "madrid-rojo": {
+    "seats": 70797,
+    "blocks": 225,
+    "hash": "92829a4a4b7b0189"
   }
 }

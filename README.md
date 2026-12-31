@@ -41,6 +41,7 @@ The game is in French, German and English. Follow it on [Instagram](https://www.
 | 🇮🇹 Milan           |  75,890 |
 | 🇩🇪 Munich          |  75,074 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Manchester Red  |  74,408 |
+| 🇪🇸 Madrid Rojo     |  70,797 |
 | 🇫🇷 Marseille       |  67,206 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 London Black    |  62,729 |
 | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Liverpool       |  61,110 |

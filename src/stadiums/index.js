@@ -17,6 +17,7 @@ import { londonRed } from './london-red/index.js';
 import { lorient } from './lorient/index.js';
 import { lyon } from './lyon/index.js';
 import { madrid } from './madrid/index.js';
+import { madridRojo } from './madrid-rojo/index.js';
 import { manchesterBlue } from './manchester-blue/index.js';
 import { manchesterRed } from './manchester-red/index.js';
 import { marseille } from './marseille/index.js';
@@ -64,6 +65,7 @@ const all = [
   londonBlue,
   londonBlack,
   frankfurt,
+  madridRojo,
 ];
 
 /** Every stadium by key. Keys are saved in people's tifo files: never rename one. */
