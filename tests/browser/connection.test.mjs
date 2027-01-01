@@ -556,7 +556,7 @@ test('the results show the rank of the player first, then the whole ranking', as
   );
   await page.click('#open-ranking');
   await page.waitForSelector('#mine-rank b', { state: 'visible' });
-  assert.equal(await page.textContent('#mine-rank'), '3esur 4');
+  assert.equal(await page.textContent('#mine-rank'), '3ede la semaine');
   assert.match(await page.textContent('#mine-details'), /4 sur 5.*10 points/);
   assert.ok(await page.isHidden('#mine-icon'), 'the tifo is the picture');
   await page.click('#show-ranking');

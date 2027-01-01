@@ -230,7 +230,7 @@
       "few": ".",
       "other": "."
     },
-    "outOf": "von {total}",
+    "ofTheWeek": "der Woche",
     "votes": "Deine Bewertungen: {done} von {target}. Nötig waren mindestens {minimum}.",
     "points": "Punkte",
     "score": "{points} Pkt.",
@@ -243,7 +243,7 @@
     "removed": "Sie wurde nach einer Meldung entfernt. Fragen? contact[at]viragefc.com",
     "show": "Rangliste ansehen",
     "share": "Mein Ergebnis teilen",
-    "shared": "{rank} von {total} mit meiner Choreo für {match} auf Virage FC! {address}",
+    "shared": "{rank} Platz mit meiner Choreo für {match} auf Virage FC! {address}",
     "copied": "Ergebnis kopiert",
     "week": "Woche",
     "seasonTab": "Saison",

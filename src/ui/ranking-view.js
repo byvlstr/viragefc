@@ -163,7 +163,7 @@ export class RankingView {
     if (isRanked) {
       rank.replaceChildren(
         createElement('b', { children: [createRank(line.rank)] }),
-        createElement('span', { text: t('ranking.outOf', { total: week.list.length }) }),
+        createElement('span', { text: t('ranking.ofTheWeek') }),
       );
       const place = season.list.find(({ isMine }) => isMine).rank;
       byId('mine-facts').replaceChildren(
@@ -186,7 +186,6 @@ export class RankingView {
     const { rank } = week.list.find(({ isMine }) => isMine);
     const text = t('ranking.shared', {
       rank: `${rank}${rankEnding(rank)}`,
-      total: week.list.length,
       match: `${week.home} – ${week.away}`,
       address: ADDRESS,
     });
@@ -241,7 +240,8 @@ export class RankingView {
   }
 
   /** A line without its picture. `tag`: 'button' when it opens the tifo. */
-  createLine({ rank, nickname, stadium, points, average, isMine }, tag = 'div') {
+  createLine(result, tag = 'div') {
+    const { rank, nickname, stadium, points, average, isMine, isOutside } = result;
     const name = createElement('span', {
       className: 'ranked-name',
       children: [
@@ -258,7 +258,9 @@ export class RankingView {
       className: isMine ? 'ranked is-mine' : 'ranked',
       children: [createElement('b', { className: 'ranked-place', text: `${rank}` }), name, score],
     });
-    return createElement('li', { className: isMine ? 'has-mine' : '', children: [line] });
+    const item = createElement('li', { className: isMine ? 'has-mine' : '', children: [line] });
+    item.classList.toggle('is-outside', Boolean(isOutside));
+    return item;
   }
 
   /** The first three have a picture, larger for the first one. */

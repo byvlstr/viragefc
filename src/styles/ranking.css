@@ -190,6 +190,10 @@ button.ranked:hover {
   bottom: -14px;
 }
 
+.is-outside {
+  margin-top: 12px;
+}
+
 .ranked.is-mine,
 button.ranked.is-mine:hover {
   background: var(--logo-yellow);

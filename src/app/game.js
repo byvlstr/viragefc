@@ -47,8 +47,6 @@ export class Game extends EventTarget {
   raise = null;
   /** Seconds before the screens show the score again. */
   messageTime = 0;
-  /** The studio is open: the picture makes room for it. */
-  isPanelOpen = false;
   /** The video is being made, see video/tour.js: the picture is not free. */
   isFilming = false;
   lastFrame = performance.now();
@@ -427,7 +425,6 @@ export class Game extends EventTarget {
     this.updateCamera(seconds, now);
     this.world.ball.update(seconds);
     this.followCamera();
-    this.updatePanelShift(seconds);
     this.viewport.render(seconds, now);
     if (document.visibilityState === 'visible' && !urlOptions.hasFixedResolution) {
       this.pilot.update(realSeconds);
@@ -492,13 +489,5 @@ export class Game extends EventTarget {
     forward.normalize();
     blades.uniforms.patchCentre.value.copy(camera.position).addScaledVector(forward, blades.reach);
     blades.uniforms.time.value = animation.time.value;
-  }
-
-  updatePanelShift(seconds) {
-    const target = this.isPanelOpen ? 1 : 0;
-    const shift = this.viewport.panelShift;
-    if (Math.abs(target - shift) <= 0.001) return;
-    const next = prefersCalm ? target : shift + (target - shift) * Math.min(1, seconds * 9);
-    this.viewport.setPanelShift(Math.abs(target - next) < 0.004 ? target : next);
   }
 }

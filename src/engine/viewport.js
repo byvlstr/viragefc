@@ -51,8 +51,6 @@ export class Viewport {
   fieldOfView = 62;
   /** Lowered on slow devices, see app/quality-pilot.js. */
   resolutionScale = 1;
-  /** 0 panel closed … 1 panel open: the picture is shifted to stay centred. */
-  panelShift = 0;
   bloom = null;
   /** Size of the video being made: { width, height }, or null for the size of the window. */
   filmSize = null;
@@ -136,27 +134,14 @@ export class Viewport {
     this.updateProjection();
   }
 
-  setPanelShift(shift) {
-    this.panelShift = shift;
-    this.updateProjection();
-  }
-
   updateProjection() {
-    const { camera, fieldOfView, panelShift } = this;
+    const { camera, fieldOfView } = this;
     if (camera.aspect < 1) {
       // Portrait screens: widen the view so that the stands still fit.
       const halfHeight = Math.tan(toRadians(fieldOfView) / 2) / Math.pow(camera.aspect, 0.45);
       camera.fov = clamp((2 * Math.atan(halfHeight) * 180) / Math.PI, 20, 92);
     } else {
       camera.fov = fieldOfView;
-    }
-    if (panelShift > 0.001 && !this.filmSize) {
-      const isWide = innerWidth >= WIDE_SCREEN;
-      const shiftX = isWide ? panelShift * 174 : 0;
-      const shiftY = isWide ? 0 : panelShift * innerHeight * 0.3;
-      camera.setViewOffset(innerWidth, innerHeight, shiftX, shiftY, innerWidth, innerHeight);
-    } else if (camera.view?.enabled) {
-      camera.clearViewOffset();
     }
     camera.updateProjectionMatrix();
   }

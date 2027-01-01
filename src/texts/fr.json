@@ -230,7 +230,7 @@
       "few": "e",
       "other": "e"
     },
-    "outOf": "sur {total}",
+    "ofTheWeek": "de la semaine",
     "votes": "Tes votes : {done} sur {target}. Il en fallait au moins {minimum}.",
     "points": "points",
     "score": "{points} pts",
@@ -243,7 +243,7 @@
     "removed": "Il a été retiré après un signalement. Une question ? contact[at]viragefc.com",
     "show": "Voir le classement",
     "share": "Partager mon résultat",
-    "shared": "{rank} sur {total} avec mon tifo pour {match} sur Virage FC ! {address}",
+    "shared": "{rank} avec mon tifo pour {match} sur Virage FC ! {address}",
     "copied": "Résultat copié",
     "week": "Semaine",
     "seasonTab": "Saison",

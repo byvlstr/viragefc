@@ -30,7 +30,6 @@ export function takeCardPhoto(game) {
     position: camera.position.clone(),
     rotation: camera.quaternion.clone(),
     fieldOfView: viewport.fieldOfView,
-    panelShift: viewport.panelShift,
     viewerSeat: animation.viewerSeat.value.clone(),
     hiddenSide: world.bannerCloths.hiddenSide,
   };
@@ -41,7 +40,6 @@ export function takeCardPhoto(game) {
   world.bannerCloths.hideSide(-1);
   game.showTifoRaised();
   try {
-    viewport.setPanelShift(0);
     viewport.setFilmSize(PHOTO_SIZE);
     if (timeOfDay !== TIME) game.setTime(TIME);
     viewport.setFieldOfView(aimCamera(viewport, world));
@@ -53,7 +51,6 @@ export function takeCardPhoto(game) {
     animation.viewerSeat.value.copy(before.viewerSeat);
     world.bannerCloths.hideSide(before.hiddenSide);
     viewport.setFilmSize(null);
-    viewport.setPanelShift(before.panelShift);
     viewport.setFieldOfView(before.fieldOfView);
     camera.position.copy(before.position);
     camera.quaternion.copy(before.rotation);

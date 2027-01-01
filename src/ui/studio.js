@@ -115,7 +115,6 @@ export class Studio {
     if (!isOpen) this.leave?.();
     this.panel.classList.toggle('is-open', isOpen);
     this.panel.inert = !isOpen;
-    this.game.isPanelOpen = isOpen;
     setPressed(byId('toggle-studio'), isOpen);
     document.body.classList.toggle('is-studio-open', isOpen);
   }

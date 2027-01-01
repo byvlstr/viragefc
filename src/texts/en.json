@@ -230,7 +230,7 @@
       "few": "rd",
       "other": "th"
     },
-    "outOf": "out of {total}",
+    "ofTheWeek": "of the week",
     "votes": "Your votes: {done} out of {target}. You needed at least {minimum}.",
     "points": "points",
     "score": "{points} pts",
@@ -243,7 +243,7 @@
     "removed": "It was removed after a report. Any questions? contact[at]viragefc.com",
     "show": "See the rankings",
     "share": "Share my result",
-    "shared": "{rank} out of {total} with my tifo for {match} on Virage FC! {address}",
+    "shared": "{rank} with my tifo for {match} on Virage FC! {address}",
     "copied": "Result copied",
     "week": "Week",
     "seasonTab": "Season",

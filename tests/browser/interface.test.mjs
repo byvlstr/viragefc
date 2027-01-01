@@ -823,3 +823,33 @@ test('a visitor who speaks another language plays in English, on a small phone t
   assert.ok(!isTooWide);
   assert.deepEqual(page.problems, []);
 });
+
+test('opening the studio does not move the picture, nor the exported photo', async () => {
+  for (const viewport of [
+    { width: 1100, height: 700 },
+    { width: 390, height: 760 },
+  ]) {
+    const page = await open({ viewport });
+    await page.evaluate(() => {
+      const { rig } = window.virage.game;
+      rig.drag(120, 20);
+      // Without the movement that goes on after a drag.
+      Object.assign(rig, { yawSpeed: 0, pitchSpeed: 0 });
+    });
+    await page.waitForTimeout(1000);
+    const readCamera = () =>
+      page.evaluate(() => {
+        const { camera } = window.virage.game.viewport;
+        const { elements } = camera.projectionMatrix;
+        return [...camera.position, ...camera.quaternion, ...elements].map((n) => n.toFixed(3));
+      });
+    const start = await readCamera();
+    await page.click('#toggle-studio');
+    await page.waitForTimeout(1000);
+    assert.deepEqual(await readCamera(), start);
+    await page.click('#close-studio');
+    await page.waitForTimeout(500);
+    assert.deepEqual(await readCamera(), start);
+    assert.deepEqual(page.problems, []);
+  }
+});
