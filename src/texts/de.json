@@ -25,7 +25,9 @@
     "crowd": "Einlass für die Fans…",
     "kickOff": "Anpfiff",
     "noWebGL": "Dein Browser kann kein 3D anzeigen (WebGL ist deaktiviert). Aktiviere die Grafikbeschleunigung und lade die Seite neu.",
-    "stopped": "Die 3D-Ansicht wurde vom Browser angehalten. Schließe andere Apps und Tabs und lade die Seite neu."
+    "stopped": "Dein Browser hat die 3D-Ansicht angehalten. Das Spiel startet mit einem leichteren Bild neu.",
+    "refused": "Dein Browser verweigert 3D nach einem Fehler. Versuche es noch einmal. Wenn diese Meldung wieder erscheint, schließe den Browser vollständig und öffne ihn neu.",
+    "restart": "Neu starten"
   },
   "views": {
     "stage": "3D-Ansicht des Stadions",

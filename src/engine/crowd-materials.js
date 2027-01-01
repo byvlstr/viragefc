@@ -44,6 +44,14 @@ function extendMaterial(material, uniforms, { name, declarations, vertex, varyin
   return material;
 }
 
+/** On slow devices nobody moves; the sheets still go up with the tifo. */
+export function setCrowdStill({ person, sheet }, isStill) {
+  for (const material of [person, sheet]) {
+    material.defines = isStill ? { IS_STILL: '' } : {};
+    material.needsUpdate = true;
+  }
+}
+
 export function createCrowdMaterials(uniforms) {
   const seat = extendMaterial(new THREE.MeshLambertMaterial(), uniforms, {
     name: 'seat',
@@ -62,6 +70,7 @@ export function createCrowdMaterials(uniforms) {
       vPart = part;
       ${INSTANCE_RANDOM}
       float random2 = fract(random * 57.31);
+      #ifndef IS_STILL
       float excitement = smoothstep(random * .75, random * .75 + .25, hype);
       float beat = abs(sin(time * (5.2 + random2 * .5) + random * 1.2));
       if (raised > .5) {
@@ -72,6 +81,7 @@ export function createCrowdMaterials(uniforms) {
       transformed.y += excitement * beat * .2 + sin(time * 1.1 + random * 40.) * .006
         + .12 * excitement;
       transformed.x += sin(time * .8 + random * 30.) * .018;
+      #endif
       transformed *= .93 + random2 * .13;
       if (distance(seatPosition, viewerSeat) < .7) transformed *= 0.;
       vSkin = mix(vec3(.62, .38, .26), vec3(.16, .075, .045), step(.72, random2) * random2);
@@ -104,11 +114,13 @@ export function createCrowdMaterials(uniforms) {
       ) * mix(.7, 1., raise);
       transformed.y += mix(.62, 1.3, raise);
       transformed.z += .24;
+      #ifndef IS_STILL
       transformed.xz += vec2(
         sin(time * 1.7 + random * 40.),
         cos(time * 1.3 + random * 30.)
       ) * .012 * raise;
       transformed.y += sin(time * 2.1 + random * 50.) * .012 * raise;
+      #endif
       transformed *= sheetState.y;
       if (distance(seatPosition, viewerSeat) < 3.3) transformed *= 0.;
       vRaise = raise;

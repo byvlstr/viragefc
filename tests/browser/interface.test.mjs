@@ -555,17 +555,51 @@ test('without any choice the quality starts in the middle, then remembers what w
   assert.deepEqual(page.problems, []);
 });
 
-test('when the browser stops the picture, the game starts again, lighter', async () => {
+test('when the browser stops the picture, a button starts the game again, lighter', async () => {
   const page = await open({ parameters: { q: '' } });
-  const stopPicture = () =>
-    page.evaluate(() => window.virage.game.viewport.renderer.forceContextLoss());
-  await Promise.all([page.waitForEvent('load'), stopPicture()]);
+  await page.evaluate(() => window.virage.game.viewport.renderer.forceContextLoss());
+  await page.waitForSelector('#restart', { state: 'visible' });
+  assert.match(await page.textContent('#loading-message'), /arrêté la vue 3D/);
+
+  // The browser may then refuse the 3D for a while.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('refuses-3d')) HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.evaluate(() => localStorage.setItem('refuses-3d', 'yes'));
+  await Promise.all([page.waitForEvent('load'), page.click('#restart')]);
+  await page.waitForSelector('#restart', { state: 'visible' });
+  assert.match(await page.textContent('#loading-message'), /fermez complètement/);
+
+  await page.evaluate(() => localStorage.removeItem('refuses-3d'));
+  await Promise.all([page.waitForEvent('load'), page.click('#restart')]);
   await waitUntilLoaded(page);
   assert.equal((await readQuality(page))[0], 'low');
+  assert.ok(await page.isHidden('#restart'));
+});
+
+test('a quality that closes the page is not started again', async () => {
+  const page = await open({ parameters: { q: '' } });
+  await page.evaluate(() => window.virage.game.chooseQuality('low'));
+  await settle(page, 5000);
+  await page.evaluate(() => window.virage.game.chooseQuality('auto'));
+  const started = () => page.evaluate(() => localStorage.getItem('tifo3d-demarrage'));
+  assert.equal(await started(), 'medium');
+  await settle(page, 5000);
+  assert.equal(await started(), null);
+});
+
+test('the lightest picture has no shadows and no movement in the stands', async () => {
+  const page = await open();
+  const read = () =>
+    page.evaluate(() => {
+      const { lighting, materials, viewport } = window.virage.game;
+      return [lighting.sun.castShadow, 'IS_STILL' in materials.person.defines, !viewport.composer];
+    });
+  assert.deepEqual(await read(), [false, true, true]);
+  await page.evaluate(() => window.virage.game.chooseQuality('medium'));
   await settle(page);
-  await stopPicture();
-  await page.waitForSelector('#loading', { state: 'visible' });
-  assert.match(await page.textContent('#loading-message'), /vue 3D/);
+  assert.deepEqual(await read(), [true, false, false]);
+  assert.deepEqual(page.problems, []);
 });
 
 test('a start that never ended makes the next one lighter', async () => {

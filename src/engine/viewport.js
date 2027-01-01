@@ -91,21 +91,27 @@ export class Viewport {
   setQuality(quality) {
     this.quality = quality;
     this.resolutionScale = 1;
-    const isLow = quality === 'low';
-    const target = new THREE.WebGLRenderTarget(4, 4, {
-      type: THREE.HalfFloatType,
-      samples: isLow ? 0 : 4,
-    });
     this.composer?.passes.forEach((pass) => pass.dispose());
     this.composer?.dispose();
+    this.composer = null;
+    this.bloom = null;
+    // The lightest quality is drawn straight to the screen, without any effect.
+    if (quality !== 'low') this.addEffects();
+    this.resize();
+  }
+
+  addEffects() {
+    const target = new THREE.WebGLRenderTarget(4, 4, {
+      type: THREE.HalfFloatType,
+      samples: 4,
+    });
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = isLow ? null : new UnrealBloomPass(new THREE.Vector2(4, 4), 0.35, 0.7, 1);
-    if (this.bloom) this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.35, 0.7, 1);
+    this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.grade = new ShaderPass(gradeShader);
     this.composer.addPass(this.grade);
-    this.resize();
   }
 
   setResolutionScale(scale) {
@@ -119,8 +125,8 @@ export class Viewport {
     this.pixelRatio = this.filmSize ? 1 : base * this.pixelRatioFactor * this.resolutionScale;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height, false);
-    this.composer.setPixelRatio(this.pixelRatio);
-    this.composer.setSize(width, height);
+    this.composer?.setPixelRatio(this.pixelRatio);
+    this.composer?.setSize(width, height);
     this.camera.aspect = width / height;
     this.updateProjection();
   }
@@ -161,6 +167,10 @@ export class Viewport {
   }
 
   render(seconds, now = 0) {
+    if (!this.composer) {
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
     this.grade.uniforms.time.value = now % 1000;
     this.composer.render(seconds);
   }

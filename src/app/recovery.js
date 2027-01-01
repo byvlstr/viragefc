@@ -3,28 +3,6 @@ import { avoidQuality } from './quality-memory.js';
 
 /** Once the picture has been moving for this long, the start is a success. */
 const SUCCESS_AFTER = 4000;
-/** Another failure sooner than this after a restart: the device cannot do better. */
-const GIVES_UP_WITHIN = 60_000;
-const RESTART_KEY = 'virage-restart';
-
-function readRestart() {
-  try {
-    return Number(sessionStorage.getItem(RESTART_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-/** Returns false when it cannot be remembered: restarting again and again must not be possible. */
-function rememberRestart() {
-  try {
-    sessionStorage.setItem(RESTART_KEY, String(Date.now()));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * The browser may have closed or frozen the page while it was starting: nothing warns the game.
  * Call it before choosing the quality.
@@ -35,7 +13,7 @@ export function learnFromLastStart() {
   if (quality) avoidQuality(quality);
 }
 
-/** Notes that a start is in progress, until the picture moves or the player leaves. */
+/** Notes that a quality is being started, until the picture moves or the player leaves. */
 export function watchStart(quality) {
   storage.set(STORAGE.unfinishedStart, quality);
   const forget = () => storage.remove(STORAGE.unfinishedStart);
@@ -47,9 +25,10 @@ export function watchStart(quality) {
 
 /**
  * The browser stops the 3D picture when it is too heavy, or to save memory while the page is
- * hidden. The game then starts again, lighter in the first case. `giveUp` tells the player.
+ * hidden. In the first case the next start is lighter, and `offerRestart` shows a button: a browser
+ * may refuse the 3D to a page that reloads on its own, but not to a player who asks for it.
  */
-export function restartWhenPictureStops(game, giveUp) {
+export function watchPicture(game, offerRestart) {
   game.viewport.canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     game.isLoading = true;
@@ -59,10 +38,7 @@ export function restartWhenPictureStops(game, giveUp) {
       document.addEventListener('visibilitychange', () => location.reload(), { once: true });
       return;
     }
-    const isRepeated = Date.now() - readRestart() < GIVES_UP_WITHIN;
-    const isLightest = game.quality === 'low';
     avoidQuality(game.quality);
-    if ((isLightest && isRepeated) || !rememberRestart()) giveUp();
-    else location.reload();
+    offerRestart();
   });
 }

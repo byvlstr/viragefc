@@ -13,12 +13,12 @@ export function setUpLoadingScreen(game) {
   });
 }
 
-export function showWebGLError() {
-  byId('loading-message').textContent = t('loading.noWebGL');
-}
-
-/** The picture stopped, and starting again did not help. */
-export function showStoppedError() {
+/** `reason`: 'noWebGL', 'refused' (after a failure) or 'stopped' (while playing). */
+export function showPictureError(reason) {
   byId('loading').hidden = false;
-  byId('loading-message').textContent = t('loading.stopped');
+  byId('loading-message').textContent = t(`loading.${reason}`);
+  byId('loading-progress').hidden = true;
+  const button = byId('restart');
+  button.hidden = false;
+  button.onclick = () => location.reload();
 }

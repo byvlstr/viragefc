@@ -49,3 +49,22 @@
   height: 32px;
   width: auto;
 }
+
+#restart {
+  justify-self: center;
+}
+
+/* Only with ?fps in the address. */
+#speed-meter {
+  position: fixed;
+  z-index: 20;
+  top: 76px;
+  left: 12px;
+  max-width: 300px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(12, 17, 24, 0.85);
+  font: 14px/1.45 monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+}

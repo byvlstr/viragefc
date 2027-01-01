@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { StadiumSound } from '../audio/stadium-sound.js';
-import { createAnimationUniforms, createCrowdMaterials } from '../engine/crowd-materials.js';
+import {
+  createAnimationUniforms,
+  createCrowdMaterials,
+  setCrowdStill,
+} from '../engine/crowd-materials.js';
 import { Displays } from '../engine/displays.js';
 import { DEFAULT_TIME, Lighting } from '../engine/lighting.js';
 import { createMaterials } from '../engine/materials.js';
@@ -10,7 +14,7 @@ import { CameraRig } from './camera-rig.js';
 import { isTouchDevice, prefersCalm, STORAGE, storage, urlOptions } from './environment.js';
 import { automaticQuality, chosenQuality, rememberQuality } from './quality-memory.js';
 import { QUALITIES, QualityPilot, STANDARD_QUALITY } from './quality-pilot.js';
-import { learnFromLastStart } from './recovery.js';
+import { learnFromLastStart, watchStart } from './recovery.js';
 import { StadiumWorld } from './stadium-world.js';
 import { t } from '../texts/index.js';
 
@@ -72,6 +76,7 @@ export class Game extends EventTarget {
       led: this.displays.boardMaterial,
       screen: this.displays.screenMaterial,
     };
+    setCrowdStill(this.materials, this.quality === 'low');
     this.lighting = new Lighting(this.viewport, this.materials);
     this.timeOfDay = urlOptions.time || DEFAULT_TIME;
     this.sound = new StadiumSound();
@@ -219,7 +224,9 @@ export class Game extends EventTarget {
 
   setQuality(quality) {
     if (quality === this.quality) return;
+    if (QUALITIES.indexOf(quality) > QUALITIES.indexOf(this.quality)) watchStart(quality)();
     this.quality = quality;
+    setCrowdStill(this.materials, quality === 'low');
     this.viewport.setQuality(quality);
     this.world.setQuality(quality);
     this.lighting.setTime(this.timeOfDay); // the shadows depend on the quality

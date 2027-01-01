@@ -15,6 +15,7 @@ const query = new URLSearchParams(location.search);
  *  - fix: keep the resolution and the quality constant
  *  - fresh: ignore the saved tifo
  *  - ff: skip the camera movements
+ *  - fps: show the speed of the picture
  *  - apart: keep the objects apart, see still-meshes.js
  */
 export const urlOptions = {
@@ -25,6 +26,7 @@ export const urlOptions = {
   hasFixedResolution: query.has('fix'),
   ignoresSavedTifo: query.has('fresh'),
   skipsFlights: query.has('ff'),
+  showsSpeed: query.has('fps'),
   keepsObjectsApart: query.has('apart'),
 };
 

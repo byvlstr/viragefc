@@ -25,7 +25,9 @@
     "crowd": "Ouverture des portes au public…",
     "kickOff": "Coup d’envoi",
     "noWebGL": "Votre navigateur ne peut pas afficher la 3D (WebGL désactivé). Activez l'accélération graphique puis rechargez la page.",
-    "stopped": "Le navigateur a arrêté la vue 3D. Fermez les autres applications et onglets, puis rechargez la page."
+    "stopped": "Le navigateur a arrêté la vue 3D. Le jeu va redémarrer avec une image plus légère.",
+    "refused": "Votre navigateur refuse la 3D après un incident. Réessayez. Si ce message revient, fermez complètement le navigateur, puis rouvrez-le.",
+    "restart": "Redémarrer"
   },
   "views": {
     "stage": "Vue 3D du stade",

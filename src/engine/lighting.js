@@ -106,6 +106,9 @@ const TIMES = {
 
 export const DEFAULT_TIME = 'soir';
 
+/** Share of the sun that is left when nothing stops it. */
+const UNSHADED_SUN = 0.5;
+
 /** Sun, sky, floodlights, and the light of the flares. */
 export class Lighting {
   sky = createSky();
@@ -166,7 +169,10 @@ export class Lighting {
     const { viewport } = this;
     this.sun.position.copy(this.sky.uniforms.sunDirection.value).multiplyScalar(320);
     this.sun.color.set(sun.color);
-    this.sun.intensity = sun.intensity;
+    // Without shadows the sun goes through the roofs and the stands.
+    const hasShadows = viewport.quality !== 'low';
+    this.sun.castShadow = hasShadows;
+    this.sun.intensity = sun.intensity * (hasShadows ? 1 : UNSHADED_SUN);
     this.ambient.color.set(ambient.sky);
     this.ambient.groundColor.set(ambient.ground);
     this.ambient.intensity = ambient.intensity;

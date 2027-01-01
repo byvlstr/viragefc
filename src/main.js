@@ -3,7 +3,8 @@ import { Contest } from './app/contest.js';
 import { prefersCalm, urlOptions } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
-import { restartWhenPictureStops, watchStart } from './app/recovery.js';
+import { automaticQuality } from './app/quality-memory.js';
+import { watchPicture, watchStart } from './app/recovery.js';
 import { Reminders } from './app/reminders.js';
 import { Supporter } from './app/supporter.js';
 import { onLanguageChange, t, translatePage } from './texts/index.js';
@@ -12,7 +13,7 @@ import { Connection } from './ui/connection.js';
 import { byId, showToast } from './ui/dom.js';
 import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
-import { setUpLoadingScreen, showStoppedError, showWebGLError } from './ui/loading-screen.js';
+import { setUpLoadingScreen, showPictureError } from './ui/loading-screen.js';
 import { RankingView } from './ui/ranking-view.js';
 import { ReminderSettings } from './ui/reminder-settings.js';
 import { ReportSheet } from './ui/report-sheet.js';
@@ -21,6 +22,7 @@ import { SeatCard } from './ui/seat-card.js';
 import { SoundMenu } from './ui/sound-menu.js';
 import { setUpSettings, startLanguage } from './ui/settings.js';
 import { StadiumPicker } from './ui/stadium-picker.js';
+import { showSpeed } from './ui/speed-meter.js';
 import { Studio } from './ui/studio.js';
 import { TifoReview } from './ui/tifo-review.js';
 import { TifoViewer } from './ui/tifo-viewer.js';
@@ -35,7 +37,7 @@ function createGame() {
   try {
     return new Game(byId('stage'));
   } catch (error) {
-    showWebGLError();
+    showPictureError(automaticQuality().limit ? 'refused' : 'noWebGL');
     throw error;
   }
 }
@@ -170,7 +172,7 @@ async function start() {
   setUpBackButton();
   const game = createGame();
   const confirmStart = urlOptions.quality ? () => {} : watchStart(game.quality);
-  restartWhenPictureStops(game, showStoppedError);
+  watchPicture(game, () => showPictureError('stopped'));
   const ui = setUpInterface(game);
   setUpSettings();
   translatePage();
@@ -179,6 +181,7 @@ async function start() {
   await game.loadStadium(game.firstStadium);
   game.startLoop();
   confirmStart();
+  if (urlOptions.showsSpeed) showSpeed(game);
   ui.soundMenu.preload();
   ui.connection.start();
   ui.invitation.start();
