@@ -17,6 +17,24 @@
     "subtitle": "Das erste Fantasy-Fußballspiel mit selbst gestalteten Choreos",
     "enter": "Auf den Rasen"
   },
+  "intro": {
+    "menu": "Wie wird gespielt?",
+    "menuDetails": "Das Spiel in wenigen Zeilen",
+    "title": "Das Fantasy-Spiel der Fankurven",
+    "summary": "Hier stellst du nicht die Spieler auf: Du gestaltest die Choreo!",
+    "whenCard": "Zum Start",
+    "doCard": "Erstelle deine Fankarte in „Meine Saison“",
+    "whenDraw": "Dienstag, 20:00 Uhr",
+    "doDraw": "Ein echtes Spiel wird ausgelost",
+    "whenTifo": "Vor dem Anpfiff",
+    "doTifo": "Gestalte und sende deine Choreo",
+    "whenVotes": "Nach dem Anpfiff",
+    "doVotes": "Bewerte die Choreos der anderen",
+    "whenResults": "Am nächsten Dienstag",
+    "doResults": "Entdecke deine Punkte und deinen Platz",
+    "tifo": "Eine Choreo? Das ist die riesige Aktion der Fans, mit einer farbigen Papptafel auf jedem Platz. Du kannst auch einfach zum Spaß Choreos gestalten.",
+    "start": "Los geht's!"
+  },
   "loading": {
     "opening": "Das Stadion öffnet…",
     "seats": "{count} Sitze werden montiert…",
@@ -283,8 +301,12 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "details": "Sprache, Lieblingsstadion und Erinnerungen",
+    "details": "Sprache, Spitzname, Lieblingsstadion und Erinnerungen",
     "language": "Sprache",
+    "nickname": "Spitzname",
+    "nicknameDetails": "2 bis 20 Zeichen. Er steht auf deiner Karte und in der Rangliste.",
+    "nicknameChanged": "Du heißt jetzt {nickname}",
+    "nicknameLocked": "Dein Spitzname wurde nach einer Meldung ersetzt. Fragen? contact[at]viragefc.com",
     "stadium": "Lieblingsstadion",
     "stadiumDetails": "Deine Fankarte bekommt die Farben dieses Stadions.",
     "stadiumChanged": "Deine Karte hat jetzt die Farben von {city}"

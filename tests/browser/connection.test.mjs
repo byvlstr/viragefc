@@ -83,7 +83,11 @@ async function answer({ method, url, headers }, body) {
     return [200, '{"photoAt":"2026-12-27T10:00:00.000Z"}'];
   }
   const card = path === '/api/card' && cards.get(headers.authorization?.slice(7));
-  if (card && method === 'PATCH') Object.assign(card, JSON.parse(body));
+  if (card && method === 'PATCH') {
+    const change = JSON.parse(body);
+    if (change.nickname === 'Interdit') return [403, '{"error":"locked"}'];
+    Object.assign(card, change);
+  }
   if (card && method === 'DELETE') cards.clear();
   return card ? [200, JSON.stringify(card)] : [401, '{"error":"code"}'];
 }
@@ -907,4 +911,21 @@ test('a reminder that starts the game opens its view', async () => {
   await waitUntilLoaded(page);
   await page.waitForSelector('#ranking', { state: 'visible' });
   assert.deepEqual(page.problems, []);
+});
+
+test('the nickname is changed in the settings, unless it was replaced after a report', async () => {
+  const page = await openSeason();
+  await page.click('#open-settings');
+  assert.equal(await page.inputValue('#new-nickname'), cards.get(CODE).nickname);
+  const change = async (nickname) => {
+    await page.fill('#new-nickname', nickname);
+    await page.click('#nickname-setting button');
+    await page.waitForFunction(() => !document.querySelector('#nickname-setting button').disabled);
+    return page.textContent('#toast');
+  };
+  assert.match(await change('Gone du 38'), /Gone du 38/);
+  assert.equal(cards.get(CODE).nickname, 'Gone du 38');
+  assert.match(await page.textContent('#card-summary'), /^Gone du 38/);
+  assert.match(await change('Interdit'), /remplacé après un signalement/);
+  assert.match(await page.textContent('#card-summary'), /^Gone du 38/);
 });

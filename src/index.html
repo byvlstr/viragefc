@@ -212,6 +212,19 @@
 </section>
 
 <svg class="symbols" width="0" height="0" aria-hidden="true">
+  <symbol id="menu-calendar" viewBox="0 0 24 24">
+    <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+  </symbol>
+  <symbol id="menu-vote" viewBox="0 0 24 24">
+    <path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" />
+  </symbol>
+  <symbol id="menu-cup" viewBox="0 0 24 24">
+    <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8" />
+  </symbol>
+  <symbol id="menu-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></symbol>
+  <symbol id="menu-brush" viewBox="0 0 24 24">
+    <path d="M4 20c3 0 5-1 5-3.5a2.5 2.5 0 0 0-5 0C4 18 3.5 19 3 19.5M9 14L19 4l1.5 1.5L11 16" />
+  </symbol>
   <symbol id="icon-bell" viewBox="0 0 48 48">
     <path d="M24 4v4M11 35h26c-3-3-4-6-4-14a9 9 0 0 0-18 0c0 8-1 11-4 14z" />
     <path d="M20 41a4.500 4.500 0 0 0 8 0M6 19a13 13 0 0 1 4-10M42 19a13 13 0 0 0-4-10" />
@@ -294,35 +307,25 @@
       </div>
       <div class="season-options" id="connected" hidden>
         <button class="option" id="open-weekly">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-calendar" /></svg
           ><span><b data-text="season.tifo"></b><span id="weekly-summary"></span></span>
         </button>
         <button class="option" id="open-votes">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"
-            /></svg
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-vote" /></svg
           ><span><b data-text="season.votes"></b><span id="votes-summary"></span></span>
         </button>
         <button class="option" id="open-ranking">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"
-            /></svg
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-cup" /></svg
           ><span><b data-text="season.ranking"></b><span id="ranking-summary"></span></span>
         </button>
         <button class="option" id="open-card">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4" /></svg
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-card" /></svg
           ><span><b data-text="season.card"></b><span id="card-summary"></span></span>
         </button>
       </div>
       <hr />
       <button class="option" id="open-creation">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M4 20c3 0 5-1 5-3.5a2.5 2.5 0 0 0-5 0C4 18 3.5 19 3 19.5M9 14L19 4l1.5 1.5L11 16"
-          /></svg
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-brush" /></svg
         ><span
           ><b data-text="season.creation"></b><span data-text="season.creationDetails"></span
         ></span>
@@ -333,6 +336,14 @@
           <circle cx="15" cy="7" r="2" />
           <circle cx="9" cy="17" r="2" /></svg
         ><span><b data-text="settings.title"></b><span data-text="settings.details"></span></span>
+      </button>
+      <button class="option" id="open-game-intro">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path
+            d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.4-1.100.9-1.100 1.800M12 16.500h.01"
+          /></svg
+        ><span><b data-text="intro.menu"></b><span data-text="intro.menuDetails"></span></span>
       </button>
     </div>
     <div class="season-footer">
@@ -375,6 +386,20 @@
     </div>
     <h3 id="language-title" data-text="settings.language"></h3>
     <div class="segmented" id="languages" role="group" aria-labelledby="language-title"></div>
+    <form id="nickname-setting" novalidate hidden>
+      <h3 id="nickname-setting-title" data-text="settings.nickname"></h3>
+      <div class="text-row">
+        <input
+          type="text"
+          id="new-nickname"
+          maxlength="20"
+          autocomplete="off"
+          aria-labelledby="nickname-setting-title"
+        />
+        <button class="button" data-text="common.save"></button>
+      </div>
+      <p class="hint" data-text="settings.nicknameDetails"></p>
+    </form>
     <div id="stadium-setting" hidden>
       <h3 id="stadium-setting-title" data-text="settings.stadium"></h3>
       <select id="favourite-stadium" aria-labelledby="stadium-setting-title"></select>
@@ -624,6 +649,35 @@
   <p class="hint" data-install-way="apple" data-text="install.shareHint"></p>
 </dialog>
 
+<dialog class="sheet" id="game-intro" aria-labelledby="game-intro-title">
+  <h2 id="game-intro-title" data-text="intro.title"></h2>
+  <p data-text="intro.summary"></p>
+  <ul>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-card" /></svg>
+      <p><b data-text="intro.whenCard"></b><span data-text="intro.doCard"></span></p>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-calendar" /></svg>
+      <p><b data-text="intro.whenDraw"></b><span data-text="intro.doDraw"></span></p>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-brush" /></svg>
+      <p><b data-text="intro.whenTifo"></b><span data-text="intro.doTifo"></span></p>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-vote" /></svg>
+      <p><b data-text="intro.whenVotes"></b><span data-text="intro.doVotes"></span></p>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu-cup" /></svg>
+      <p><b data-text="intro.whenResults"></b><span data-text="intro.doResults"></span></p>
+    </li>
+  </ul>
+  <p class="hint" data-text="intro.tifo"></p>
+  <button class="primary-button send" data-close-sheet data-text="intro.start"></button>
+</dialog>
+
 <dialog class="sheet" id="reminder-sheet" aria-labelledby="reminder-sheet-title">
   <div class="message">
     <svg class="message-icon" data-icon="bell" viewBox="0 0 48 48" aria-hidden="true">
@@ -632,7 +686,12 @@
     <h2 id="reminder-sheet-title" data-text="reminders.sent"></h2>
     <p id="reminder-reason"></p>
     <button class="primary-button send" id="accept-reminders"></button>
-    <button class="button" id="refuse-reminders" data-text="reminders.later"></button>
+    <button
+      class="button"
+      id="refuse-reminders"
+      data-close-sheet
+      data-text="reminders.later"
+    ></button>
   </div>
 </dialog>
 

@@ -638,6 +638,7 @@ test('the season menu leads to the creation mode', async () => {
     ['Ma carte supporter', false],
     ['Mode création', false],
     ['Paramètres', false],
+    ['Comment jouer ?', false],
   ]);
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#season-menu'));
@@ -852,4 +853,26 @@ test('opening the studio does not move the picture, nor the exported photo', asy
     assert.deepEqual(await readCamera(), start);
     assert.deepEqual(page.problems, []);
   }
+});
+
+test('the game is presented once, before any click, then from the season menu', async () => {
+  const viewport = { width: 320, height: 568 };
+  const page = await open({ viewport, enter: false, isFirstVisit: true });
+  const isShown = () => page.isVisible('#game-intro');
+  assert.ok(await isShown());
+  assert.match(await page.textContent('#game-intro ul li:first-child'), /Ma saison/);
+  const button = await page.locator('#game-intro .primary-button').boundingBox();
+  assert.ok(button.y + button.height <= viewport.height, 'its button is always in sight');
+  await page.click('#game-intro .primary-button');
+  assert.ok(!(await isShown()));
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.ok(!(await isShown()));
+  await page.click('#intro [data-open-season]');
+  await page.click('#open-game-intro');
+  assert.ok(await isShown());
+  await page.keyboard.press('Escape');
+  assert.ok(!(await isShown()));
+  assert.ok(await page.isVisible('#season-home'), 'the menu stays open');
+  assert.deepEqual(page.problems, []);
 });

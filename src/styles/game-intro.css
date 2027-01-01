@@ -1,0 +1,57 @@
+/* Short presentation of the game, at the first visit. */
+
+#game-intro ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#game-intro li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+#game-intro li svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--logo-yellow);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#game-intro li p > * {
+  display: block;
+  line-height: 1.25;
+}
+
+#game-intro li b {
+  font-weight: 800;
+}
+
+#game-intro li span {
+  font-size: 15px;
+  color: #c9ced6;
+}
+
+/* Always in sight, even when a small screen has to scroll. */
+#game-intro .primary-button {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 20px 0 #1b1f25;
+}
+
+@media (min-width: 760px) {
+  #game-intro {
+    margin: auto;
+    border-radius: 12px;
+  }
+}

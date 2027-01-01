@@ -1,7 +1,7 @@
 import { Installation } from '../app/installation.js';
 import { formatCode, readCode } from '../app/supporter.js';
 import { t } from '../texts/index.js';
-import { all, byId, openSheet, showToast } from './dom.js';
+import { all, byId, openSheet, setUpSheet, showToast } from './dom.js';
 
 /** Invites players to install the game: welcome screen, new card, and season menu. */
 export class InstallInvitation {
@@ -16,14 +16,8 @@ export class InstallInvitation {
     byId('copy-install-code').onclick = () => this.copyCode();
     byId('paste-install-code').onclick = () => this.pasteCode();
     byId('install-without-card').onclick = () => this.openConnection();
-    for (const dialog of [this.steps, this.welcome]) {
-      dialog.querySelector('[data-close-sheet]').onclick = () => dialog.close();
-      dialog.onclick = (event) => {
-        if (event.target === dialog) dialog.close();
-      };
-      // Escape closes the sheet only, not the menu under it.
-      dialog.onkeydown = (event) => event.stopPropagation();
-    }
+    setUpSheet(this.steps);
+    setUpSheet(this.welcome);
     this.installation.addEventListener('change', () => this.show());
     this.show();
   }

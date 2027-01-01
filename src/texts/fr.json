@@ -17,6 +17,24 @@
     "subtitle": "Le premier jeu de fantasy football de tifos personnalisés",
     "enter": "Entrer sur la pelouse"
   },
+  "intro": {
+    "menu": "Comment jouer ?",
+    "menuDetails": "Le jeu en quelques lignes",
+    "title": "Le fantasy foot des tribunes",
+    "summary": "Ici, tu ne choisis pas les joueurs : tu crées le tifo !",
+    "whenCard": "Pour commencer",
+    "doCard": "Crée ta carte supporter dans « Ma saison »",
+    "whenDraw": "Mardi, 20:00",
+    "doDraw": "Un vrai match est tiré au sort",
+    "whenTifo": "Avant le coup d'envoi",
+    "doTifo": "Crée et envoie ton tifo",
+    "whenVotes": "Après le coup d'envoi",
+    "doVotes": "Note les tifos des autres",
+    "whenResults": "Mardi suivant",
+    "doResults": "Découvre tes points et ton classement",
+    "tifo": "Un tifo ? C'est l'animation géante des supporters, avec une feuille de couleur à chaque siège. Tu peux aussi créer des tifos juste pour le plaisir.",
+    "start": "Allons-y !"
+  },
   "loading": {
     "opening": "Ouverture du stade…",
     "seats": "Pose des {count} sièges…",
@@ -283,8 +301,12 @@
   },
   "settings": {
     "title": "Paramètres",
-    "details": "Langue, stade favori et rappels",
+    "details": "Langue, pseudo, stade favori et rappels",
     "language": "Langue",
+    "nickname": "Pseudo",
+    "nicknameDetails": "2 à 20 caractères. Il apparaît sur ta carte et dans le classement.",
+    "nicknameChanged": "Tu t'appelles maintenant {nickname}",
+    "nicknameLocked": "Ton pseudo a été remplacé après un signalement. Une question ? contact[at]viragefc.com",
     "stadium": "Stade favori",
     "stadiumDetails": "Ta carte supporter prend les couleurs de ce stade.",
     "stadiumChanged": "Ta carte est maintenant aux couleurs de {city}"

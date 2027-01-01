@@ -26,7 +26,7 @@ export const launchBrowser = () =>
 
 /**
  * Opens the built game on a stadium and waits until it is ready. `page.problems` lists the errors
- * seen since then. `address` opens another page than the one that works on its own.
+ * seen since then. `isFirstVisit` lets the presentation of the game appear. `address` opens another page than the one that works on its own.
  */
 export async function openGame(browser, { stadium, enter = false, ...options } = {}) {
   const page = await browser.newPage({
@@ -35,6 +35,15 @@ export async function openGame(browser, { stadium, enter = false, ...options } =
     locale: options.locale ?? 'fr-FR',
     userAgent: options.userAgent,
   });
+  if (!options.isFirstVisit) {
+    // Without writing in the storage, which would come before what the last page saved.
+    await page.addInitScript(() => {
+      const { getItem } = Storage.prototype;
+      Storage.prototype.getItem = function read(key) {
+        return key === 'tifo3d-intro-vue' ? '1' : getItem.call(this, key);
+      };
+    });
+  }
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(error.stack));
   page.on('console', (message) => {

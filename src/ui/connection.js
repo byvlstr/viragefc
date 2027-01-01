@@ -11,6 +11,7 @@ const ERRORS = {
   nickname: 'connection.badNickname',
   code: 'connection.unknownCode',
   limit: 'connection.limit',
+  locked: 'settings.nicknameLocked',
 };
 
 /** Connection with a supporter card, inside the season menu, and the card itself. */
@@ -30,6 +31,7 @@ export class Connection {
     byId('save-card').onclick = () => this.saveImage();
     byId('print-card').onclick = () => this.print();
     byId('share-card').onclick = () => this.share();
+    byId('nickname-setting').onsubmit = (event) => this.changeNickname(event);
     byId('favourite-stadium').onchange = (event) => this.changeStadium(event.target);
     byId('delete-card').onclick = () => this.deleteCard();
     byId('show-new-code').onclick = () => this.showCode();
@@ -161,7 +163,9 @@ export class Connection {
     const { card } = this.supporter;
     byId('disconnected').hidden = Boolean(card);
     byId('connected').hidden = !card;
+    byId('nickname-setting').hidden = !card;
     byId('stadium-setting').hidden = !card;
+    byId('new-nickname').value = card?.nickname ?? '';
     if (card) byId('favourite-stadium').value = card.stadium;
     this.sides = null;
     // Else the former card would show for a moment.
@@ -277,10 +281,24 @@ export class Connection {
     }
   }
 
+  async changeNickname(event) {
+    event.preventDefault();
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    try {
+      await this.supporter.change({ nickname: byId('new-nickname').value });
+      showToast(t('settings.nicknameChanged', { nickname: this.supporter.card.nickname }));
+    } catch (error) {
+      showToast(t(ERRORS[error.code] ?? 'connection.unreachable'));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async changeStadium(list) {
     list.disabled = true;
     try {
-      await this.supporter.changeStadium(list.value);
+      await this.supporter.change({ stadium: list.value });
       showToast(t('settings.stadiumChanged', { city: this.cityOf(this.supporter.card) }));
     } catch (error) {
       list.value = this.supporter.card.stadium;

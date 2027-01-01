@@ -41,6 +41,7 @@ export const STORAGE = {
   language: 'tifo3d-lang',
   card: 'tifo3d-card',
   visits: 'tifo3d-visits',
+  gameIntro: 'tifo3d-intro-vue',
   installRefusal: 'tifo3d-install-refus',
   installWelcome: 'tifo3d-install-vu',
   reminders: 'tifo3d-rappels',

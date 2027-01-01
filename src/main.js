@@ -11,6 +11,7 @@ import { onLanguageChange, t, translatePage } from './texts/index.js';
 import { setUpBackButton } from './ui/back-button.js';
 import { Connection } from './ui/connection.js';
 import { byId, showToast } from './ui/dom.js';
+import { GameIntro } from './ui/game-intro.js';
 import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
 import { setUpLoadingScreen, showPictureError } from './ui/loading-screen.js';
@@ -69,6 +70,7 @@ function setUpInterface(game) {
   const supporter = new Supporter();
   const connection = new Connection(game, { seasonMenu, supporter });
   const invitation = new InstallInvitation({ connection, supporter, seasonMenu });
+  const gameIntro = new GameIntro({ supporter, installation: invitation.installation });
   const contest = new Contest(supporter);
   const weeklyTifo = new WeeklyTifo(game, {
     contest,
@@ -153,6 +155,7 @@ function setUpInterface(game) {
     connection,
     weeklyTifo,
     invitation,
+    gameIntro,
     voting,
     ranking,
     review,
@@ -183,6 +186,7 @@ async function start() {
   confirmStart();
   if (urlOptions.showsSpeed) showSpeed(game);
   ui.soundMenu.preload();
+  ui.gameIntro.start();
   ui.connection.start();
   ui.invitation.start();
   ui.review.start();

@@ -1,14 +1,12 @@
 import { t } from '../texts/index.js';
-import { all, byId, openSheet } from './dom.js';
+import { byId, openSheet, setUpSheet } from './dom.js';
 
 /** Asks to confirm a report. `kind`: 'votes' or 'ranking', whose texts differ. */
 export class ReportSheet {
   sheet = byId('report-sheet');
 
   constructor() {
-    for (const button of all('[data-close-sheet]', this.sheet)) button.onclick = () => this.close();
-    // Escape closes the sheet only.
-    this.sheet.onkeydown = (event) => event.stopPropagation();
+    setUpSheet(this.sheet);
   }
 
   open(kind, onSend) {

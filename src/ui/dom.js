@@ -28,6 +28,15 @@ export function showToast(message) {
   }, TOAST_DURATION);
 }
 
+/** Ways to close a sheet: its buttons, a click beside it, or Escape, which closes nothing else. */
+export function setUpSheet(dialog) {
+  for (const button of all('[data-close-sheet]', dialog)) button.onclick = () => dialog.close();
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+  dialog.onkeydown = (event) => event.stopPropagation();
+}
+
 /** Opens a sheet at the bottom of the screen, that the back button also closes. */
 export function openSheet(dialog) {
   dialog.showModal();

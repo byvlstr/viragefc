@@ -1,5 +1,5 @@
 import { onLanguageChange, t } from '../texts/index.js';
-import { all, byId, openSheet, showToast } from './dom.js';
+import { all, byId, openSheet, setUpSheet, showToast } from './dom.js';
 
 const LINK_NAME = 'ouvrir';
 /** Views of the season menu that a reminder can open. The names are written by the server. */
@@ -19,12 +19,7 @@ export class ReminderSettings {
     this.tick.onchange = () => this.change(this.tick.checked);
     byId('accept-reminders').onclick = () => this.accept();
     byId('install-for-reminders').onclick = () => invitation.install();
-    byId('refuse-reminders').onclick = () => this.sheet.close();
-    this.sheet.onclick = (event) => {
-      if (event.target === this.sheet) this.sheet.close();
-    };
-    // Escape closes the sheet only.
-    this.sheet.onkeydown = (event) => event.stopPropagation();
+    setUpSheet(this.sheet);
     reminders.addEventListener('change', () => this.show());
     supporter.addEventListener('change', () => this.show());
     onLanguageChange(() => this.show());

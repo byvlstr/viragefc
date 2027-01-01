@@ -17,6 +17,24 @@
     "subtitle": "The first fantasy football game where you design the tifos",
     "enter": "Step onto the pitch"
   },
+  "intro": {
+    "menu": "How to play",
+    "menuDetails": "The game in a few lines",
+    "title": "The fantasy football of the stands",
+    "summary": "Here, you don't pick the players: you create the tifo!",
+    "whenCard": "To get started",
+    "doCard": "Create your supporter card in “My season”",
+    "whenDraw": "Tuesday, 20:00 (Paris time)",
+    "doDraw": "A real match is drawn",
+    "whenTifo": "Before kick-off",
+    "doTifo": "Create and send your tifo",
+    "whenVotes": "After kick-off",
+    "doVotes": "Rate the tifos of the others",
+    "whenResults": "The next Tuesday",
+    "doResults": "Discover your points and your rank",
+    "tifo": "A tifo? It is the giant display of the fans, with a coloured sheet at every seat. You can also simply create tifos for fun.",
+    "start": "Let's go!"
+  },
   "loading": {
     "opening": "Opening the stadium…",
     "seats": "Fitting the {count} seats…",
@@ -283,8 +301,12 @@
   },
   "settings": {
     "title": "Settings",
-    "details": "Language, favourite stadium and reminders",
+    "details": "Language, nickname, favourite stadium and reminders",
     "language": "Language",
+    "nickname": "Nickname",
+    "nicknameDetails": "2 to 20 characters. It appears on your card and in the rankings.",
+    "nicknameChanged": "Your nickname is now {nickname}",
+    "nicknameLocked": "Your nickname was replaced after a report. Any questions? contact[at]viragefc.com",
     "stadium": "Favourite stadium",
     "stadiumDetails": "Your supporter card takes the colours of this stadium.",
     "stadiumChanged": "Your card now has the colours of {city}"

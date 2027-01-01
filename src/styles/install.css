@@ -150,7 +150,7 @@
 }
 
 /* Hidden steps are not counted. */
-.sheet li {
+.sheet ol li {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -162,7 +162,7 @@
   counter-increment: step;
 }
 
-.sheet li::before {
+.sheet ol li::before {
   content: counter(step);
   width: 14px;
   font-size: 24px;
@@ -170,16 +170,16 @@
   color: var(--logo-yellow);
 }
 
-.sheet li p {
+.sheet ol li p {
   flex: 1;
 }
 
-.sheet li svg {
+.sheet ol li svg {
   width: 32px;
   height: 32px;
 }
 
-.sheet li svg:not(.app-icon) {
+.sheet ol li svg:not(.app-icon) {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
