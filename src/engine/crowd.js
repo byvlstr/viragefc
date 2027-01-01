@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import { personGeometry, seatGeometry, sheetGeometry } from './people-geometry.js';
 
 /** Distance below which a group of seats is drawn in full detail, in metres. */
-const DETAIL_DISTANCE = { high: 26, medium: 12, low: 12 };
+const DETAIL_DISTANCE = { high: 26, medium: 12, low: 3 };
+/** Groups of seats in an eighth of the ring: fewer groups are less work for the processor. */
+const GROUPS_PER_EIGHTH = { high: 4, medium: 4, low: 2 };
+
+/** Cosine of the angle from which a stand is seen from the front. */
+const MIN_FRONT = 0.5;
 
 /**
  * Seats, spectators and tifo sheets.
@@ -14,8 +19,6 @@ export class Crowd {
   seatMeshes = [];
   personMeshes = [];
   sheetMeshes = [];
-  /** Set on slow devices: every spectator is drawn with the simplest shape. */
-  isSimplified = false;
 
   constructor({ bowl, root, materials, quality, isVisible }) {
     this.quality = quality;
@@ -26,7 +29,7 @@ export class Crowd {
 
     const groups = new Map();
     seats.forEach((seat, index) => {
-      const key = `${seat.tier}_${Math.floor(seat.t * 4)}`;
+      const key = `${seat.tier}_${Math.floor(seat.t * GROUPS_PER_EIGHTH[quality])}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(index);
     });
@@ -86,6 +89,7 @@ export class Crowd {
       root.add(mesh);
     }
     // These geometries are shared between stadiums and must survive a change of stadium.
+    seatMesh.userData.facing = meanFacing(indices.map((index) => seats[index]));
     seatMesh.userData.isGeometryShared = true;
     personMesh.userData.isGeometryShared = true;
     this.seatMeshes.push(seatMesh);
@@ -97,19 +101,62 @@ export class Crowd {
     for (const mesh of this.personMeshes) mesh.visible = isVisible;
   }
 
+  /** The shared shapes themselves stay: the next stadium uses them. */
+  dispose() {
+    for (const { userData } of [...this.seatMeshes, ...this.personMeshes]) {
+      userData.shapes?.forEach((copy) => copy.dispose());
+    }
+  }
+
   /** Full detail near the camera, light shapes elsewhere. */
   updateDetail(cameraPosition) {
     const reach = DETAIL_DISTANCE[this.quality];
-    const useMinimal = this.isSimplified || this.quality === 'low';
-    const distantPerson = useMinimal ? personGeometry.minimal : personGeometry.far;
+    const isLight = this.quality === 'low';
+    const distantPerson = isLight ? personGeometry.minimal : personGeometry.far;
     this.seatMeshes.forEach((seatMesh, group) => {
       const { center, radius } = seatMesh.boundingSphere;
       const isNear = cameraPosition.distanceTo(center) - radius < reach;
-      seatMesh.geometry = isNear ? seatGeometry.near : seatGeometry.far;
-      this.personMeshes[group].geometry =
-        isNear && !this.isSimplified ? personGeometry.near[this.quality] : distantPerson;
+      const personMesh = this.personMeshes[group];
+      setShape(seatMesh, isNear ? seatGeometry.near : seatGeometry.far);
+      setShape(personMesh, isNear ? personGeometry.near[this.quality] : distantPerson);
+      // From far away and from the front, the spectators hide their seats.
+      const isHidden =
+        isLight && !isNear && personMesh.visible && isInFront(cameraPosition, seatMesh);
+      seatMesh.visible = !isHidden;
     });
   }
+}
+
+/** Direction that a group of seats looks in, on the ground. */
+function meanFacing(seats) {
+  const facing = new THREE.Vector3();
+  for (const { nx, nz } of seats) {
+    facing.x -= nx;
+    facing.z -= nz;
+  }
+  return facing.normalize();
+}
+
+function isInFront(point, { boundingSphere, userData }) {
+  const direction = point.clone().sub(boundingSphere.center).setY(0).normalize();
+  return direction.dot(userData.facing) > MIN_FRONT;
+}
+
+/**
+ * Each mesh has its own copy of a shared shape: with the same one everywhere, the graphics card
+ * would have to be told again about every group in every picture. The points are not copied.
+ */
+function setShape(mesh, shape) {
+  const copies = (mesh.userData.shapes ??= new Map());
+  if (!copies.has(shape)) {
+    const copy = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(shape.attributes)) {
+      copy.setAttribute(name, attribute);
+    }
+    copy.setIndex(shape.index);
+    copies.set(shape, copy);
+  }
+  mesh.geometry = copies.get(shape);
 }
 
 /** Adds to each seat its side, a stable random variation and how much light it receives. */

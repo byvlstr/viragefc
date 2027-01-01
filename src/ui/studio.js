@@ -60,8 +60,8 @@ export class Studio {
     this.panel.inert = true;
     byId('toggle-studio').onclick = () => (this.isOpen ? this.close() : this.open());
     byId('close-studio').onclick = () => this.close();
-    byId('quality').value = game.quality;
-    byId('quality').onchange = (event) => game.setQuality(event.target.value);
+    byId('quality').value = game.qualityChoice;
+    byId('quality').onchange = (event) => game.chooseQuality(event.target.value);
     this.setUpZone();
     this.setUpPatterns();
     this.setUpSheetImage();

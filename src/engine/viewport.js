@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 /** Highest pixel ratio per image quality. */
-const MAX_PIXEL_RATIO = { high: 2, medium: 1.5, low: 1 };
+const MAX_PIXEL_RATIO = { high: 2, medium: 1.5, low: 1.5 };
 /** From this width on, the studio opens beside the picture instead of below it. */
 export const WIDE_SCREEN = 760;
 
@@ -49,7 +49,7 @@ export class Viewport {
   camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1400);
   /** Vertical field of view asked by the current camera mode, in degrees. */
   fieldOfView = 62;
-  /** Lowered on slow devices, see AdaptiveResolution. */
+  /** Lowered on slow devices, see app/quality-pilot.js. */
   resolutionScale = 1;
   /** 0 panel closed … 1 panel open: the picture is shifted to stay centred. */
   panelShift = 0;
@@ -96,6 +96,7 @@ export class Viewport {
       type: THREE.HalfFloatType,
       samples: isLow ? 0 : 4,
     });
+    this.composer?.passes.forEach((pass) => pass.dispose());
     this.composer?.dispose();
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -107,9 +108,13 @@ export class Viewport {
     this.resize();
   }
 
+  setResolutionScale(scale) {
+    this.resolutionScale = scale;
+    this.resize();
+  }
+
   resize() {
-    const highest = Math.min(devicePixelRatio, MAX_PIXEL_RATIO[this.quality]);
-    const base = this.quality === 'low' ? 1 : highest;
+    const base = Math.min(devicePixelRatio, MAX_PIXEL_RATIO[this.quality]);
     const { width, height } = this.size;
     this.pixelRatio = this.filmSize ? 1 : base * this.pixelRatioFactor * this.resolutionScale;
     this.renderer.setPixelRatio(this.pixelRatio);
@@ -158,45 +163,5 @@ export class Viewport {
   render(seconds, now = 0) {
     this.grade.uniforms.time.value = now % 1000;
     this.composer.render(seconds);
-  }
-}
-
-const SAMPLE_FRAMES = 45;
-
-/** Lowers the resolution when the picture is slow, and raises it again when it is smooth. */
-export class AdaptiveResolution {
-  frames = 0;
-  elapsed = 0;
-  smoothSamples = 0;
-
-  constructor(viewport, onVerySlow) {
-    this.viewport = viewport;
-    this.onVerySlow = onVerySlow;
-  }
-
-  update(seconds) {
-    this.elapsed += seconds;
-    this.frames++;
-    if (this.frames < SAMPLE_FRAMES) return;
-    const framesPerSecond = SAMPLE_FRAMES / this.elapsed;
-    this.frames = 0;
-    this.elapsed = 0;
-    const { viewport } = this;
-    if (framesPerSecond < 34 && viewport.resolutionScale > 0.55) {
-      this.setScale(viewport.resolutionScale * 0.86);
-    } else if (framesPerSecond < 26) {
-      this.onVerySlow();
-    } else if (framesPerSecond > 57 && viewport.resolutionScale < 1) {
-      this.smoothSamples++;
-      if (this.smoothSamples > 4) {
-        this.smoothSamples = 0;
-        this.setScale(Math.min(1, viewport.resolutionScale * 1.08));
-      }
-    }
-  }
-
-  setScale(scale) {
-    this.viewport.resolutionScale = scale;
-    this.viewport.resize();
   }
 }

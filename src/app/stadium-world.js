@@ -9,12 +9,14 @@ import { buildLandscape } from '../engine/landscape.js';
 import { applyStadiumColors } from '../engine/materials.js';
 import { buildPitch } from '../engine/pitch.js';
 import { addScreens } from '../engine/screens.js';
+import { mergeStillMeshes } from '../engine/still-meshes.js';
 import { SeatFinder } from '../engine/seat-finder.js';
 import { buildSectionStands } from '../stands/section-stands.js';
 import { buildTracedStands } from '../stands/traced-stands.js';
 import { BannerCloths } from '../studio/banner-cloth.js';
 import { Tifo } from '../studio/tifo.js';
 import { formatNumber, t } from '../texts/index.js';
+import { urlOptions } from './environment.js';
 
 /** Outline used for the surroundings of the stadiums that do not define theirs. */
 const DEFAULT_SURROUNDINGS = roundedRectangle({ halfLength: 57, halfWidth: 40 });
@@ -67,6 +69,7 @@ export class StadiumWorld {
     if (!stadium.usesSections) addTierBoards(root, bowl, materials);
     addScreens(root, bowl, roof.screens ?? stadium.screens, materials);
     stadium.buildExtras?.(context);
+    if (!urlOptions.keepsObjectsApart) mergeStillMeshes(root, this.standMeshes);
 
     this.ball = new Ball({
       root,
@@ -88,6 +91,13 @@ export class StadiumWorld {
     });
   }
 
+  /** Without building the stadium again. */
+  setQuality(quality) {
+    this.quality = quality;
+    this.crowd.quality = quality;
+    this.pitch.setQuality(quality);
+  }
+
   /** Point in the middle of a side, used to place its sound. */
   middleOfSide(side) {
     const [x, z] = this.bowl.curve.pointAt(side * 2 + 0.5, this.bowl.tiers[0].offset + 10);
@@ -95,6 +105,7 @@ export class StadiumWorld {
   }
 
   dispose() {
+    this.crowd.dispose();
     this.root.removeFromParent();
     this.root.traverse((object) => {
       if (object.geometry && !object.userData.isGeometryShared) object.geometry.dispose();

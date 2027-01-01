@@ -24,7 +24,8 @@
     "pitch": "Mowing the pitch…",
     "crowd": "Letting the fans in…",
     "kickOff": "Kick-off",
-    "noWebGL": "Your browser cannot display 3D (WebGL is turned off). Turn on graphics acceleration, then reload the page."
+    "noWebGL": "Your browser cannot display 3D (WebGL is turned off). Turn on graphics acceleration, then reload the page.",
+    "stopped": "The browser stopped the 3D view. Close other apps and tabs, then reload the page."
   },
   "views": {
     "stage": "3D view of the stadium",
@@ -348,6 +349,7 @@
     "seatPlan": "Seat plan",
     "openSaved": "Open a saved tifo",
     "quality": "Image quality",
+    "automatic": "Automatic",
     "high": "High",
     "medium": "Medium",
     "low": "Low",

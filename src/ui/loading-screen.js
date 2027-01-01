@@ -16,3 +16,9 @@ export function setUpLoadingScreen(game) {
 export function showWebGLError() {
   byId('loading-message').textContent = t('loading.noWebGL');
 }
+
+/** The picture stopped, and starting again did not help. */
+export function showStoppedError() {
+  byId('loading').hidden = false;
+  byId('loading-message').textContent = t('loading.stopped');
+}

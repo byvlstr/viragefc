@@ -12,9 +12,10 @@ const query = new URLSearchParams(location.search);
  *  - q: image quality (high, medium, low)
  *  - time: jour, soir, nuit
  *  - dpr: factor applied to the resolution
- *  - fix: keep the resolution constant
+ *  - fix: keep the resolution and the quality constant
  *  - fresh: ignore the saved tifo
  *  - ff: skip the camera movements
+ *  - apart: keep the objects apart, see still-meshes.js
  */
 export const urlOptions = {
   stadium: query.get('s'),
@@ -24,12 +25,16 @@ export const urlOptions = {
   hasFixedResolution: query.has('fix'),
   ignoresSavedTifo: query.has('fresh'),
   skipsFlights: query.has('ff'),
+  keepsObjectsApart: query.has('apart'),
 };
 
 /** Names used in the browser storage: never rename them, visitors would lose their tifos. */
 export const STORAGE = {
   stadium: 'tifo3d-std',
   quality: 'tifo3d-q',
+  automaticQuality: 'tifo3d-q-auto',
+  /** Quality of a start that has not succeeded yet, see recovery.js. */
+  unfinishedStart: 'tifo3d-demarrage',
   sound: 'tifo3d-snd2',
   language: 'tifo3d-lang',
   card: 'tifo3d-card',

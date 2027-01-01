@@ -24,7 +24,8 @@
     "pitch": "Der Rasen wird gemäht…",
     "crowd": "Einlass für die Fans…",
     "kickOff": "Anpfiff",
-    "noWebGL": "Dein Browser kann kein 3D anzeigen (WebGL ist deaktiviert). Aktiviere die Grafikbeschleunigung und lade die Seite neu."
+    "noWebGL": "Dein Browser kann kein 3D anzeigen (WebGL ist deaktiviert). Aktiviere die Grafikbeschleunigung und lade die Seite neu.",
+    "stopped": "Die 3D-Ansicht wurde vom Browser angehalten. Schließe andere Apps und Tabs und lade die Seite neu."
   },
   "views": {
     "stage": "3D-Ansicht des Stadions",
@@ -348,6 +349,7 @@
     "seatPlan": "Sitzplan",
     "openSaved": "Gespeicherte Choreo öffnen",
     "quality": "Bildqualität",
+    "automatic": "Automatisch",
     "high": "Hoch",
     "medium": "Mittel",
     "low": "Niedrig",

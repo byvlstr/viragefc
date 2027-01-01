@@ -516,6 +516,69 @@ test('time, crowd, flares, sound and quality follow their buttons', async () => 
   assert.deepEqual(page.problems, []);
 });
 
+const readQuality = (page) =>
+  page.evaluate(() => {
+    const { game } = window.virage;
+    return [game.quality, game.world.quality, game.viewport.quality, game.qualityChoice];
+  });
+
+test('the quality changes without loading the stadium again', async () => {
+  const page = await open();
+  await page.evaluate(() => (window.worldBefore = window.virage.game.world));
+  for (const quality of ['high', 'medium', 'low']) {
+    await page.evaluate((choice) => window.virage.game.chooseQuality(choice), quality);
+    await settle(page);
+    assert.deepEqual(await readQuality(page), [quality, quality, quality, quality]);
+    const state = await page.evaluate(() => {
+      const { game } = window.virage;
+      const isSame = game.world === window.worldBefore;
+      return { isSame, hasBlades: game.world.pitch.blades !== null };
+    });
+    assert.deepEqual(state, { isSame: true, hasBlades: quality !== 'low' });
+  }
+  assert.deepEqual(page.problems, []);
+});
+
+test('without any choice the quality starts in the middle, then remembers what was too heavy', async () => {
+  const page = await open({ parameters: { q: '' } });
+  assert.deepEqual(await readQuality(page), ['medium', 'medium', 'medium', 'auto']);
+  await page.evaluate(() => window.virage.game.pilot.changeQuality('low'));
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.equal((await readQuality(page))[0], 'low');
+  assert.equal(await page.evaluate(() => window.virage.game.pilot.highest), 'low');
+  // The player decides.
+  await page.evaluate(() => window.virage.game.chooseQuality('medium'));
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.deepEqual(await readQuality(page), ['medium', 'medium', 'medium', 'medium']);
+  assert.deepEqual(page.problems, []);
+});
+
+test('when the browser stops the picture, the game starts again, lighter', async () => {
+  const page = await open({ parameters: { q: '' } });
+  const stopPicture = () =>
+    page.evaluate(() => window.virage.game.viewport.renderer.forceContextLoss());
+  await Promise.all([page.waitForEvent('load'), stopPicture()]);
+  await waitUntilLoaded(page);
+  assert.equal((await readQuality(page))[0], 'low');
+  await settle(page);
+  await stopPicture();
+  await page.waitForSelector('#loading', { state: 'visible' });
+  assert.match(await page.textContent('#loading-message'), /vue 3D/);
+});
+
+test('a start that never ended makes the next one lighter', async () => {
+  const page = await open({ parameters: { q: '' } });
+  await settle(page, 5000);
+  assert.equal(await page.evaluate(() => localStorage.getItem('tifo3d-demarrage')), null);
+  // As if the browser had closed the page while it was loading, without any warning.
+  await page.addInitScript(() => localStorage.setItem('tifo3d-demarrage', 'medium'));
+  await page.reload();
+  await waitUntilLoaded(page);
+  assert.equal((await readQuality(page))[0], 'low');
+});
+
 test('on a phone, the picture and the panels fit the screen', async () => {
   const page = await open({ viewport: { width: 390, height: 800 } });
   await page.click('#toggle-studio');

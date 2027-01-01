@@ -1,8 +1,9 @@
 import { takeCardPhoto } from './app/card-photo.js';
 import { Contest } from './app/contest.js';
-import { prefersCalm } from './app/environment.js';
+import { prefersCalm, urlOptions } from './app/environment.js';
 import { Game } from './app/game.js';
 import { Input } from './app/input.js';
+import { restartWhenPictureStops, watchStart } from './app/recovery.js';
 import { Reminders } from './app/reminders.js';
 import { Supporter } from './app/supporter.js';
 import { onLanguageChange, t, translatePage } from './texts/index.js';
@@ -11,7 +12,7 @@ import { Connection } from './ui/connection.js';
 import { byId, showToast } from './ui/dom.js';
 import { InstallInvitation } from './ui/install-invitation.js';
 import { LegalNotice } from './ui/legal-notice.js';
-import { setUpLoadingScreen, showWebGLError } from './ui/loading-screen.js';
+import { setUpLoadingScreen, showStoppedError, showWebGLError } from './ui/loading-screen.js';
 import { RankingView } from './ui/ranking-view.js';
 import { ReminderSettings } from './ui/reminder-settings.js';
 import { ReportSheet } from './ui/report-sheet.js';
@@ -168,6 +169,8 @@ async function start() {
   startLanguage();
   setUpBackButton();
   const game = createGame();
+  const confirmStart = urlOptions.quality ? () => {} : watchStart(game.quality);
+  restartWhenPictureStops(game, showStoppedError);
   const ui = setUpInterface(game);
   setUpSettings();
   translatePage();
@@ -175,6 +178,7 @@ async function start() {
   await loadFonts();
   await game.loadStadium(game.firstStadium);
   game.startLoop();
+  confirmStart();
   ui.soundMenu.preload();
   ui.connection.start();
   ui.invitation.start();

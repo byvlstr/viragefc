@@ -69,7 +69,10 @@ function describeScene(hashSource) {
 
 for (const stadium of TESTED_KEYS) {
   test(`${stadium}: the scene has not changed`, async () => {
-    const page = await openGame(browser, { stadium, parameters: { fresh: 1, time: 'soir' } });
+    const page = await openGame(browser, {
+      stadium,
+      parameters: { fresh: 1, time: 'soir', apart: 1 },
+    });
     const scene = await page.evaluate(describeScene, hashNumbers.toString());
     assert.deepEqual(page.problems, []);
     if (baseline.isUpdating) baseline.set(stadium, scene);

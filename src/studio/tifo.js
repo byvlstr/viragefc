@@ -343,7 +343,9 @@ export class Tifo {
     else for (let index = 0; index < seats.length; index++) showSheet(index);
     for (const mesh of changed) {
       mesh.instanceColor.needsUpdate = true;
-      mesh.geometry.attributes.sheetState.needsUpdate = true;
+      const { sheetState } = mesh.geometry.attributes;
+      sheetState.needsUpdate = true;
+      mesh.visible = sheetState.array.some((value, i) => i % 2 === 1 && value === 1);
     }
   }
 

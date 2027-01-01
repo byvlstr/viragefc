@@ -4,10 +4,13 @@ import { createAnimationUniforms, createCrowdMaterials } from '../engine/crowd-m
 import { Displays } from '../engine/displays.js';
 import { DEFAULT_TIME, Lighting } from '../engine/lighting.js';
 import { createMaterials } from '../engine/materials.js';
-import { AdaptiveResolution, Viewport } from '../engine/viewport.js';
+import { Viewport } from '../engine/viewport.js';
 import { STADIUMS } from '../stadiums/index.js';
 import { CameraRig } from './camera-rig.js';
 import { isTouchDevice, prefersCalm, STORAGE, storage, urlOptions } from './environment.js';
+import { automaticQuality, chosenQuality, rememberQuality } from './quality-memory.js';
+import { QUALITIES, QualityPilot, STANDARD_QUALITY } from './quality-pilot.js';
+import { learnFromLastStart } from './recovery.js';
 import { StadiumWorld } from './stadium-world.js';
 import { t } from '../texts/index.js';
 
@@ -17,6 +20,8 @@ const RESTING_HYPE = 0.12;
 /** Time needed to raise the whole tifo, in seconds. */
 const RAISE_DURATION = 6.5;
 const RESET_AFTER_GOAL = 5200;
+/** Shortest time between two pictures, in milliseconds. */
+const SHORTEST_FRAME = 10;
 const GROUND = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -50,8 +55,10 @@ export class Game extends EventTarget {
 
   constructor(canvas) {
     super();
-    const defaultQuality = isTouchDevice ? 'medium' : 'high';
-    this.quality = urlOptions.quality || storage.get(STORAGE.quality) || defaultQuality;
+    if (!urlOptions.quality) learnFromLastStart();
+    /** 'auto', or the quality chosen by the player. */
+    this.qualityChoice = urlOptions.quality || chosenQuality() || 'auto';
+    this.quality = this.qualityChoice === 'auto' ? automaticQuality().quality : this.qualityChoice;
     this.viewport = new Viewport({
       canvas,
       quality: this.quality,
@@ -69,9 +76,7 @@ export class Game extends EventTarget {
     this.timeOfDay = urlOptions.time || DEFAULT_TIME;
     this.sound = new StadiumSound();
     this.rig = new CameraRig(this.viewport);
-    this.adaptiveResolution = new AdaptiveResolution(this.viewport, () => {
-      this.world.crowd.isSimplified = true;
-    });
+    this.pilot = this.createPilot();
   }
 
   emit(type, detail) {
@@ -203,11 +208,37 @@ export class Game extends EventTarget {
     this.emit('timechange');
   }
 
-  async setQuality(quality) {
+  /** `choice`: 'auto', or one of QUALITIES. */
+  chooseQuality(choice) {
+    this.qualityChoice = choice;
+    if (choice === 'auto') storage.remove(STORAGE.quality);
+    else storage.set(STORAGE.quality, choice);
+    this.setQuality(choice === 'auto' ? automaticQuality().quality : choice);
+    this.pilot = this.createPilot();
+  }
+
+  setQuality(quality) {
+    if (quality === this.quality) return;
     this.quality = quality;
-    storage.set(STORAGE.quality, quality);
     this.viewport.setQuality(quality);
-    await this.reloadStadium(this.world.key);
+    this.world.setQuality(quality);
+    this.lighting.setTime(this.timeOfDay); // the shadows depend on the quality
+  }
+
+  createPilot() {
+    const { limit } = automaticQuality();
+    return new QualityPilot({
+      quality: this.quality,
+      // On a battery, the best quality is only for those who ask for it.
+      highest: limit ?? (isTouchDevice ? STANDARD_QUALITY : 'high'),
+      isAutomatic: this.qualityChoice === 'auto',
+      setScale: (scale) => this.viewport.setResolutionScale(scale),
+      setQuality: (quality) => {
+        const isTooHeavy = QUALITIES.indexOf(quality) < QUALITIES.indexOf(this.quality);
+        rememberQuality({ quality, limit: isTooHeavy ? quality : automaticQuality().limit });
+        this.setQuality(quality);
+      },
+    });
   }
 
   /** Changes stadium and keeps the same kind of view: a seat does not exist elsewhere. */
@@ -372,8 +403,10 @@ export class Game extends EventTarget {
 
   startLoop() {
     const loop = (now) => {
-      this.frame(now);
       requestAnimationFrame(loop);
+      // Fast screens ask for 120 pictures per second or more: half of them is as smooth to the
+      // eye, for half of the battery.
+      if (now - this.lastFrame >= SHORTEST_FRAME) this.frame(now);
     };
     requestAnimationFrame(loop);
   }
@@ -390,7 +423,7 @@ export class Game extends EventTarget {
     this.updatePanelShift(seconds);
     this.viewport.render(seconds, now);
     if (document.visibilityState === 'visible' && !urlOptions.hasFixedResolution) {
-      this.adaptiveResolution.update(realSeconds);
+      this.pilot.update(realSeconds);
     }
   }
 

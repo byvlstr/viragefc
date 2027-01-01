@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
  * Geometries of the seats, spectators and tifo sheets.
@@ -69,7 +70,8 @@ function merge(pieces) {
   merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   merged.setAttribute('part', new THREE.Float32BufferAttribute(parts, 1));
   merged.setAttribute('raised', new THREE.Float32BufferAttribute(raised, 1));
-  return merged;
+  // Neighbouring triangles share their corners: about half as many points to compute.
+  return mergeVertices(merged, 1e-5);
 }
 
 const backrest = (hidden) => box([0.44, 0.42, 0.05], [0, 0.62, -0.2], hidden);
@@ -144,13 +146,27 @@ export const personGeometry = {
   },
   far: merge([[plainHead, PART.skin], [chest(farHidden), PART.body], ...arms(farHidden)]),
   minimal: merge([
-    [plainHeadFlat(), PART.skin],
+    [halfHead(), PART.skin],
     [chest(farHidden), PART.body],
   ]),
 };
 
-function plainHeadFlat() {
-  const geometry = new THREE.OctahedronGeometry(0.14, 0);
+/** Only the faces turned to the pitch. */
+function halfHead() {
+  const { position, normal } = new THREE.OctahedronGeometry(0.15, 0).attributes;
+  const corners = [];
+  for (let i = 0; i < position.count; i += 3) {
+    const depth = position.getZ(i) + position.getZ(i + 1) + position.getZ(i + 2);
+    if (depth > 0) corners.push(i, i + 1, i + 2);
+  }
+  const pick = (attribute) =>
+    new THREE.Float32BufferAttribute(
+      corners.flatMap((i) => [attribute.getX(i), attribute.getY(i), attribute.getZ(i)]),
+      3,
+    );
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', pick(position));
+  geometry.setAttribute('normal', pick(normal));
   geometry.translate(0, HEAD_HEIGHT, 0);
   return geometry;
 }

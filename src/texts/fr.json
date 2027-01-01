@@ -24,7 +24,8 @@
     "pitch": "Tonte de la pelouse…",
     "crowd": "Ouverture des portes au public…",
     "kickOff": "Coup d’envoi",
-    "noWebGL": "Votre navigateur ne peut pas afficher la 3D (WebGL désactivé). Activez l'accélération graphique puis rechargez la page."
+    "noWebGL": "Votre navigateur ne peut pas afficher la 3D (WebGL désactivé). Activez l'accélération graphique puis rechargez la page.",
+    "stopped": "Le navigateur a arrêté la vue 3D. Fermez les autres applications et onglets, puis rechargez la page."
   },
   "views": {
     "stage": "Vue 3D du stade",
@@ -348,6 +349,7 @@
     "seatPlan": "Plan par siège",
     "openSaved": "Ouvrir un tifo enregistré",
     "quality": "Qualité d'image",
+    "automatic": "Automatique",
     "high": "Haute",
     "medium": "Moyenne",
     "low": "Légère",

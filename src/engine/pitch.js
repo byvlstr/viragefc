@@ -27,9 +27,16 @@ export function buildPitch({ stadium, root, materials, quality }) {
   addMesh(root, apron, materials.apron);
   stadium.buildTrack?.({ stadium, root, materials });
 
-  const blades = BLADE_COUNT[quality]
-    ? addBlades({ root, quality, turfX, turfZ, roundedTurf: stadium.roundedTurf })
-    : null;
+  const growBlades = (wantedQuality) =>
+    BLADE_COUNT[wantedQuality]
+      ? addBlades({
+          root,
+          quality: wantedQuality,
+          turfX,
+          turfZ,
+          roundedTurf: stadium.roundedTurf,
+        })
+      : null;
   addGoals(root);
   addCornerFlags(root, stadium);
   addDugouts(root, stadium, materials);
@@ -37,7 +44,18 @@ export function buildPitch({ stadium, root, materials, quality }) {
   const [walkX, walkZ] = stadium.walkLimits
     ? stadium.walkLimits.map((limit) => limit - 1.2)
     : [turfX - 0.6, turfZ - 0.6];
-  return { blades, walkX, walkZ };
+  return {
+    blades: growBlades(quality),
+    walkX,
+    walkZ,
+    setQuality(wantedQuality) {
+      const mesh = this.blades?.mesh;
+      mesh?.removeFromParent();
+      mesh?.geometry.dispose();
+      mesh?.material.dispose();
+      this.blades = growBlades(wantedQuality);
+    },
+  };
 }
 
 function addTurf(root, halfX, halfZ, radius) {
